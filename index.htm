@@ -923,11 +923,12 @@
 
     function renderApp() {
       const filterBl = document.getElementById('filterBulan').value;
-      let filteredTx = transactions.filter(t => {
+            let filteredTx = transactions.filter(t => {
         if (filterBl === 'ALL') return true;
-        const m = new Date(t.tgl).getMonth() + 1;
-        return m === parseInt(filterBl);
+        const monthStr = filterBl.padStart(2, '0');
+        return t.tgl && (t.tgl.startsWith(`2026-${monthStr}`) || t.tgl.includes(`-${monthStr}-`));
       });
+
 
       let totOmset = 0, totLaba = 0, totRama = 0, totRizqi = 0;
       const dbTbody = document.getElementById('dbTableBody');
