@@ -14,24 +14,32 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
       background: linear-gradient(135deg, #F9EEF7 0%, #F5E6F3 50%, #ECE3F5 100%);
       min-height: 100vh;
+      padding-bottom: 70px;
+    }
+    @media (min-width: 768px) {
+      body { padding-bottom: 0; }
     }
     .brand-card {
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      border: 2.5px solid #F3C3E0;
+      background: #FFFFFF;
+      border: 2px solid #F3C3E0;
+      box-shadow: 0 4px 15px rgba(243, 195, 224, 0.2);
     }
     .kpi-card {
       background: #FFFFFF;
       border: 2px solid #F7C8E0;
       box-shadow: 0 4px 15px rgba(228, 184, 219, 0.15);
     }
-    .nav-btn.active {
+    .nav-btn-dt.active {
       background-color: #8E6BB8;
       color: #FFFFFF;
       box-shadow: 0 4px 12px rgba(142, 107, 184, 0.3);
     }
+    .bottom-nav-btn.active {
+      color: #8E6BB8;
+      font-weight: 800;
+    }
     .subnav-btn.active {
-      background-color: #FF8EB4;
+      background-color: #8E6BB8;
       color: #FFFFFF;
       font-weight: 700;
     }
@@ -39,69 +47,89 @@
 </head>
 <body class="text-slate-800 flex flex-col min-h-screen">
 
-  <!-- HEADER & MENU NAVIGASI -->
-  <header class="bg-white/90 backdrop-filter blur-md border-b-4 border-[#8E6BB8] sticky top-0 z-50">
+  <!-- HEADER BRANDING (DESKTOP & MOBILE TOP BAR SOLID) -->
+  <header class="bg-white border-b-4 border-[#8E6BB8] sticky top-0 z-40 shadow-sm">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
       
-      <!-- LOGO & TITLE -->
+      <!-- LOGO & TITLE HEADER -->
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-full bg-gradient-to-br from-[#FEE468] to-[#FF8EB4] p-0.5 shadow-md flex items-center justify-center border-2 border-[#8E6BB8]">
-          <svg class="w-7 h-7 text-[#8E6BB8]" viewBox="0 0 100 100" fill="currentColor">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#FEE468] via-[#FF8EB4] to-[#8E6BB8] p-0.5 shadow-md flex items-center justify-center border-2 border-[#8E6BB8]">
+          <svg class="w-6 h-6 text-[#8E6BB8]" viewBox="0 0 100 100" fill="currentColor">
             <path d="M30 20 C20 20 15 30 15 45 C15 65 30 80 50 80 C70 80 85 65 85 45 C85 30 80 20 70 20 Z" fill="#FEE468" stroke="#8E6BB8" stroke-width="6"/>
             <circle cx="40" cy="40" r="8" fill="#FF8EB4" />
             <circle cx="60" cy="55" r="10" fill="#FF8EB4" />
           </svg>
         </div>
         <div>
-          <h1 class="font-extrabold text-lg text-[#8E6BB8] tracking-tight leading-none">BlissfulStudio</h1>
-          <p class="text-[11px] text-pink-500 font-semibold mt-0.5">POS & Cash Flow System</p>
+          <h1 class="font-extrabold text-base text-[#8E6BB8] tracking-tight leading-none">BlissfulStudio</h1>
+          <p class="text-[10px] text-[#FF8EB4] font-bold mt-0.5">POS & Cash Flow System</p>
         </div>
       </div>
-        <!-- DESKTOP NAV MENU -->
+
+      <!-- DESKTOP NAV MENU -->
       <nav class="hidden md:flex items-center bg-pink-100/70 p-1.5 rounded-2xl border border-pink-200">
-        <button onclick="switchPage('home')" id="nav-home" class="nav-btn active px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+        <button onclick="switchPage('home')" id="nav-home-dt" class="nav-btn-dt active px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
           <i data-feather="plus-circle" class="w-4 h-4"></i> Tambah Transaksi
         </button>
-        <button onclick="switchPage('jenis-produk')" id="nav-jenis-produk" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 transition flex items-center gap-1.5">
-          <i data-feather="package" class="w-4 h-4"></i> Jenis Produk
+        <button onclick="switchPage('jenis-produk')" id="nav-jenis-produk-dt" class="nav-btn-dt px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 transition flex items-center gap-1.5">
+          <i data-feather="package" class="w-4 h-4"></i> Master HPP Produk
         </button>
-        <button onclick="switchPage('database')" id="nav-database" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 transition flex items-center gap-1.5">
+        <button onclick="switchPage('database')" id="nav-database-dt" class="nav-btn-dt px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 transition flex items-center gap-1.5">
           <i data-feather="database" class="w-4 h-4"></i> Database
         </button>
-        <button onclick="switchPage('analisis')" id="nav-analisis" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 transition flex items-center gap-1.5">
+        <button onclick="switchPage('analisis')" id="nav-analisis-dt" class="nav-btn-dt px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 transition flex items-center gap-1.5">
           <i data-feather="bar-chart-2" class="w-4 h-4"></i> Analisis
         </button>
       </nav>
 
-      <!-- MOBILE HAMBURGER MENU BUTTON -->
-      <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl text-[#8E6BB8] hover:bg-pink-100 focus:outline-none">
-        <i data-feather="menu" class="w-6 h-6"></i>
-      </button>
-
-    </div>
-
-    <!-- MOBILE NAV DROPDOWN MENU -->
-    <div id="mobileMenu" class="hidden md:hidden bg-white border-b border-pink-200 px-4 py-3 space-y-2">
-      <button onclick="switchPage('home'); toggleMobileMenu()" class="w-full text-left font-bold text-xs text-[#8E6BB8] py-2 flex items-center gap-2 border-b border-pink-100">
-        <i data-feather="plus-circle" class="w-4 h-4 text-pink-500"></i> Tambah Transaksi (Homepage)
-      </button>
-      <button onclick="switchPage('jenis-produk'); toggleMobileMenu()" class="w-full text-left font-bold text-xs text-slate-700 py-2 flex items-center gap-2 border-b border-pink-100">
-        <i data-feather="package" class="w-4 h-4 text-purple-500"></i> Jenis Produk
-      </button>
-      <button onclick="switchPage('database'); toggleMobileMenu()" class="w-full text-left font-bold text-xs text-slate-700 py-2 flex items-center gap-2 border-b border-pink-100">
-        <i data-feather="database" class="w-4 h-4 text-purple-500"></i> Database (Rincian Transaksi & Produk)
-      </button>
-      <button onclick="switchPage('analisis'); toggleMobileMenu()" class="w-full text-left font-bold text-xs text-slate-700 py-2 flex items-center gap-2">
-        <i data-feather="bar-chart-2" class="w-4 h-4 text-purple-500"></i> Analisis (Unduh Laporan & Grafik)
-      </button>
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 mt-6 mb-12 flex-grow w-full">
+   <!-- BOTTOM NAVIGATION BAR UNTUK HP (SANGAT JELAS & SOLID DI BAWAH LAYAR) -->
+  <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t-2 border-purple-200 z-50 py-2 px-3 shadow-2xl flex items-center justify-around">
+    <button onclick="switchPage('home')" id="nav-home-mb" class="bottom-nav-btn active flex flex-col items-center gap-1 text-slate-500 hover:text-[#8E6BB8]">
+      <i data-feather="plus-circle" class="w-5 h-5"></i>
+      <span class="text-[10px] font-bold">Transaksi</span>
+    </button>
+    <button onclick="switchPage('jenis-produk')" id="nav-jenis-produk-mb" class="bottom-nav-btn flex flex-col items-center gap-1 text-slate-500 hover:text-[#8E6BB8]">
+      <i data-feather="package" class="w-5 h-5"></i>
+      <span class="text-[10px] font-bold">HPP Produk</span>
+    </button>
+    <button onclick="switchPage('database')" id="nav-database-mb" class="bottom-nav-btn flex flex-col items-center gap-1 text-slate-500 hover:text-[#8E6BB8]">
+      <i data-feather="database" class="w-5 h-5"></i>
+      <span class="text-[10px] font-bold">Database</span>
+    </button>
+    <button onclick="switchPage('analisis')" id="nav-analisis-mb" class="bottom-nav-btn flex flex-col items-center gap-1 text-slate-500 hover:text-[#8E6BB8]">
+      <i data-feather="bar-chart-2" class="w-5 h-5"></i>
+      <span class="text-[10px] font-bold">Analisis</span>
+    </button>
+  </div>
+
+  <main class="max-w-5xl mx-auto px-4 mt-4 mb-12 flex-grow w-full">
 
     <!-- PAGE 1: HOMEPAGE (TAMBAH TRANSAKSI & SUMMARY SALDO) -->
     <div id="page-home" class="space-y-6">
       
+      <!-- JUDUL HOMEPAGE DENGEN COLOR PALETTE LOGO BLISSFULSTUDIO -->
+      <div class="brand-card p-6 rounded-3xl text-center shadow-md bg-gradient-to-r from-[#FFF5FA] via-[#F5E6F3] to-[#F0E6FF] border-2 border-[#F3C3E0] relative overflow-hidden">
+        <div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-[#FEE468]/20 blur-xl"></div>
+        <div class="absolute -left-6 -top-6 w-24 h-24 rounded-full bg-[#FF8EB4]/20 blur-xl"></div>
+
+        <div class="inline-flex items-center gap-2 bg-white/90 px-3 py-1 rounded-full border border-pink-200 mb-2 shadow-sm">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#FEE468]"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-[#FF8EB4]"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-[#8E6BB8]"></span>
+          <span class="text-[11px] font-bold text-[#8E6BB8] tracking-wider uppercase">Official Financial System</span>
+        </div>
+
+        <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-[#8E6BB8] via-[#FF8EB4] to-[#8E6BB8] bg-clip-text text-transparent">
+          BlissfulStudio
+        </h1>
+        <p class="text-xs md:text-sm font-bold text-slate-600 mt-1">
+          Sistem Pembukuan Kas, POS Order & Revenue Sharing
+        </p>
+      </div>
+
       <!-- REAL-TIME WALLET & SETTLEMENT BALANCE -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="brand-card p-4 rounded-2xl shadow-sm flex items-center justify-between border-l-4 border-l-emerald-500">
@@ -131,14 +159,14 @@
         </div>
       </div>
 
-          <!-- FILTER PERIODE -->
+      <!-- FILTER PERIODE LAPORAN HOMEPAGE -->
       <div class="brand-card p-4 rounded-2xl shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
           <i data-feather="calendar" class="w-5 h-5 text-purple-600"></i>
-          <span class="font-bold text-sm text-slate-700">Pilih Periode Laporan:</span>
+          <span class="font-bold text-sm text-slate-700">Pilih Periode Ringkasan:</span>
         </div>
-        <select id="filterBulan" onchange="renderApp()" class="bg-white border border-pink-300 rounded-xl px-3 py-1.5 text-xs font-bold text-purple-800 outline-none">
-          <option value="ALL">Semua Bulan (Nov & Des 2026)</option>
+        <select id="filterBulan" onchange="syncAndRenderApp(this.value)" class="bg-white border-2 border-pink-300 rounded-xl px-3 py-1.5 text-xs font-bold text-purple-800 outline-none">
+          <option value="ALL">Semua Periode (Nov & Des 2026)</option>
           <option value="11">November 2026 (Penyelesaian Rp 696.000)</option>
           <option value="12" selected>Desember 2026</option>
         </select>
@@ -167,13 +195,14 @@
       <!-- FORM INPUT TRANSAKSI -->
       <section class="brand-card p-5 rounded-2xl shadow-md">
         <div class="flex items-center justify-between mb-4 border-b pb-3 border-pink-200">
-          <h2 class="font-bold text-base text-[#8E6BB8] flex items-center gap-2">
+          <h2 id="formTxTitle" class="font-bold text-base text-[#8E6BB8] flex items-center gap-2">
             <i data-feather="plus-circle" class="w-5 h-5 text-pink-500"></i> Form Tambah Transaksi Orderan Baru
           </h2>
-          <span class="text-xs bg-pink-100 text-pink-700 font-bold px-2.5 py-0.5 rounded-full">1-Click Auto Sync</span>
+          <button id="cancelEditTxBtn" onclick="resetTxForm()" class="hidden text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-3 py-1 rounded-lg">Batal Edit</button>
         </div>
 
         <form id="posForm" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <input type="hidden" id="editingTxId" value="">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Order</label>
             <input type="date" id="tglOrder" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8E6BB8] outline-none" required>
@@ -192,12 +221,11 @@
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Jenis Cetak Produk</label>
             <select id="jenisCetak" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8E6BB8] outline-none">
-              <!-- Options populated dynamically -->
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Penerimaan Saldo Riil (Rp)</label>
-            <input type="number" id="penerimaanSaldo" placeholder="Saldo cair..." class="w-full bg-amber-50 border-2 border-amber-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 outline-none" required>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Penerimaan Saldo Riil / Hasil TikTok (Rp)</label>
+            <input type="number" id="penerimaanSaldo" placeholder="Pendapatan bersih cair per order..." class="w-full bg-amber-50 border-2 border-amber-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 outline-none" required>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Status Orderan</label>
@@ -221,69 +249,68 @@
             <input type="date" id="tglPelunasan" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8E6BB8] outline-none">
           </div>
           <div class="md:col-span-3 pt-2">
-            <button type="submit" class="w-full bg-gradient-to-r from-[#8E6BB8] to-[#FF8EB4] hover:opacity-95 text-white font-extrabold py-3 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
-              <i data-feather="check-circle" class="w-5 h-5"></i> SIMPAN TRANSAKSI (1-KLIK AUTO SYNC)
+            <button id="submitTxBtn" type="submit" class="w-full bg-gradient-to-r from-[#8E6BB8] to-[#FF8EB4] hover:opacity-95 text-white font-extrabold py-3 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+              <i data-feather="check-circle" class="w-5 h-5"></i> SIMPAN TRANSAKSI
             </button>
           </div>
         </form>
       </section>
     </div>
 
-     <!-- PAGE 2: JENIS PRODUK (FORM INPUT & DAFTAR HPP) -->
+    <!-- PAGE 2: JENIS PRODUK (MASTER HPP MATERI CETAK) -->
     <div id="page-jenis-produk" class="hidden space-y-6">
       <section class="brand-card p-5 rounded-2xl shadow-md">
-        <h2 class="font-bold text-base text-[#8E6BB8] mb-4 flex items-center gap-2 border-b pb-2 border-pink-200">
-          <i data-feather="plus-square" class="w-5 h-5 text-pink-500"></i> Form Input Tambah Jenis Cetak Produk (Master HPP)
-        </h2>
-        <form id="catalogForm" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="flex items-center justify-between mb-4 border-b pb-2 border-pink-200">
+          <h2 id="formCatTitle" class="font-bold text-base text-[#8E6BB8] flex items-center gap-2">
+            <i data-feather="plus-square" class="w-5 h-5 text-pink-500"></i> Form Tambah / Edit Jenis Cetak Produk (Master HPP)
+          </h2>
+          <button id="cancelEditCatBtn" onclick="resetCatForm()" class="hidden text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-3 py-1 rounded-lg">Batal Edit</button>
+        </div>
+
+        <form id="catalogForm" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <input type="hidden" id="editingCatIndex" value="-1">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Nama Jenis Cetak Baru</label>
-            <input type="text" id="catName" placeholder="Misal: Banner A4" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm outline-none" required>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Harga Patokan Jual (Rp)</label>
-            <input type="number" id="catPrice" placeholder="25000" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm outline-none" required>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nama Jenis Cetak Produk</label>
+            <input type="text" id="catName" placeholder="Misal: Poster A5 / Hand Banner" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm outline-none" required>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">HPP Cetak Satuan (Rp)</label>
-            <input type="number" id="catHpp" placeholder="12000" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm outline-none" required>
+            <input type="number" id="catHpp" placeholder="Biaya bahan/cetak per pcs..." class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm outline-none" required>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Biaya Packing Satuan (Rp)</label>
-            <input type="number" id="catPack" placeholder="2000" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm outline-none" required>
+            <input type="number" id="catPack" placeholder="Plastik/dus per pcs..." class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm outline-none" required>
           </div>
-          <div class="md:col-span-4">
-            <button type="submit" class="bg-[#8E6BB8] hover:bg-purple-800 text-white font-bold py-2.5 px-6 rounded-xl shadow-md transition">
-              💾 SIMPAN PROD KATALOG BARU
+          <div class="md:col-span-3 pt-2">
+            <button id="submitCatBtn" type="submit" class="w-full bg-[#8E6BB8] hover:bg-purple-800 text-white font-bold py-3 px-6 rounded-xl shadow-md transition">
+              💾 SIMPAN MASTER HPP PRODUK
             </button>
           </div>
         </form>
       </section>
 
-      <!-- DATABASE KATALOG QUICK VIEW -->
+            <!-- DATABASE KATALOG QUICK VIEW -->
       <section class="brand-card p-5 rounded-2xl shadow-md overflow-hidden">
-        <h2 class="font-bold text-base text-[#8E6BB8] mb-3">Daftar Jenis Produk Master Terdaftar</h2>
+        <h2 class="font-bold text-base text-[#8E6BB8] mb-3">Daftar Jenis Produk & COGS Modal Terdaftar</h2>
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left border-collapse">
             <thead>
               <tr class="bg-[#8E6BB8] text-white font-bold">
                 <th class="p-3 rounded-l-lg">Jenis Cetak</th>
-                <th class="p-3 text-right">Harga Patokan (Rp)</th>
                 <th class="p-3 text-right">HPP Cetak (Rp)</th>
                 <th class="p-3 text-right">Biaya Packing (Rp)</th>
-                <th class="p-3 text-right">Total COGS (Rp)</th>
-                <th class="p-3 text-center rounded-r-lg">Aksi</th>
+                <th class="p-3 text-right">Total COGS (HPP+Packing)</th>
+                <th class="p-3 text-center rounded-r-lg">Aksi (Edit / Hapus)</th>
               </tr>
             </thead>
             <tbody id="catalogTableBodyQuick" class="divide-y divide-pink-100 bg-white/60">
-              <!-- Dynamic Rows -->
             </tbody>
           </table>
         </div>
       </section>
     </div>
 
-    <!-- PAGE 3: DATABASE (DENGAN SUB-MENU DALAM HALAMAN) -->
+    <!-- PAGE 3: DATABASE (DENGAN FILTER PERIODE LAPORAN DI DALAM SUB-TAB) -->
     <div id="page-database" class="hidden space-y-6">
       
       <!-- SUB MENU SUB-NAVIGASI DATABASE -->
@@ -298,14 +325,25 @@
 
       <!-- SUB VIEW 1: DATA RINCIAN TRANSAKSI -->
       <div id="subview-db-rincian" class="brand-card p-5 rounded-2xl shadow-md overflow-hidden">
-        <div class="flex items-center justify-between mb-4 border-b pb-3 border-pink-200">
+        
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4 border-b pb-3 border-pink-200">
           <div>
             <h2 class="font-bold text-base text-[#8E6BB8] flex items-center gap-2">
               <i data-feather="database" class="w-5 h-5 text-purple-500"></i> Database Rincian Penjualan & Transaksi
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">Seluruh catatan orderan terupdate otomatis dari Excel & TikTok Seller Center</p>
+            <p class="text-xs text-slate-500 mt-0.5">Catatan orderan riil terupdate dari Excel & TikTok Seller Center</p>
           </div>
-          <span id="txCountBadge" class="text-xs bg-purple-100 text-purple-700 font-extrabold px-3 py-1 rounded-full">0 Transaksi</span>
+
+          <!-- PERIODE FILTER KHUSUS MENU DATABASE -->
+          <div class="flex items-center gap-2 bg-pink-50 p-2 rounded-xl border border-pink-200">
+            <span class="text-xs font-bold text-purple-800 whitespace-nowrap">Filter Periode:</span>
+            <select id="filterBulanDb" onchange="syncAndRenderApp(this.value)" class="bg-white border border-pink-300 rounded-lg px-2.5 py-1 text-xs font-bold text-purple-900 outline-none">
+              <option value="ALL">Semua Periode (Nov & Des 2026)</option>
+              <option value="11">November 2026</option>
+              <option value="12" selected>Desember 2026</option>
+            </select>
+            <span id="txCountBadge" class="text-xs bg-purple-100 text-purple-700 font-extrabold px-2.5 py-1 rounded-full whitespace-nowrap">0 Transaksi</span>
+          </div>
         </div>
 
         <div class="overflow-x-auto max-h-[500px]">
@@ -316,7 +354,7 @@
                 <th class="p-2.5">MP</th>
                 <th class="p-2.5">Order ID</th>
                 <th class="p-2.5">Produk</th>
-                <th class="p-2.5 text-right">Saldo (Rp)</th>
+                <th class="p-2.5 text-right">Saldo Riil</th>
                 <th class="p-2.5">Status</th>
                 <th class="p-2.5 text-right">Laba Bersih</th>
                 <th class="p-2.5 text-right">Rama (65%)</th>
@@ -325,54 +363,50 @@
               </tr>
             </thead>
             <tbody id="dbTableBody" class="divide-y divide-pink-100 bg-white/60">
-              <!-- Dynamic Rows -->
             </tbody>
           </table>
         </div>
       </div>
 
-      <!-- SUB VIEW 2: DATA PRODUK REGISTERED -->
+      <!-- SUB VIEW 2: DATA PRODUK REGISTERED (DENGAN TOMBOL EDIT & HAPUS) -->
       <div id="subview-db-produk" class="hidden brand-card p-5 rounded-2xl shadow-md overflow-hidden">
         <h2 class="font-bold text-base text-[#8E6BB8] mb-3 flex items-center gap-2">
-          <i data-feather="layers" class="w-5 h-5 text-pink-500"></i> Database Master HPP & Jenis Produk
+          <i data-feather="layers" class="w-5 h-5 text-pink-500"></i> Database Master HPP & Jenis Produk Registered
         </h2>
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left border-collapse">
             <thead>
               <tr class="bg-[#8E6BB8] text-white font-bold">
                 <th class="p-3 rounded-l-lg">Jenis Cetak</th>
-                <th class="p-3 text-right">Harga Patokan (Rp)</th>
                 <th class="p-3 text-right">HPP Cetak (Rp)</th>
                 <th class="p-3 text-right">Biaya Packing (Rp)</th>
                 <th class="p-3 text-right">Total COGS (Rp)</th>
-                <th class="p-3 text-center rounded-r-lg">Aksi</th>
+                <th class="p-3 text-center rounded-r-lg">Aksi (Edit / Hapus)</th>
               </tr>
             </thead>
             <tbody id="catalogTableBodyFull" class="divide-y divide-pink-100 bg-white/60">
-              <!-- Dynamic Rows -->
             </tbody>
           </table>
         </div>
       </div>
 
     </div>
-    <!-- PAGE 4: ANALISIS (UNDUH LAPORAN BULANAN & DATA GRAFIK) -->
+
+      <!-- PAGE 4: ANALISIS -->
     <div id="page-analisis" class="hidden space-y-6">
       
-      <!-- HEADER AKSI UNDUH LAPORAN BULANAN -->
       <div class="brand-card p-5 rounded-2xl shadow-md flex flex-col md:flex-row items-center justify-between gap-4">
         <div>
           <h2 class="font-bold text-base text-[#8E6BB8] flex items-center gap-2">
-            <i data-feather="file-text" class="w-5 h-5 text-emerald-600"></i> Laporan Keuangan Bulanan
+            <i data-feather="file-text" class="w-5 h-5 text-emerald-600"></i> Laporan Keuangan Bulanan Excel
           </h2>
           <p class="text-xs text-slate-500 mt-0.5">Unduh data pembukuan & rincian transaksi format Excel (.xlsx)</p>
         </div>
         <button onclick="openExportModal()" class="w-full md:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-5 py-3 rounded-xl text-xs shadow-md transition flex items-center justify-center gap-2">
-          <i data-feather="download" class="w-4 h-4"></i> UNDUH LAPORAN BULANAN EXCEL
+          <i data-feather="download" class="w-4 h-4"></i> UNDUH LAPORAN EXCEL (.XLSX)
         </button>
       </div>
 
-      <!-- DATA GRAFIK PENJUALAN -->
       <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="brand-card p-5 rounded-2xl shadow-md">
           <h2 class="font-bold text-sm text-[#8E6BB8] mb-3 flex items-center gap-2">
@@ -419,8 +453,7 @@
     </div>
   </div>
 
-  <!-- FOOTER TERHUBUNG KE INSTAGRAM BLISSFULSTUDIO -->
-  <footer class="bg-white/80 border-t border-pink-200 py-4 mt-auto">
+  <footer class="bg-white border-t border-pink-200 py-4 mt-auto">
     <div class="max-w-5xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-2 text-xs text-slate-600 font-medium">
       <p>© BlissfulStudio. All Rights Reserved.</p>
       <a href="https://www.instagram.com/blissfulstudio.official?dmpr=YWhkbXU3N3R3bWNm" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 text-pink-600 hover:text-pink-700 font-bold transition">
@@ -430,20 +463,17 @@
   </footer>
 
   <script>
-    // MASTER KATALOG DATA
     let catalog = JSON.parse(localStorage.getItem('blissful_cat')) || [
-      { name: 'Poster A5', price: 15865, hpp: 10000, pack: 1675 },
-      { name: 'Poster A6', price: 9077, hpp: 5000, pack: 1200 },
-      { name: 'Polaroid', price: 5460, hpp: 3500, pack: 800 },
-      { name: 'Sticker', price: 5825, hpp: 2800, pack: 0 },
-      { name: 'Hand Banner', price: 3390, hpp: 4000, pack: 0 },
-      { name: 'Kalender', price: 25000, hpp: 12000, pack: 2000 },
-      { name: 'Lainnya', price: 0, hpp: 0, pack: 0 }
+      { name: 'Poster A5', hpp: 10000, pack: 1675 },
+      { name: 'Poster A6', hpp: 5000, pack: 1200 },
+      { name: 'Polaroid', hpp: 3500, pack: 800 },
+      { name: 'Sticker', hpp: 2800, pack: 0 },
+      { name: 'Hand Banner', hpp: 4000, pack: 0 },
+      { name: 'Kalender', hpp: 12000, pack: 2000 },
+      { name: 'Lainnya', hpp: 0, pack: 0 }
     ];
 
-    // UPDATED EXCEL & TIKTOK SELLER CENTER DATA
     const initialExcelData = [
-      // TERSELESAIKAN TERBARU 05 DESEMBER 2026 (DIBAYAR KE SALDO TOKO)
       {"id":"587387405978011096","tgl":"2026-12-05","mp":"TikTok/Tokopedia","orderId":"587387405978011096","jenis":"Poster A5","saldo":11530,"stOrd":"Selesai","stByr":"Sudah dibayar","tglLunas":"2026-12-05","cogs":11675,"laba":0,"rama":0,"rizqi":0},
       {"id":"587372941079446561","tgl":"2026-12-05","mp":"TikTok/Tokopedia","orderId":"587372941079446561","jenis":"Poster A5","saldo":17780,"stOrd":"Selesai","stByr":"Sudah dibayar","tglLunas":"2026-12-05","cogs":11675,"laba":6105,"rama":3968.25,"rizqi":2136.75},
       {"id":"587372691142444781","tgl":"2026-12-05","mp":"TikTok/Tokopedia","orderId":"587372691142444781","jenis":"Poster A5","saldo":14646,"stOrd":"Selesai","stByr":"Sudah dibayar","tglLunas":"2026-12-05","cogs":11675,"laba":2971,"rama":1931.15,"rizqi":1039.85},
@@ -452,11 +482,9 @@
       {"id":"587379959801676990","tgl":"2026-12-05","mp":"TikTok/Tokopedia","orderId":"587379959801676990","jenis":"Sticker","saldo":4960,"stOrd":"Selesai","stByr":"Sudah dibayar","tglLunas":"2026-12-05","cogs":2800,"laba":2160,"rama":1404,"rizqi":756},
       {"id":"587577582000833708","tgl":"2026-12-05","mp":"TikTok/Tokopedia","orderId":"587577582000833708","jenis":"Lainnya","saldo":0,"stOrd":"Dibatalkan","stByr":"Sudah dibayar","tglLunas":"2026-12-05","cogs":0,"laba":0,"rama":0,"rizqi":0},
 
-      // PENDING / MENUNGGU PAKET DITERIMA
       {"id":"587597176042521778","tgl":"2026-12-05","mp":"TikTok/Tokopedia","orderId":"587597176042521778","jenis":"Poster A5","saldo":20170,"stOrd":"Sedang Transit","stByr":"Belum Dibayar","tglLunas":"","cogs":11675,"laba":8495,"rama":5521.75,"rizqi":2973.25},
       {"id":"587588381594649930","tgl":"2026-12-05","mp":"TikTok/Tokopedia","orderId":"587588381594649930","jenis":"Poster A5","saldo":15865,"stOrd":"Sedang Transit","stByr":"Belum Dibayar","tglLunas":"","cogs":11675,"laba":4190,"rama":2723.5,"rizqi":1466.5},
 
-      // TRANSAKSI AWAL DESEMBER 2026
       {"id":"587518527989647142","tgl":"2026-12-02","mp":"TikTok/Tokopedia","orderId":"587518527989647142","jenis":"Poster A5","saldo":15865,"stOrd":"Terkirim","stByr":"Sudah dibayar","tglLunas":"2026-12-05","cogs":11675,"laba":4190,"rama":2723.5,"rizqi":1466.5},
       {"id":"587525731197551706","tgl":"2026-12-02","mp":"TikTok/Tokopedia","orderId":"587525731197551706","jenis":"Poster A6","saldo":9077,"stOrd":"Sedang Transit","stByr":"Belum Dibayar","tglLunas":"","cogs":6200,"laba":2877,"rama":1870.05,"rizqi":1006.95},
       {"id":"587532515930440976","tgl":"2026-12-02","mp":"TikTok/Tokopedia","orderId":"587532515930440976","jenis":"Poster A5","saldo":15865,"stOrd":"Sedang Transit","stByr":"Belum Dibayar","tglLunas":"","cogs":11675,"laba":4190,"rama":2723.5,"rizqi":1466.5},
@@ -465,19 +493,14 @@
       {"id":"587546731248379867","tgl":"2026-12-03","mp":"TikTok/Tokopedia","orderId":"587546731248379867","jenis":"Poster A6","saldo":0,"stOrd":"Dibatalkan","stByr":"Belum Dibayar","tglLunas":"","cogs":6200,"laba":0,"rama":0,"rizqi":0},
       {"id":"587549588003481587","tgl":"2026-12-03","mp":"TikTok/Tokopedia","orderId":"587549588003481587","jenis":"Poster A5","saldo":15865,"stOrd":"Sedang Transit","stByr":"Belum Dibayar","tglLunas":"","cogs":11675,"laba":4190,"rama":2723.5,"rizqi":1466.5},
       {"id":"587557755667056221","tgl":"2026-12-04","mp":"TikTok/Tokopedia","orderId":"587557755667056221","jenis":"Poster A6","saldo":8402,"stOrd":"Sedang Transit","stByr":"Belum Dibayar","tglLunas":"","cogs":6200,"laba":2202,"rama":1431.3,"rizqi":770.7},
-      {"id":"587564216155473062","tgl":"2026-12-04","mp":"TikTok/Tokopedia","orderId":"587564216155473062","jenis":"Poster A5","saldo":13765,"stOrd":"Sedang Transit","stByr":"Belum Dibayar","tglLunas":"","cogs":11675,"laba":2090,"rama":1358.5,"rizqi":731.5},
+      {"id":"587564216155473062","tgl":"2026-12-04","mp":"TikTok/Tokopedia","orderId":"587564216155473062","jenis":"Poster A5","saldo":13765,"stOrd":"Sedang Transit","stByr":"Belum Dibayar","tglLunas":"","cogs":11675,"laba":2090,"rama":731.5,"rizqi":731.5},
       {"id":"587570475944412605","tgl":"2026-12-04","mp":"TikTok/Tokopedia","orderId":"587570475944412605","jenis":"Poster A5","saldo":21570,"stOrd":"Sedang Transit","stByr":"Belum Dibayar","tglLunas":"","cogs":11675,"laba":9895,"rama":6431.75,"rizqi":3463.25},
       {"id":"587577065641116888","tgl":"2026-12-04","mp":"TikTok/Tokopedia","orderId":"587577065641116888","jenis":"Poster A5","saldo":15865,"stOrd":"Menunggu Pengiriman","stByr":"Belum Dibayar","tglLunas":"","cogs":11675,"laba":4190,"rama":2723.5,"rizqi":1466.5},
 
-      // TRANSAKSI NOVEMBER 2026 (PENCAIRAN BERSIH RP 696.000)
-      {"id":"586934987636835667","tgl":"2026-11-03","mp":"TikTok/Tokopedia","orderId":"586934987636835667","jenis":"Poster A5","saldo":14946,"stOrd":"Selesai","stByr":"Sudah dibayar","tglLunas":"2026-11-12","cogs":11675,"laba":3271,"rama":2126.15,"rizqi":1144.85},
-      {"id":"586938585756501129","tgl":"2026-11-03","mp":"TikTok/Tokopedia","orderId":"586938585756501129","jenis":"Poster A6","saldo":7685,"stOrd":"Selesai","stByr":"Sudah dibayar","tglLunas":"2026-11-23","cogs":6200,"laba":1485,"rama":965.25,"rizqi":519.75},
-      {"id":"586945291539219793","tgl":"2026-11-03","mp":"TikTok/Tokopedia","orderId":"586945291539219793","jenis":"Poster A5","saldo":14128,"stOrd":"Selesai","stByr":"Sudah dibayar","tglLunas":"2026-11-14","cogs":11675,"laba":2453,"rama":1594.45,"rizqi":858.55}
+      {"id":"586900000000000001","tgl":"2026-11-30","mp":"TikTok/Tokopedia","orderId":"SUMMARY-NOV-2026","jenis":"Poster A5","saldo":696000,"stOrd":"Selesai","stByr":"Sudah dibayar","tglLunas":"2026-11-30","cogs":260000,"laba":436000,"rama":283400,"rizqi":152600}
     ];
 
-    let transactions = JSON.parse(localStorage.getItem('blissful_tx'));
-    transactions = initialExcelData;
-    localStorage.setItem('blissful_tx', JSON.stringify(transactions));
+    let transactions = JSON.parse(localStorage.getItem('blissful_tx')) || initialExcelData;
 
     let pieChartInstance = null;
     let barChartInstance = null;
@@ -489,26 +512,35 @@
       renderApp();
     });
 
-    function toggleMobileMenu() {
-      document.getElementById('mobileMenu').classList.toggle('hidden');
+    function syncAndRenderApp(val) {
+      document.getElementById('filterBulan').value = val;
+      document.getElementById('filterBulanDb').value = val;
+      renderApp();
     }
 
-    // MAIN PAGE SWITCHING
     function switchPage(pageName) {
       ['home', 'jenis-produk', 'database', 'analisis'].forEach(p => {
         document.getElementById(`page-${p}`).classList.add('hidden');
-        const navEl = document.getElementById(`nav-${p}`);
-        if (navEl) navEl.classList.remove('active');
+        
+        const navDt = document.getElementById(`nav-${p}-dt`);
+        if (navDt) navDt.classList.remove('active');
+
+        const navMb = document.getElementById(`nav-${p}-mb`);
+        if (navMb) navMb.classList.remove('active');
       });
+
       document.getElementById(`page-${pageName}`).classList.remove('hidden');
-      const activeNav = document.getElementById(`nav-${pageName}`);
-      if (activeNav) activeNav.classList.add('active');
+      
+      const activeNavDt = document.getElementById(`nav-${pageName}-dt`);
+      if (activeNavDt) activeNavDt.classList.add('active');
+
+      const activeNavMb = document.getElementById(`nav-${pageName}-mb`);
+      if (activeNavMb) activeNavMb.classList.add('active');
 
       if (pageName === 'analisis') {
         renderCharts();
       }
     }
-     // SUB DATABASE VIEW SWITCHING
     function switchSubDb(subName) {
       ['rincian', 'produk'].forEach(s => {
         document.getElementById(`subview-db-${s}`).classList.add('hidden');
@@ -523,10 +555,10 @@
       select.innerHTML = catalog.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
     }
 
-    // FORM TRANSAKSI SUBMIT
     document.getElementById('posForm').addEventListener('submit', (e) => {
       e.preventDefault();
       
+      const editId = document.getElementById('editingTxId').value;
       const jenis = document.getElementById('jenisCetak').value;
       const catItem = catalog.find(c => c.name === jenis) || { hpp: 0, pack: 0 };
       const saldo = parseFloat(document.getElementById('penerimaanSaldo').value) || 0;
@@ -534,8 +566,8 @@
       const cogs = catItem.hpp + catItem.pack;
       const laba = stOrd === 'Dibatalkan' ? 0 : (saldo - cogs);
 
-      const newTx = {
-        id: Date.now().toString(),
+      const txData = {
+        id: editId ? editId : Date.now().toString(),
         tgl: document.getElementById('tglOrder').value,
         mp: document.getElementById('marketplace').value,
         orderId: document.getElementById('orderId').value,
@@ -550,39 +582,104 @@
         rizqi: laba * 0.35
       };
 
-      transactions.unshift(newTx);
+      if (editId) {
+        const index = transactions.findIndex(t => t.id == editId);
+        if (index >= 0) transactions[index] = txData;
+      } else {
+        transactions.unshift(txData);
+      }
+
       localStorage.setItem('blissful_tx', JSON.stringify(transactions));
-      
-      document.getElementById('orderId').value = '';
-      document.getElementById('penerimaanSaldo').value = '';
+      resetTxForm();
       renderApp();
-      alert('✅ Transaksi Berhasil Disimpan!');
+      alert(editId ? '✅ Transaksi Berhasil Diperbarui!' : '✅ Transaksi Baru Berhasil Disimpan!');
     });
 
-    // FORM KATALOG SUBMIT
+    function editTx(id) {
+      const tx = transactions.find(t => t.id == id);
+      if (!tx) return;
+
+      switchPage('home');
+      document.getElementById('editingTxId').value = tx.id;
+      document.getElementById('tglOrder').value = tx.tgl;
+      document.getElementById('marketplace').value = tx.mp;
+      document.getElementById('orderId').value = tx.orderId;
+      document.getElementById('jenisCetak').value = tx.jenis;
+      document.getElementById('penerimaanSaldo').value = tx.saldo;
+      document.getElementById('statusOrderan').value = tx.stOrd;
+      document.getElementById('statusPembayaran').value = tx.stByr;
+      document.getElementById('tglPelunasan').value = tx.tglLunas || '';
+
+      document.getElementById('formTxTitle').innerHTML = `<i data-feather="edit-3" class="w-5 h-5 text-amber-500"></i> Edit Transaksi (${tx.orderId})`;
+      document.getElementById('submitTxBtn').innerHTML = `<i data-feather="save" class="w-5 h-5"></i> UPDATE TRANSAKSI`;
+      document.getElementById('cancelEditTxBtn').classList.remove('hidden');
+      feather.replace();
+    }
+
+    function resetTxForm() {
+      document.getElementById('editingTxId').value = '';
+      document.getElementById('orderId').value = '';
+      document.getElementById('penerimaanSaldo').value = '';
+      document.getElementById('tglPelunasan').value = '';
+      document.getElementById('tglOrder').valueAsDate = new Date();
+      document.getElementById('formTxTitle').innerHTML = `<i data-feather="plus-circle" class="w-5 h-5 text-pink-500"></i> Form Tambah Transaksi Orderan Baru`;
+      document.getElementById('submitTxBtn').innerHTML = `<i data-feather="check-circle" class="w-5 h-5"></i> SIMPAN TRANSAKSI`;
+      document.getElementById('cancelEditTxBtn').classList.add('hidden');
+      feather.replace();
+    }
+
     document.getElementById('catalogForm').addEventListener('submit', (e) => {
       e.preventDefault();
+      const editIdx = parseInt(document.getElementById('editingCatIndex').value);
       const name = document.getElementById('catName').value.trim();
-      const price = parseFloat(document.getElementById('catPrice').value) || 0;
       const hpp = parseFloat(document.getElementById('catHpp').value) || 0;
       const pack = parseFloat(document.getElementById('catPack').value) || 0;
 
-      const idx = catalog.findIndex(c => c.name.toLowerCase() === name.toLowerCase());
-      if (idx >= 0) {
-        catalog[idx] = { name, price, hpp, pack };
+      const catData = { name, hpp, pack };
+
+      if (editIdx >= 0) {
+        catalog[editIdx] = catData;
       } else {
-        catalog.push({ name, price, hpp, pack });
+        const existIdx = catalog.findIndex(c => c.name.toLowerCase() === name.toLowerCase());
+        if (existIdx >= 0) {
+          catalog[existIdx] = catData;
+        } else {
+          catalog.push(catData);
+        }
       }
 
       localStorage.setItem('blissful_cat', JSON.stringify(catalog));
-      document.getElementById('catName').value = '';
-      document.getElementById('catPrice').value = '';
-      document.getElementById('catHpp').value = '';
-      document.getElementById('catPack').value = '';
+      resetCatForm();
       renderCatalogDropdown();
       renderApp();
-      alert('✅ Jenis Cetak Berhasil Disimpan di Master!');
+      alert('✅ Master HPP Produk Berhasil Disimpan!');
     });
+    function editCat(index) {
+      const c = catalog[index];
+      if (!c) return;
+
+      switchPage('jenis-produk');
+      document.getElementById('editingCatIndex').value = index;
+      document.getElementById('catName').value = c.name;
+      document.getElementById('catHpp').value = c.hpp;
+      document.getElementById('catPack').value = c.pack;
+
+      document.getElementById('formCatTitle').innerHTML = `<i data-feather="edit-3" class="w-5 h-5 text-amber-500"></i> Edit Jenis Cetak (${c.name})`;
+      document.getElementById('submitCatBtn').innerHTML = `💾 UPDATE MASTER HPP PRODUK`;
+      document.getElementById('cancelEditCatBtn').classList.remove('hidden');
+      feather.replace();
+    }
+
+    function resetCatForm() {
+      document.getElementById('editingCatIndex').value = "-1";
+      document.getElementById('catName').value = '';
+      document.getElementById('catHpp').value = '';
+      document.getElementById('catPack').value = '';
+      document.getElementById('formCatTitle').innerHTML = `<i data-feather="plus-square" class="w-5 h-5 text-pink-500"></i> Form Tambah / Edit Jenis Cetak Produk (Master HPP)`;
+      document.getElementById('submitCatBtn').innerHTML = `💾 SIMPAN MASTER HPP PRODUK`;
+      document.getElementById('cancelEditCatBtn').classList.add('hidden');
+      feather.replace();
+    }
 
     function deleteTx(id) {
       if (confirm('Hapus transaksi ini dari database?')) {
@@ -592,9 +689,10 @@
       }
     }
 
-    function deleteCat(name) {
-      if (confirm(`Hapus jenis produk "${name}" dari katalog?`)) {
-        catalog = catalog.filter(c => c.name !== name);
+    function deleteCat(index) {
+      const c = catalog[index];
+      if (confirm(`Hapus jenis produk "${c.name}" dari master katalog?`)) {
+        catalog.splice(index, 1);
         localStorage.setItem('blissful_cat', JSON.stringify(catalog));
         renderCatalogDropdown();
         renderApp();
@@ -634,44 +732,47 @@
           <td class="p-2.5 text-right font-medium">Rp ${Math.round(t.rama).toLocaleString()}</td>
           <td class="p-2.5 text-right font-medium">Rp ${Math.round(t.rizqi).toLocaleString()}</td>
           <td class="p-2.5 text-center">
-            <button onclick="deleteTx('${t.id}')" class="text-rose-500 hover:text-rose-700 font-bold">Hapus</button>
+            <div class="flex items-center justify-center gap-2">
+              <button onclick="editTx('${t.id}')" class="text-amber-600 hover:text-amber-800 font-bold bg-amber-50 px-2 py-0.5 rounded border border-amber-200">Edit</button>
+              <button onclick="deleteTx('${t.id}')" class="text-rose-600 hover:text-rose-800 font-bold bg-rose-50 px-2 py-0.5 rounded border border-rose-200">Hapus</button>
+            </div>
           </td>
         `;
         dbTbody.appendChild(row);
       });
-        // UPDATE KPI VALUES
+
       document.getElementById('kpiOmset').innerText = 'Rp ' + Math.round(totOmset).toLocaleString();
       document.getElementById('kpiLaba').innerText = 'Rp ' + Math.round(totLaba).toLocaleString();
       document.getElementById('kpiRama').innerText = 'Rp ' + Math.round(totRama).toLocaleString();
       document.getElementById('kpiRizqi').innerText = 'Rp ' + Math.round(totRizqi).toLocaleString();
       document.getElementById('txCountBadge').innerText = filteredTx.length + ' Transaksi';
 
-      // RENDER KATALOG TABLES
       ['catalogTableBodyQuick', 'catalogTableBodyFull'].forEach(targetId => {
         const catTbody = document.getElementById(targetId);
         if (!catTbody) return;
         catTbody.innerHTML = '';
-        catalog.forEach(c => {
+        catalog.forEach((c, idx) => {
           const cogs = c.hpp + c.pack;
           const r = document.createElement('tr');
+          r.className = 'hover:bg-pink-50/50 transition';
           r.innerHTML = `
             <td class="p-3 font-bold text-slate-800">${c.name}</td>
-            <td class="p-3 text-right">Rp ${c.price.toLocaleString()}</td>
             <td class="p-3 text-right">Rp ${c.hpp.toLocaleString()}</td>
             <td class="p-3 text-right">Rp ${c.pack.toLocaleString()}</td>
             <td class="p-3 text-right font-bold text-purple-700">Rp ${cogs.toLocaleString()}</td>
             <td class="p-3 text-center">
-              <button onclick="deleteCat('${c.name}')" class="text-rose-500 font-bold">Hapus</button>
+              <div class="flex items-center justify-center gap-2">
+                <button onclick="editCat(${idx})" class="text-amber-600 hover:text-amber-800 font-bold bg-amber-50 px-2 py-0.5 rounded border border-amber-200">Edit</button>
+                <button onclick="deleteCat(${idx})" class="text-rose-600 hover:text-rose-800 font-bold bg-rose-50 px-2 py-0.5 rounded border border-rose-200">Hapus</button>
+              </div>
             </td>
           `;
           catTbody.appendChild(r);
         });
       });
-
-      feather.replace();
+    feather.replace();
     }
 
-    // CHARTS ANALISIS
     function renderCharts() {
       const counts = {};
       const profits = {};
@@ -716,7 +817,6 @@
       });
     }
 
-    // EXPORT EXCEL FUNCTIONS
     function openExportModal() { document.getElementById('exportModal').classList.remove('hidden'); }
     function closeExportModal() { document.getElementById('exportModal').classList.add('hidden'); }
 
@@ -733,11 +833,11 @@
         "Marketplace": t.mp,
         "Order ID": t.orderId,
         "Jenis Cetak": t.jenis,
-        "Penerimaan Saldo (Rp)": t.saldo,
+        "Penerimaan Saldo Riil (Rp)": t.saldo,
         "Status Orderan": t.stOrd,
         "Status Pembayaran": t.stByr,
         "Tanggal Pelunasan": t.tglLunas,
-        "Total COGS (Rp)": t.cogs,
+        "Total COGS Modal (Rp)": t.cogs,
         "Laba Bersih (Rp)": t.laba,
         "Hak Rama 65% (Rp)": t.rama,
         "Hak Rizqi 35% (Rp)": t.rizqi
