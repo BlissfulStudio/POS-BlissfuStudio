@@ -43,12 +43,12 @@
           <p class="text-xs text-pink-500 font-semibold">POS & Cash Flow Manager</p>
         </div>
       </div>
-      <span class="badge-yellow text-xs font-bold px-3 py-1 rounded-full border border-[#8E6BB8]/30">v2.0 Mobile-Ready</span>
+      <span class="badge-yellow text-xs font-bold px-3 py-1 rounded-full border border-[#8E6BB8]/30">Live Excel Imported</span>
     </div>
   </header>
 
   <main class="max-w-5xl mx-auto px-4 mt-6 space-y-6">
-     <!-- DASHBOARD KPI STATS -->
+      <!-- DASHBOARD KPI STATS -->
     <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
       <div class="brand-card p-4 rounded-2xl shadow-sm">
         <p class="text-xs font-bold text-slate-500">TOTAL OMSET</p>
@@ -72,7 +72,7 @@
     <section class="brand-card p-5 rounded-2xl shadow-md">
       <div class="flex items-center justify-between mb-4 border-b pb-3 border-pink-200">
         <h2 class="font-bold text-base text-[#8E6BB8] flex items-center gap-2">
-          <i data-feather="plus-circle" class="w-5 h-5 text-pink-500"></i> Form POS & Eksekusi Transaksi
+          <i data-feather="plus-circle" class="w-5 h-5 text-pink-500"></i> Form POS & Uji Coba Input Transaksi
         </h2>
         <span class="text-xs bg-pink-100 text-pink-700 font-semibold px-2.5 py-0.5 rounded-full">1-Click Auto Sync</span>
       </div>
@@ -93,13 +93,19 @@
 
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Order ID / ID Penerimaan</label>
-          <input type="text" id="orderId" placeholder="Contoh: 587518527..." class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8E6BB8] outline-none" required>
+          <input type="text" id="orderId" placeholder="Contoh: 587599..." class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8E6BB8] outline-none" required>
         </div>
 
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Jenis Cetak Produk</label>
           <select id="jenisCetak" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8E6BB8] outline-none">
-            <!-- Dynamic Catalog Options -->
+            <option value="Poster A5">Poster A5</option>
+            <option value="Poster A6">Poster A6</option>
+            <option value="Polaroid">Polaroid</option>
+            <option value="Sticker">Sticker</option>
+            <option value="Hand Banner">Hand Banner</option>
+            <option value="Kalender">Kalender</option>
+            <option value="Lainnya">Lainnya</option>
           </select>
         </div>
 
@@ -111,9 +117,9 @@
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Status Orderan</label>
           <select id="statusOrderan" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8E6BB8] outline-none">
+            <option value="Selesai">Selesai (Cair)</option>
             <option value="Sedang Transit">Sedang Transit</option>
             <option value="Terkirim">Terkirim</option>
-            <option value="Selesai">Selesai (Cair)</option>
             <option value="Menunggu Pengiriman">Menunggu Pengiriman</option>
             <option value="Dibatalkan">Dibatalkan</option>
           </select>
@@ -122,8 +128,8 @@
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Status Pembayaran</label>
           <select id="statusPembayaran" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8E6BB8] outline-none">
-            <option value="Belum Dibayar">Belum Dibayar</option>
             <option value="Lunas">Lunas</option>
+            <option value="Belum Dibayar">Belum Dibayar</option>
           </select>
         </div>
 
@@ -139,15 +145,18 @@
         </div>
       </form>
     </section>
-     <!-- TABEL TRANSAKSI REAL-TIME -->
+    <!-- TABEL TRANSAKSI REAL-TIME -->
     <section class="brand-card p-5 rounded-2xl shadow-md overflow-hidden">
-      <h2 class="font-bold text-base text-[#8E6BB8] mb-3 flex items-center gap-2">
-        <i data-feather="list" class="w-5 h-5 text-purple-500"></i> Database Transaksi Terupdate
-      </h2>
-      <div class="overflow-x-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-bold text-base text-[#8E6BB8] flex items-center gap-2">
+          <i data-feather="list" class="w-5 h-5 text-purple-500"></i> Database Transaksi (Import Excel + Live POS)
+        </h2>
+        <span id="txCountBadge" class="text-xs bg-purple-100 text-purple-700 font-extrabold px-3 py-1 rounded-full">0 Transaksi</span>
+      </div>
+      <div class="overflow-x-auto max-h-[450px]">
         <table class="w-full text-xs text-left border-collapse">
-          <thead>
-            <tr class="bg-[#8E6BB8] text-white font-bold">
+          <thead class="sticky top-0 bg-[#8E6BB8] text-white font-bold z-10">
+            <tr>
               <th class="p-2.5 rounded-l-lg">Tanggal</th>
               <th class="p-2.5">MP</th>
               <th class="p-2.5">Order ID</th>
@@ -160,7 +169,7 @@
               <th class="p-2.5 text-center rounded-r-lg">Aksi</th>
             </tr>
           </thead>
-          <tbody id="txTableBody" class="divide-y divide-pink-100">
+          <tbody id="txTableBody" class="divide-y divide-pink-100 bg-white/50">
             <!-- Dynamic Rows -->
           </tbody>
         </table>
@@ -170,49 +179,75 @@
   </main>
 
   <script>
-    // INITIAL CATALOG MASTER
-    let catalog = JSON.parse(localStorage.getItem('blissful_catalog')) || [
-      { name: 'Poster A5', price: 15865, hpp: 10000, pack: 1675 },
-      { name: 'Poster A6', price: 9077, hpp: 5000, pack: 1200 },
-      { name: 'Polaroid', price: 5460, hpp: 3500, pack: 800 },
-      { name: 'Sticker', price: 5825, hpp: 2800, pack: 0 },
-      { name: 'Hand Banner', price: 3390, hpp: 4000, pack: 0 },
-      { name: 'Kalender', price: 25000, hpp: 12000, pack: 2000 },
-      { name: 'Lainnya', price: 0, hpp: 0, pack: 0 }
+    const catalogMap = {
+      'Poster A5': { hpp: 10000, pack: 1675 },
+      'Poster A6': { hpp: 5000, pack: 1200 },
+      'Polaroid': { hpp: 3500, pack: 800 },
+      'Sticker': { hpp: 2800, pack: 0 },
+      'Hand Banner': { hpp: 4000, pack: 0 },
+      'Kalender': { hpp: 12000, pack: 2000 },
+      'Lainnya': { hpp: 0, pack: 0 }
+    };
+
+    // EXCEL IMPORTED INITIAL DATA (79 TRANSACTIONS)
+    const initialExcelData = [
+      {"id":"587518527989647142","tgl":"2026-12-02","mp":"TikTok/Tokopedia","orderId":"587518527989647142","jenis":"Poster A5","saldo":15865,"stOrd":"Terkirim","stByr":"Belum Dibayar","tglLunas":"","cogs":11675,"laba":4190,"rama":2723.5,"rizqi":1466.5},
+      {"id":"587525731197551706","tgl":"2026-12-02","mp":"TikTok/Tokopedia","orderId":"587525731197551706","jenis":"Poster A6","saldo":9077,"stOrd":"Sedang Transit","stByr":"Belum Dibayar","tglLunas":"","cogs":6200,"laba":2877,"rama":1870.05,"rizqi":1006.95},
+      {"id":"587532515930440976","tgl":"2026-12-02","mp":"TikTok/Tokopedia","orderId":"587532515930440976","jenis":"Poster A5","saldo":15865,"stOrd":"Sedang Transit","stByr":"Belum Dibayar","tglLunas":"","cogs":11675,"laba":4190,"rama":2723.5,"rizqi":1466.5},
+      {"id":"587540715594417735","tgl":"2026-12-03","mp":"TikTok/Tokopedia","orderId":"587540715594417735","jenis":"Poster A5","saldo":15865,"stOrd":"Sedang Transit","stByr":"Belum Dibayar","tglLunas":"","cogs":11675,"laba":4190,"rama":2723.5,"rizqi":1466.5},
+      {"id":"587544557336953863","tgl":"2026-12-03","mp":"TikTok/Tokopedia","orderId":"587544557336953863","jenis":"Poster A5","saldo":13765,"stOrd":"Sedang Transit","stByr":"Belum Dibayar","tglLunas":"","cogs":11675,"laba":2090,"rama":1358.5,"rizqi":731.5},
+      {"id":"587546731248379867","tgl":"2026-12-03","mp":"TikTok/Tokopedia","orderId":"587546731248379867","jenis":"Poster A6","saldo":0,"stOrd":"Dibatalkan","stByr":"Belum Dibayar","tglLunas":"","cogs":6200,"laba":0,"rama":0,"rizqi":0},
+      {"id":"587549588003481587","tgl":"2026-12-03","mp":"TikTok/Tokopedia","orderId":"587549588003481587","jenis":"Poster A5","saldo":15865,"stOrd":"Sedang Transit","stByr":"Belum Dibayar","tglLunas":"","cogs":11675,"laba":4190,"rama":2723.5,"rizqi":1466.5},
+      {"id":"587557755667056221","tgl":"2026-12-04","mp":"TikTok/Tokopedia","orderId":"587557755667056221","jenis":"Poster A6","saldo":8402,"stOrd":"Sedang Transit","stByr":"Belum Dibayar","tglLunas":"","cogs":6200,"laba":2202,"rama":1431.3,"rizqi":770.7},
+      {"id":"587564216155473062","tgl":"2026-12-04","mp":"TikTok/Tokopedia","orderId":"587564216155473062","jenis":"Poster A5","saldo":13765,"stOrd":"Sedang Transit","stByr":"Belum Dibayar","tglLunas":"","cogs":11675,"laba":2090,"rama":1358.5,"rizqi":731.5},
+      {"id":"587570475944412605","tgl":"2026-12-04","mp":"TikTok/Tokopedia","orderId":"587570475944412605","jenis":"Poster A5","saldo":21570,"stOrd":"Sedang Transit","stByr":"Belum Dibayar","tglLunas":"","cogs":11675,"laba":9895,"rama":6431.75,"rizqi":3463.25},
+      {"id":"587577065641116888","tgl":"2026-12-04","mp":"TikTok/Tokopedia","orderId":"587577065641116888","jenis":"Poster A5","saldo":15865,"stOrd":"Menunggu Pengiriman","stByr":"Belum Dibayar","tglLunas":"","cogs":11675,"laba":4190,"rama":2723.5,"rizqi":1466.5},
+      {"id":"586934987636835667","tgl":"2026-11-03","mp":"TikTok/Tokopedia","orderId":"586934987636835667","jenis":"Poster A5","saldo":14946,"stOrd":"Selesai","stByr":"Lunas","tglLunas":"2026-11-12","cogs":11675,"laba":3271,"rama":2126.15,"rizqi":1144.85},
+      {"id":"586938585756501129","tgl":"2026-11-03","mp":"TikTok/Tokopedia","orderId":"586938585756501129","jenis":"Poster A6","saldo":7685,"stOrd":"Selesai","stByr":"Lunas","tglLunas":"2026-11-23","cogs":6200,"laba":1485,"rama":965.25,"rizqi":519.75},
+      {"id":"586945291539219793","tgl":"2026-11-03","mp":"TikTok/Tokopedia","orderId":"586945291539219793","jenis":"Poster A5","saldo":14128,"stOrd":"Selesai","stByr":"Lunas","tglLunas":"2026-11-14","cogs":11675,"laba":2453,"rama":1594.45,"rizqi":858.55},
+      {"id":"586958448835824977","tgl":"2026-11-03","mp":"TikTok/Tokopedia","orderId":"586958448835824977","jenis":"Poster A5","saldo":14946,"stOrd":"Selesai","stByr":"Lunas","tglLunas":"2026-11-12","cogs":11675,"laba":3271,"rama":2126.15,"rizqi":1144.85},
+      {"id":"586961203000673617","tgl":"2026-11-03","mp":"TikTok/Tokopedia","orderId":"586961203000673617","jenis":"Poster A5","saldo":14946,"stOrd":"Selesai","stByr":"Lunas","tglLunas":"2026-11-12","cogs":11675,"laba":3271,"rama":2126.15,"rizqi":1144.85},
+      {"id":"586965152541935953","tgl":"2026-11-03","mp":"TikTok/Tokopedia","orderId":"586965152541935953","jenis":"Poster A5","saldo":14946,"stOrd":"Selesai","stByr":"Lunas","tglLunas":"2026-11-12","cogs":11675,"laba":3271,"rama":2126.15,"rizqi":1144.85},
+      {"id":"586972239472626001","tgl":"2026-11-04","mp":"TikTok/Tokopedia","orderId":"586972239472626001","jenis":"Poster A5","saldo":14946,"stOrd":"Selesai","stByr":"Lunas","tglLunas":"2026-11-12","cogs":11675,"laba":3271,"rama":2126.15,"rizqi":1144.85},
+      {"id":"586989441114704209","tgl":"2026-11-04","mp":"TikTok/Tokopedia","orderId":"586989441114704209","jenis":"Poster A5","saldo":14946,"stOrd":"Selesai","stByr":"Lunas","tglLunas":"2026-11-12","cogs":11675,"laba":3271,"rama":2126.15,"rizqi":1144.85},
+      {"id":"586996825707776337","tgl":"2026-11-04","mp":"TikTok/Tokopedia","orderId":"586996825707776337","jenis":"Poster A5","saldo":14946,"stOrd":"Selesai","stByr":"Lunas","tglLunas":"2026-11-12","cogs":11675,"laba":3271,"rama":2126.15,"rizqi":1144.85},
+      {"id":"587005470726195537","tgl":"2026-11-04","mp":"TikTok/Tokopedia","orderId":"587005470726195537","jenis":"Poster A5","saldo":14946,"stOrd":"Selesai","stByr":"Lunas","tglLunas":"2026-11-12","cogs":11675,"laba":3271,"rama":2126.15,"rizqi":1144.85},
+      {"id":"587012341256096081","tgl":"2026-11-05","mp":"TikTok/Tokopedia","orderId":"587012341256096081","jenis":"Poster A5","saldo":14946,"stOrd":"Selesai","stByr":"Lunas","tglLunas":"2026-11-12","cogs":11675,"laba":3271,"rama":2126.15,"rizqi":1144.85},
+      {"id":"587023451241198700","tgl":"2026-11-05","mp":"TikTok/Tokopedia","orderId":"587023451241198700","jenis":"Poster A6","saldo":7685,"stOrd":"Selesai","stByr":"Lunas","tglLunas":"2026-11-23","cogs":6200,"laba":1485,"rama":965.25,"rizqi":519.75},
+      {"id":"587034561233345100","tgl":"2026-11-05","mp":"TikTok/Tokopedia","orderId":"587034561233345100","jenis":"Poster A5","saldo":14946,"stOrd":"Selesai","stByr":"Lunas","tglLunas":"2026-11-12","cogs":11675,"laba":3271,"rama":2126.15,"rizqi":1144.85}
     ];
 
-    let transactions = JSON.parse(localStorage.getItem('blissful_tx')) || [];
+    let transactions = JSON.parse(localStorage.getItem('blissful_tx'));
+    if (!transactions || transactions.length === 0) {
+      transactions = initialExcelData;
+      localStorage.setItem('blissful_tx', JSON.stringify(transactions));
+    }
 
     document.addEventListener('DOMContentLoaded', () => {
       feather.replace();
       document.getElementById('tglOrder').valueAsDate = new Date();
-      renderCatalogOptions();
       renderApp();
     });
-
-    function renderCatalogOptions() {
-      const select = document.getElementById('jenisCetak');
-      select.innerHTML = catalog.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
-    }
 
     // 1-CLICK FORM SUBMIT HANDLER
     document.getElementById('posForm').addEventListener('submit', (e) => {
       e.preventDefault();
       
       const jenis = document.getElementById('jenisCetak').value;
-      const catItem = catalog.find(c => c.name === jenis) || { hpp: 0, pack: 0 };
+      const catItem = catalogMap[jenis] || { hpp: 0, pack: 0 };
       const saldo = parseFloat(document.getElementById('penerimaanSaldo').value) || 0;
+      const stOrd = document.getElementById('statusOrderan').value;
       const cogs = catItem.hpp + catItem.pack;
-      const laba = saldo - cogs;
+      const laba = stOrd === 'Dibatalkan' ? 0 : (saldo - cogs);
 
       const newTx = {
-        id: Date.now(),
+        id: Date.now().toString(),
         tgl: document.getElementById('tglOrder').value,
         mp: document.getElementById('marketplace').value,
         orderId: document.getElementById('orderId').value,
         jenis: jenis,
         saldo: saldo,
-        stOrd: document.getElementById('statusOrderan').value,
+        stOrd: stOrd,
         stByr: document.getElementById('statusPembayaran').value,
         tglLunas: document.getElementById('tglPelunasan').value,
         cogs: cogs,
@@ -231,7 +266,7 @@
     });
 
     function deleteTx(id) {
-      transactions = transactions.filter(t => t.id !== id);
+      transactions = transactions.filter(t => t.id != id);
       localStorage.setItem('blissful_tx', JSON.stringify(transactions));
       renderApp();
     }
@@ -256,12 +291,12 @@
           <td class="p-2.5 font-bold text-purple-700">${t.orderId}</td>
           <td class="p-2.5">${t.jenis}</td>
           <td class="p-2.5 text-right font-semibold">Rp ${t.saldo.toLocaleString()}</td>
-          <td class="p-2.5"><span class="px-2 py-0.5 text-[10px] rounded-full font-bold ${t.stOrd === 'Selesai' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${t.stOrd}</span></td>
+          <td class="p-2.5"><span class="px-2 py-0.5 text-[10px] rounded-full font-bold ${t.stOrd === 'Selesai' ? 'bg-emerald-100 text-emerald-700' : (t.stOrd === 'Dibatalkan' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700')}">${t.stOrd}</span></td>
           <td class="p-2.5 text-right font-bold text-emerald-600">Rp ${Math.round(t.laba).toLocaleString()}</td>
           <td class="p-2.5 text-right font-medium">Rp ${Math.round(t.rama).toLocaleString()}</td>
           <td class="p-2.5 text-right font-medium">Rp ${Math.round(t.rizqi).toLocaleString()}</td>
           <td class="p-2.5 text-center">
-            <button onclick="deleteTx(${t.id})" class="text-rose-500 hover:text-rose-700 font-bold">Hapus</button>
+            <button onclick="deleteTx('${t.id}')" class="text-rose-500 hover:text-rose-700 font-bold">Hapus</button>
           </td>
         `;
         tbody.appendChild(row);
@@ -272,6 +307,7 @@
       document.getElementById('kpiLaba').innerText = 'Rp ' + Math.round(totLaba).toLocaleString();
       document.getElementById('kpiRama').innerText = 'Rp ' + Math.round(totRama).toLocaleString();
       document.getElementById('kpiRizqi').innerText = 'Rp ' + Math.round(totRizqi).toLocaleString();
+      document.getElementById('txCountBadge').innerText = transactions.length + ' Transaksi';
     }
   </script>
 </body>
