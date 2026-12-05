@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BlissfulStudio - POS & Cash Flow System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/feather-icons"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #F9EEF7 0%, #F5E6F3 50%, #ECE3F5 100%);
+      min-height: 100vh;
+    }
+    .brand-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 2px solid #F3C3E0;
+    }
+    .badge-yellow {
+      background-color: #FEE468;
+      color: #5B4010;
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-12">
+
+  <!-- HEADER NAV -->
+  <header class="bg-white/80 backdrop-filter blur-md border-b-4 border-[#8E6BB8] sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- LOGO ICON SVG -->
+        <div class="w-11 h-11 rounded-full bg-gradient-to-br from-[#FEE468] to-[#FF8EB4] p-0.5 shadow-md flex items-center justify-center border-2 border-[#8E6BB8]">
+          <svg class="w-7 h-7 text-[#8E6BB8]" viewBox="0 0 100 100" fill="currentColor">
+            <path d="M30 20 C20 20 15 30 15 45 C15 65 30 80 50 80 C70 80 85 65 85 45 C85 30 80 20 70 20 Z" fill="#FEE468" stroke="#8E6BB8" stroke-width="6"/>
+            <circle cx="40" cy="40" r="8" fill="#FF8EB4" />
+            <circle cx="60" cy="55" r="10" fill="#FF8EB4" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg text-[#8E6BB8] tracking-tight leading-none">BlissfulStudio</h1>
+          <p class="text-xs text-pink-500 font-semibold">POS & Cash Flow Manager</p>
+        </div>
+      </div>
+      <span class="badge-yellow text-xs font-bold px-3 py-1 rounded-full border border-[#8E6BB8]/30">v2.0 Mobile-Ready</span>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 mt-6 space-y-6">
+     <!-- DASHBOARD KPI STATS -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div class="brand-card p-4 rounded-2xl shadow-sm">
+        <p class="text-xs font-bold text-slate-500">TOTAL OMSET</p>
+        <h3 id="kpiOmset" class="text-lg md:text-xl font-extrabold text-[#8E6BB8] mt-1">Rp 0</h3>
+      </div>
+      <div class="brand-card p-4 rounded-2xl shadow-sm">
+        <p class="text-xs font-bold text-slate-500">TOTAL LABA BERSIH</p>
+        <h3 id="kpiLaba" class="text-lg md:text-xl font-extrabold text-emerald-600 mt-1">Rp 0</h3>
+      </div>
+      <div class="brand-card p-4 rounded-2xl shadow-sm">
+        <p class="text-xs font-bold text-slate-500">RAMA (65%)</p>
+        <h3 id="kpiRama" class="text-lg md:text-xl font-extrabold text-purple-600 mt-1">Rp 0</h3>
+      </div>
+      <div class="brand-card p-4 rounded-2xl shadow-sm">
+        <p class="text-xs font-bold text-slate-500">RIZQI (35%)</p>
+        <h3 id="kpiRizqi" class="text-lg md:text-xl font-extrabold text-pink-600 mt-1">Rp 0</h3>
+      </div>
+    </section>
+
+    <!-- FORM INPUT POS 1-KLIK -->
+    <section class="brand-card p-5 rounded-2xl shadow-md">
+      <div class="flex items-center justify-between mb-4 border-b pb-3 border-pink-200">
+        <h2 class="font-bold text-base text-[#8E6BB8] flex items-center gap-2">
+          <i data-feather="plus-circle" class="w-5 h-5 text-pink-500"></i> Form POS & Eksekusi Transaksi
+        </h2>
+        <span class="text-xs bg-pink-100 text-pink-700 font-semibold px-2.5 py-0.5 rounded-full">1-Click Auto Sync</span>
+      </div>
+
+      <form id="posForm" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Order</label>
+          <input type="date" id="tglOrder" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8E6BB8] outline-none" required>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Marketplace</label>
+          <select id="marketplace" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8E6BB8] outline-none">
+            <option value="TikTok/Tokopedia">TikTok / Tokopedia</option>
+            <option value="Shopee">Shopee</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Order ID / ID Penerimaan</label>
+          <input type="text" id="orderId" placeholder="Contoh: 587518527..." class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8E6BB8] outline-none" required>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Jenis Cetak Produk</label>
+          <select id="jenisCetak" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8E6BB8] outline-none">
+            <!-- Dynamic Catalog Options -->
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Penerimaan Saldo Riil (Rp)</label>
+          <input type="number" id="penerimaanSaldo" placeholder="Masukkan saldo cair..." class="w-full bg-amber-50 border-2 border-amber-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 focus:ring-2 focus:ring-amber-400 outline-none" required>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Status Orderan</label>
+          <select id="statusOrderan" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8E6BB8] outline-none">
+            <option value="Sedang Transit">Sedang Transit</option>
+            <option value="Terkirim">Terkirim</option>
+            <option value="Selesai">Selesai (Cair)</option>
+            <option value="Menunggu Pengiriman">Menunggu Pengiriman</option>
+            <option value="Dibatalkan">Dibatalkan</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Status Pembayaran</label>
+          <select id="statusPembayaran" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8E6BB8] outline-none">
+            <option value="Belum Dibayar">Belum Dibayar</option>
+            <option value="Lunas">Lunas</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Pelunasan (Opsional)</label>
+          <input type="date" id="tglPelunasan" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8E6BB8] outline-none">
+        </div>
+
+        <div class="md:col-span-3 pt-2">
+          <button type="submit" class="w-full bg-gradient-to-r from-[#8E6BB8] to-[#FF8EB4] hover:opacity-95 text-white font-extrabold py-3 rounded-xl shadow-lg transition duration-200 flex items-center justify-center gap-2">
+            <i data-feather="check-circle" class="w-5 h-5"></i> EKSEKUSI 1-KLIK (SIMPAN & AUTO UPDATE SEMUA SHEET)
+          </button>
+        </div>
+      </form>
+    </section>
+     <!-- TABEL TRANSAKSI REAL-TIME -->
+    <section class="brand-card p-5 rounded-2xl shadow-md overflow-hidden">
+      <h2 class="font-bold text-base text-[#8E6BB8] mb-3 flex items-center gap-2">
+        <i data-feather="list" class="w-5 h-5 text-purple-500"></i> Database Transaksi Terupdate
+      </h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-[#8E6BB8] text-white font-bold">
+              <th class="p-2.5 rounded-l-lg">Tanggal</th>
+              <th class="p-2.5">MP</th>
+              <th class="p-2.5">Order ID</th>
+              <th class="p-2.5">Produk</th>
+              <th class="p-2.5 text-right">Saldo (Rp)</th>
+              <th class="p-2.5">Status</th>
+              <th class="p-2.5 text-right">Laba Bersih</th>
+              <th class="p-2.5 text-right">Rama (65%)</th>
+              <th class="p-2.5 text-right">Rizqi (35%)</th>
+              <th class="p-2.5 text-center rounded-r-lg">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="txTableBody" class="divide-y divide-pink-100">
+            <!-- Dynamic Rows -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // INITIAL CATALOG MASTER
+    let catalog = JSON.parse(localStorage.getItem('blissful_catalog')) || [
+      { name: 'Poster A5', price: 15865, hpp: 10000, pack: 1675 },
+      { name: 'Poster A6', price: 9077, hpp: 5000, pack: 1200 },
+      { name: 'Polaroid', price: 5460, hpp: 3500, pack: 800 },
+      { name: 'Sticker', price: 5825, hpp: 2800, pack: 0 },
+      { name: 'Hand Banner', price: 3390, hpp: 4000, pack: 0 },
+      { name: 'Kalender', price: 25000, hpp: 12000, pack: 2000 },
+      { name: 'Lainnya', price: 0, hpp: 0, pack: 0 }
+    ];
+
+    let transactions = JSON.parse(localStorage.getItem('blissful_tx')) || [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      feather.replace();
+      document.getElementById('tglOrder').valueAsDate = new Date();
+      renderCatalogOptions();
+      renderApp();
+    });
+
+    function renderCatalogOptions() {
+      const select = document.getElementById('jenisCetak');
+      select.innerHTML = catalog.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+    }
+
+    // 1-CLICK FORM SUBMIT HANDLER
+    document.getElementById('posForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const jenis = document.getElementById('jenisCetak').value;
+      const catItem = catalog.find(c => c.name === jenis) || { hpp: 0, pack: 0 };
+      const saldo = parseFloat(document.getElementById('penerimaanSaldo').value) || 0;
+      const cogs = catItem.hpp + catItem.pack;
+      const laba = saldo - cogs;
+
+      const newTx = {
+        id: Date.now(),
+        tgl: document.getElementById('tglOrder').value,
+        mp: document.getElementById('marketplace').value,
+        orderId: document.getElementById('orderId').value,
+        jenis: jenis,
+        saldo: saldo,
+        stOrd: document.getElementById('statusOrderan').value,
+        stByr: document.getElementById('statusPembayaran').value,
+        tglLunas: document.getElementById('tglPelunasan').value,
+        cogs: cogs,
+        laba: laba,
+        rama: laba * 0.65,
+        rizqi: laba * 0.35
+      };
+
+      transactions.unshift(newTx);
+      localStorage.setItem('blissful_tx', JSON.stringify(transactions));
+      
+      // Reset & Re-render
+      document.getElementById('orderId').value = '';
+      document.getElementById('penerimaanSaldo').value = '';
+      renderApp();
+    });
+
+    function deleteTx(id) {
+      transactions = transactions.filter(t => t.id !== id);
+      localStorage.setItem('blissful_tx', JSON.stringify(transactions));
+      renderApp();
+    }
+
+    function renderApp() {
+      let totOmset = 0, totLaba = 0, totRama = 0, totRizqi = 0;
+
+      const tbody = document.getElementById('txTableBody');
+      tbody.innerHTML = '';
+
+      transactions.forEach(t => {
+        totOmset += t.saldo;
+        totLaba += t.laba;
+        totRama += t.rama;
+        totRizqi += t.rizqi;
+
+        const row = document.createElement('tr');
+        row.className = 'hover:bg-pink-50/50 transition';
+        row.innerHTML = `
+          <td class="p-2.5 font-medium">${t.tgl}</td>
+          <td class="p-2.5">${t.mp}</td>
+          <td class="p-2.5 font-bold text-purple-700">${t.orderId}</td>
+          <td class="p-2.5">${t.jenis}</td>
+          <td class="p-2.5 text-right font-semibold">Rp ${t.saldo.toLocaleString()}</td>
+          <td class="p-2.5"><span class="px-2 py-0.5 text-[10px] rounded-full font-bold ${t.stOrd === 'Selesai' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${t.stOrd}</span></td>
+          <td class="p-2.5 text-right font-bold text-emerald-600">Rp ${Math.round(t.laba).toLocaleString()}</td>
+          <td class="p-2.5 text-right font-medium">Rp ${Math.round(t.rama).toLocaleString()}</td>
+          <td class="p-2.5 text-right font-medium">Rp ${Math.round(t.rizqi).toLocaleString()}</td>
+          <td class="p-2.5 text-center">
+            <button onclick="deleteTx(${t.id})" class="text-rose-500 hover:text-rose-700 font-bold">Hapus</button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      // Update KPI
+      document.getElementById('kpiOmset').innerText = 'Rp ' + Math.round(totOmset).toLocaleString();
+      document.getElementById('kpiLaba').innerText = 'Rp ' + Math.round(totLaba).toLocaleString();
+      document.getElementById('kpiRama').innerText = 'Rp ' + Math.round(totRama).toLocaleString();
+      document.getElementById('kpiRizqi').innerText = 'Rp ' + Math.round(totRizqi).toLocaleString();
+    }
+  </script>
+</body>
+</html>
