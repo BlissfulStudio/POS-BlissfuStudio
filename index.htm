@@ -1,1765 +1,2162 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BlissfulStudio - Comprehensive Financial & POS System</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome Icons -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- SheetJS (XLSX) for Excel Export -->
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <!-- html2pdf.js for PDF Export -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; }
-        .tab-active { background-color: #4338ca; color: #ffffff; font-weight: 600; shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
-        .tab-inactive { color: #64748b; background-color: #ffffff; }
-        .tab-inactive:hover { background-color: #f8fafc; color: #334155; }
-        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BlissfulStudio - Sistem POS, Financial & Profit Sharing v4.0</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #120b2e;
+      --card-dark: #1c1442;
+      --card-dark-secondary: #271d57;
+      --accent-purple: #7c3aed;
+      --accent-indigo: #6366f1;
+      --accent-pink: #ec4899;
+      --accent-magenta: #d946ef;
+      --accent-gold: #f59e0b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-muted-light: #cbd5e1;
+      --border-dark: #332768;
+      --bg-main: #0f0826;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #3b82f6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    /* Top Brand Bar */
+    .app-brand-bar {
+      background: linear-gradient(135deg, #1e1145 0%, #2b1863 100%);
+      border: 1px solid var(--border-dark);
+      border-radius: 16px;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+    }
+    .brand-logo-area { display: flex; align-items: center; gap: 14px; }
+    .brand-avatar {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; font-weight: 800; color: white;
+      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.4);
+    }
+    .brand-title h1 { font-size: 1.35rem; font-weight: 800; color: #fff; letter-spacing: -0.02em; }
+    .brand-title p { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      padding: 8px 16px; border-radius: 8px; font-size: 0.825rem; font-weight: 600;
+      cursor: pointer; border: none; transition: all 0.2s ease; display: inline-flex;
+      align-items: center; gap: 6px; color: white;
+    }
+    .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent-purple), var(--accent-indigo)); }
+    .btn-secondary { background: var(--card-dark-secondary); border: 1px solid var(--border-dark); color: var(--text-muted-light); }
+    .btn-success { background: linear-gradient(135deg, #10b981, #059669); }
+    .btn-warning { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    .btn-sm { padding: 4px 10px; font-size: 0.75rem; border-radius: 6px; }
+
+    /* Main Navigation Bar */
+    .main-nav {
+      display: flex; gap: 8px; margin-bottom: 24px; overflow-x: auto; padding-bottom: 4px;
+    }
+    .nav-tab {
+      padding: 12px 20px; background: var(--card-dark); border: 1px solid var(--border-dark);
+      border-radius: 12px; color: var(--text-muted); font-size: 0.875rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: all 0.2s ease; display: flex; align-items: center; gap: 8px;
+    }
+    .nav-tab:hover { background: var(--card-dark-secondary); color: #fff; }
+    .nav-tab.active {
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-indigo));
+      color: white; border-color: transparent; box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
+    }
+
+    /* Card Containers */
+    .card-panel {
+      background: var(--card-dark); border: 1px solid var(--border-dark);
+      border-radius: 16px; padding: 20px; margin-bottom: 24px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;
+    }
+    .card-title { font-size: 1.1rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
+
+    /* Grid Layouts */
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+
+    /* Metric Stat Box */
+    .stat-card {
+      background: linear-gradient(145deg, #22184c 0%, #19113a 100%);
+      border: 1px solid var(--border-dark); border-radius: 14px; padding: 18px;
+      position: relative; overflow: hidden;
+    }
+    .stat-card .tag {
+      font-size: 0.7rem; font-weight: 700; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; display: inline-block; margin-bottom: 8px;
+    }
+    .tag-green { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .tag-amber { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .tag-purple { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
+    .tag-blue { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+
+    .stat-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
+    .stat-value { font-size: 1.4rem; font-weight: 800; color: #fff; letter-spacing: -0.01em; }
+    .stat-sub { font-size: 0.75rem; color: var(--text-muted-light); margin-top: 6px; }
+
+    /* Tables */
+    .table-responsive { overflow-x: auto; margin-top: 12px; border-radius: 10px; border: 1px solid var(--border-dark); }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.825rem; }
+    th {
+      background: #160e36; color: var(--text-muted-light); padding: 12px 14px; font-weight: 700;
+      border-bottom: 1px solid var(--border-dark); white-space: nowrap;
+    }
+    td { padding: 12px 14px; border-bottom: 1px solid #281d54; color: var(--text-main); }
+    tr:hover td { background: #22174d; }
+    tfoot tr td { background: #1a113d; font-weight: 800; border-top: 2px solid var(--accent-purple); color: #fff; }
+
+    /* Badges */
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700;
+    }
+    .badge-success { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .badge-warning { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .badge-info { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+    .badge-purple { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
+
+    /* Form Inputs */
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted-light); margin-bottom: 6px; }
+    .form-control {
+      width: 100%; padding: 10px 14px; background: #160e36; border: 1px solid var(--border-dark);
+      border-radius: 8px; color: white; font-size: 0.875rem; font-family: inherit;
+    }
+    .form-control:focus { outline: none; border-color: var(--accent-purple); box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.2); }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(10, 5, 26, 0.85); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal-box {
+      background: var(--card-dark); border: 1px solid var(--border-dark);
+      border-radius: 16px; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6); padding: 24px; position: relative;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1px solid var(--border-dark); padding-bottom: 12px; }
+    .modal-title { font-size: 1.15rem; font-weight: 700; color: white; }
+    .modal-close { background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; border-top: 1px solid var(--border-dark); padding-top: 14px; }
+
+    /* Printable Receipt Design */
+    @media print {
+      body * { visibility: hidden; }
+      #printableReceiptArea, #printableReceiptArea * { visibility: visible; }
+      #printableReceiptArea { position: absolute; left: 0; top: 0; width: 100%; color: #000; background: #fff; }
+    }
+    .receipt-container {
+      background: white; color: #111; padding: 24px; border-radius: 12px; font-family: 'Courier New', Courier, monospace; font-size: 13px; max-width: 400px; margin: 0 auto; border: 1px dashed #ccc;
+    }
+    .receipt-header { text-align: center; border-bottom: 1px dashed #444; padding-bottom: 12px; margin-bottom: 12px; }
+    .receipt-header h2 { font-size: 18px; font-weight: bold; text-transform: uppercase; }
+    .receipt-row { display: flex; justify-content: space-between; margin: 4px 0; }
+    .receipt-divider { border-bottom: 1px dashed #444; margin: 10px 0; }
+    .receipt-footer { text-align: center; margin-top: 16px; font-size: 11px; }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .filter-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: #160e36; padding: 12px; border-radius: 10px; border: 1px solid var(--border-dark); margin-bottom: 16px; }
+  </style>
 </head>
-<body class="text-slate-800 pb-16 custom-scrollbar">
+<body>
 
-    <!-- Top App Header -->
-    <header class="bg-indigo-950 text-white shadow-xl sticky top-0 z-50 border-b border-indigo-900">
-        <div class="max-w-7xl mx-auto px-4 py-3.5 sm:px-6 lg:px-8 flex flex-wrap justify-between items-center gap-3">
-            <div class="flex items-center space-x-3">
-                <div class="bg-gradient-to-tr from-indigo-600 to-violet-500 p-2.5 rounded-2xl shadow-inner border border-indigo-400/30">
-                    <i class="fa-solid fa-store text-xl text-white"></i>
-                </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-xl font-extrabold tracking-tight text-white">BlissfulStudio</h1>
-                        <span class="bg-indigo-800/80 text-indigo-200 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-indigo-700">v3.5 Pro</span>
-                    </div>
-                    <p class="text-xs text-indigo-300 font-medium">Sistem POS, Kasir, Inventory & Bagi Hasil (Rama 65% | Rizqi 35%)</p>
-                </div>
-            </div>
-            
-            <div class="flex items-center space-x-2">
-                <button onclick="exportToJSON()" class="bg-indigo-800/90 hover:bg-indigo-700 text-white text-xs py-2 px-3 rounded-xl transition shadow border border-indigo-600 flex items-center gap-1.5 font-medium">
-                    <i class="fa-solid fa-download"></i> Backup Data
-                </button>
-                <button onclick="triggerImportJSON()" class="bg-indigo-800/90 hover:bg-indigo-700 text-white text-xs py-2 px-3 rounded-xl transition shadow border border-indigo-600 flex items-center gap-1.5 font-medium">
-                    <i class="fa-solid fa-upload"></i> Restore Data
-                </button>
-                <input type="file" id="jsonInputFile" accept=".json" onchange="importFromJSON(event)" class="hidden">
-                <button onclick="resetDataToExcelDefault()" class="bg-rose-900/40 hover:bg-rose-800 text-rose-200 text-xs py-2 px-3 rounded-xl transition border border-rose-700/50 flex items-center gap-1.5 font-medium">
-                    <i class="fa-solid fa-rotate-left"></i> Reset Real Data
-                </button>
-            </div>
-        </div>
-    </header>
+  <!-- App Header -->
+  <header class="app-brand-bar">
+    <div class="brand-logo-area">
+      <div class="brand-avatar">✨</div>
+      <div class="brand-title">
+        <h1>BlissfulStudio <span style="font-size: 0.75rem; background: var(--accent-pink); padding: 2px 8px; border-radius: 12px;">v4.0 Pro</span></h1>
+        <p>Sistem POS, Financial & Profit Sharing (Rama 65% | Rizqi 35%)</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" onclick="exportBackupData()">💾 Backup Data</button>
+      <button class="btn btn-secondary" onclick="importBackupData()">📥 Restore Data</button>
+      <button class="btn btn-danger" onclick="resetAllData()">🔄 Reset Data</button>
+    </div>
+  </header>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+  <!-- Main Navigation Tabs -->
+  <nav class="main-nav">
+    <div class="nav-tab active" onclick="switchTab('dashboard')">📊 Dashboard & Bagi Hasil</div>
+    <div class="nav-tab" onclick="switchTab('pos')">🛒 POS Kasir & Sales Order</div>
+    <div class="nav-tab" onclick="switchTab('cashflow')">📑 Rekap Cashflow & Laporan</div>
+    <div class="nav-tab" onclick="switchTab('produk')">🏷️ Jenis Produk & Inventaris</div>
+    <div class="nav-tab" onclick="switchTab('modal')">🏛️ Modal & Piutang</div>
+    <div class="nav-tab" onclick="switchTab('pengeluaran')">💸 Pengeluaran Operasional</div>
+  </nav>
 
-        <!-- Banner Info Rekonsiliasi & Status Saldo -->
-        <div class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-violet-900 text-white p-5 rounded-3xl shadow-lg mb-6 border border-indigo-700 relative overflow-hidden">
-            <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-white/5 rounded-full blur-xl pointer-events-none"></div>
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 relative z-10">
-                <div class="flex items-start gap-3.5">
-                    <div class="bg-amber-400/20 text-amber-300 p-2.5 rounded-2xl border border-amber-400/30 mt-0.5">
-                        <i class="fa-solid fa-bell text-lg"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-sm font-bold text-amber-300 tracking-wide uppercase">Pembaruan Rekonsiliasi Saldo & Penarikan Toko</h2>
-                        <p class="text-xs text-indigo-100 mt-1 leading-relaxed max-w-3xl">
-                            Status pencairan Shopee Rp641.361 sedang diproses ke SeaBank (***8910). Total dana tertahan bertahap sebesar Rp417.431 (TikTok Rp407.679 + Shopee Rp9.752). Seluruh 82 transaksi telah tersinkronisasi.
-                        </p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-3 w-full md:w-auto">
-                    <div class="bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/10 text-right w-full md:w-auto">
-                        <span class="block text-[10px] uppercase font-bold text-indigo-200">Total Akumulasi Saldo Masuk</span>
-                        <span class="text-lg font-black text-amber-300" id="headerTotalGrossDisplay">Rp 0</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Navigation Tabs -->
-        <div class="flex overflow-x-auto space-x-2 p-1.5 bg-white rounded-2xl shadow-sm border border-slate-200/80 mb-6 custom-scrollbar">
-            <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="tab-active text-xs py-2.5 px-4 rounded-xl transition flex items-center gap-2 whitespace-nowrap">
-                <i class="fa-solid fa-chart-line"></i> Dashboard & Status Saldo
-            </button>
-            <button onclick="switchTab('pos')" id="tab-btn-pos" class="tab-inactive text-xs py-2.5 px-4 rounded-xl transition flex items-center gap-2 whitespace-nowrap">
-                <i class="fa-solid fa-cash-register"></i> POS Kasir / Input Transaksi
-            </button>
-            <button onclick="switchTab('rekap')" id="tab-btn-rekap" class="tab-inactive text-xs py-2.5 px-4 rounded-xl transition flex items-center gap-2 whitespace-nowrap">
-                <i class="fa-solid fa-table-list"></i> Rekap Transaksi & Cashflow
-            </button>
-            <button onclick="switchTab('inventaris')" id="tab-btn-inventaris" class="tab-inactive text-xs py-2.5 px-4 rounded-xl transition flex items-center gap-2 whitespace-nowrap">
-                <i class="fa-solid fa-boxes-stacked"></i> Stok & Bahan Baku
-            </button>
-            <button onclick="switchTab('modal')" id="tab-btn-modal" class="tab-inactive text-xs py-2.5 px-4 rounded-xl transition flex items-center gap-2 whitespace-nowrap">
-                <i class="fa-solid fa-hand-holding-dollar"></i> Modal & Kelebihan Rama
-            </button>
-            <button onclick="switchTab('analisis')" id="tab-btn-analisis" class="tab-inactive text-xs py-2.5 px-4 rounded-xl transition flex items-center gap-2 whitespace-nowrap">
-                <i class="fa-solid fa-chart-pie"></i> Analisis Penjualan
-            </button>
-        </div>
-
-        <!-- SECTION 1: DASHBOARD & STATUS SALDO -->
-        <div id="section-dashboard" class="space-y-6">
-            
-            <!-- Cards Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                
-                <!-- Card 1: Shopee Diproses -->
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 hover:shadow-md transition">
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Shopee (Pencairan)</span>
-                            <h3 class="text-2xl font-extrabold text-emerald-600 mt-1" id="dashShopeeProcessed">Rp 641.361</h3>
-                        </div>
-                        <span class="bg-emerald-100 text-emerald-800 text-[10px] px-2.5 py-1 rounded-full font-bold flex items-center gap-1 border border-emerald-200">
-                            <i class="fa-solid fa-arrow-up-from-bracket animate-pulse"></i> Diproses
-                        </span>
-                    </div>
-                    <p class="text-xs text-slate-500 mt-4 pt-2.5 border-t border-slate-100 flex items-center justify-between">
-                        <span class="font-medium text-slate-600">Transfer ke SeaBank</span>
-                        <span class="font-bold text-emerald-700">***8910 (~5 Hari)</span>
-                    </p>
-                </div>
-
-                <!-- Card 2: TikTok Tertahan -->
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 hover:shadow-md transition">
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Dana Tertahan TikTok</span>
-                            <h3 class="text-2xl font-extrabold text-amber-600 mt-1" id="dashTiktokHeld">Rp 407.679</h3>
-                        </div>
-                        <span class="bg-amber-100 text-amber-800 text-[10px] px-2.5 py-1 rounded-full font-bold border border-amber-200">In Transit</span>
-                    </div>
-                    <div class="text-xs text-slate-500 mt-3 pt-2 border-t border-slate-100 space-y-1">
-                        <div class="flex justify-between">
-                            <span class="text-slate-500">• Menunggu Paket:</span>
-                            <span class="font-bold text-slate-700">Rp 210.609</span>
-                        </div>
-                        <div class="flex justify-between">
-                            <span class="text-slate-500">• Penyelesaian Diproses:</span>
-                            <span class="font-bold text-slate-700">Rp 197.070</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card 3: Shopee Tertahan -->
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 hover:shadow-md transition">
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Dana Tertahan Shopee</span>
-                            <h3 class="text-2xl font-extrabold text-orange-600 mt-1" id="dashShopeeHeld">Rp 9.752</h3>
-                        </div>
-                        <span class="bg-orange-100 text-orange-800 text-[10px] px-2.5 py-1 rounded-full font-bold border border-orange-200">Pengiriman</span>
-                    </div>
-                    <p class="text-xs text-slate-500 mt-4 pt-2.5 border-t border-slate-100 flex items-center justify-between">
-                        <span class="font-medium text-slate-600">Resi SPXID069...</span>
-                        <span class="font-bold text-slate-700">Sulawesi Tengah</span>
-                    </p>
-                </div>
-
-                <!-- Card 4: Total Dana Tertahan -->
-                <div class="bg-gradient-to-br from-indigo-900 to-slate-900 text-white p-5 rounded-2xl shadow-sm border border-indigo-800 hover:shadow-md transition">
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <span class="text-[11px] font-bold text-indigo-300 uppercase tracking-wider">Total Dana Tertahan</span>
-                            <h3 class="text-2xl font-extrabold text-amber-300 mt-1" id="dashTotalHeld">Rp 417.431</h3>
-                        </div>
-                        <span class="bg-amber-400/20 text-amber-300 text-[10px] px-2.5 py-1 rounded-full font-bold border border-amber-400/30">Gabungan</span>
-                    </div>
-                    <p class="text-xs text-indigo-200 mt-4 pt-2.5 border-t border-indigo-800/80 flex items-center justify-between">
-                        <span>TikTok + Shopee</span>
-                        <span class="font-bold text-emerald-400">Siap Cair Bertahap</span>
-                    </p>
-                </div>
-
-            </div>
-
-            <!-- Bagi Hasil Cards -->
-            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80">
-                <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
-                    <div>
-                        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                            <i class="fa-solid fa-pie-chart text-indigo-600"></i> Rekapitualasi Bagi Hasil Usaha (Rama 65% : Rizqi 35%)
-                        </h3>
-                        <p class="text-xs text-slate-500">Dihitung otomatis dari total laba bersih operasional studio.</p>
-                    </div>
-                    <span class="bg-indigo-50 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full border border-indigo-200">
-                        Total Laba Bersih Usaha: <span id="dashTotalNetProfit" class="text-indigo-900 font-extrabold">Rp 0</span>
-                    </span>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    
-                    <!-- Rama Split Card -->
-                    <div class="bg-gradient-to-br from-slate-50 to-indigo-50/40 p-5 rounded-2xl border border-slate-200 relative overflow-hidden">
-                        <div class="flex justify-between items-center mb-3">
-                            <div class="flex items-center gap-2">
-                                <div class="bg-indigo-600 text-white w-8 h-8 rounded-xl flex items-center justify-center font-bold text-sm">R</div>
-                                <div>
-                                    <h4 class="font-bold text-slate-900 text-sm">Rama (65%)</h4>
-                                    <span class="text-[10px] text-slate-500 font-medium">Design & Production Lead</span>
-                                </div>
-                            </div>
-                            <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-2.5 py-1 rounded-lg">Designer</span>
-                        </div>
-                        <div class="space-y-2 text-xs">
-                            <div class="flex justify-between py-1 border-b border-slate-200/60">
-                                <span class="text-slate-600">Hak Bagi Hasil Lunas (Cair):</span>
-                                <span class="font-bold text-emerald-700" id="ramaCairDisplay">Rp 110.801</span>
-                            </div>
-                            <div class="flex justify-between py-1 border-b border-slate-200/60">
-                                <span class="text-slate-600">Hak Bagi Hasil Tertahan:</span>
-                                <span class="font-bold text-amber-700" id="ramaTertahanDisplay">Rp 48.955</span>
-                            </div>
-                            <div class="flex justify-between py-1 text-sm font-extrabold text-indigo-950 pt-1">
-                                <span>TOTAL HAK RAMA:</span>
-                                <span id="ramaTotalDisplay">Rp 157.448</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Rizqi Split Card -->
-                    <div class="bg-gradient-to-br from-indigo-50/70 to-violet-50/50 p-5 rounded-2xl border border-indigo-100 relative overflow-hidden">
-                        <div class="flex justify-between items-center mb-3">
-                            <div class="flex items-center gap-2">
-                                <div class="bg-violet-600 text-white w-8 h-8 rounded-xl flex items-center justify-center font-bold text-sm">R</div>
-                                <div>
-                                    <h4 class="font-bold text-slate-900 text-sm">Rizqi (35%)</h4>
-                                    <span class="text-[10px] text-slate-500 font-medium">Operations, Copywriting & Finance</span>
-                                </div>
-                            </div>
-                            <span class="bg-violet-100 text-violet-800 text-xs font-bold px-2.5 py-1 rounded-lg">Operational</span>
-                        </div>
-                        <div class="space-y-2 text-xs">
-                            <div class="flex justify-between py-1 border-b border-indigo-100">
-                                <span class="text-slate-600">Hak Bagi Hasil Lunas (Cair):</span>
-                                <span class="font-bold text-emerald-700" id="rizqiCairDisplay">Rp 59.662</span>
-                            </div>
-                            <div class="flex justify-between py-1 border-b border-indigo-100">
-                                <span class="text-slate-600">Hak Bagi Hasil Tertahan:</span>
-                                <span class="font-bold text-amber-700" id="rizqiTertahanDisplay">Rp 26.361</span>
-                            </div>
-                            <div class="flex justify-between py-1 text-sm font-extrabold text-indigo-950 pt-1">
-                                <span>TOTAL HAK RIZQI:</span>
-                                <span id="rizqiTotalDisplay">Rp 84.779</span>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-
-            <!-- Quick Table Preview -->
-            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                        <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i> Transaksi Terakhir Masuk
-                    </h3>
-                    <button onclick="switchTab('rekap')" class="text-xs text-indigo-600 hover:text-indigo-800 font-bold flex items-center gap-1">
-                        Lihat Semua Transaksi <i class="fa-solid fa-arrow-right"></i>
-                    </button>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50 text-slate-500 border-b border-slate-200">
-                                <th class="py-3 px-3">Tanggal</th>
-                                <th class="py-3 px-3">Platform</th>
-                                <th class="py-3 px-3">Order ID / Resi</th>
-                                <th class="py-3 px-3">Jenis Item</th>
-                                <th class="py-3 px-3">Penerimaan</th>
-                                <th class="py-3 px-3">Modal / COGS</th>
-                                <th class="py-3 px-3">Laba Bersih</th>
-                                <th class="py-3 px-3">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="dashRecentTableBody" class="divide-y divide-slate-100">
-                            <!-- Populated dynamically -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-        </div>
-
-        <!-- SECTION 2: POS KASIR & INPUT TRANSAKSI -->
-        <div id="section-pos" class="hidden space-y-6">
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                
-                <!-- Left: Form Input -->
-                <div class="lg:col-span-1">
-                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80">
-                        <h3 class="text-base font-extrabold text-slate-900 mb-4 flex items-center gap-2">
-                            <i class="fa-solid fa-cart-plus text-indigo-600"></i> Form Order Penjualan Baru
-                        </h3>
-                        <form id="posForm" onsubmit="handlePosSubmit(event)" class="space-y-4">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Order</label>
-                                <input type="date" id="posDate" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                            </div>
-                            <div class="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Platform Market</label>
-                                    <select id="posPlatform" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                                        <option value="TikTok">TikTok Shop</option>
-                                        <option value="Shopee">Shopee</option>
-                                        <option value="Manual / Toko">Manual / Toko</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Cetak / Produk</label>
-                                    <select id="posItemPreset" onchange="autoFillItemHpp()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                                        <option value="A5">Poster A5 (HPP 10k + Pack 1.675k)</option>
-                                        <option value="A6">Poster A6 (HPP 5k + Pack 1.2k)</option>
-                                        <option value="Polaroid">Polaroid (HPP 3.5k + Pack 800)</option>
-                                        <option value="Sticker">Sticker (HPP 2.8k + Pack 0)</option>
-                                        <option value="Banner">Handbanner (HPP 7k + Pack 1k)</option>
-                                        <option value="Custom">Custom Produk</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">ID Pesanan / Resi / No. Ref</label>
-                                <input type="text" id="posOrderId" required placeholder="Contoh: 587589..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Penerimaan Saldo / Omset Kotor (Rp)</label>
-                                <input type="number" id="posAmount" required placeholder="Contoh: 15865" oninput="recalculatePosValues()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                            </div>
-                            <div class="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">HPP Cetak (Rp)</label>
-                                    <input type="number" id="posHpp" required placeholder="10000" oninput="recalculatePosValues()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">Biaya Packing (Rp)</label>
-                                    <input type="number" id="posPacking" required placeholder="1675" oninput="recalculatePosValues()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                                </div>
-                            </div>
-
-                            <!-- Live Calculation Preview -->
-                            <div class="bg-indigo-50/70 p-3.5 rounded-2xl border border-indigo-100 text-xs space-y-1.5">
-                                <div class="flex justify-between">
-                                    <span class="text-slate-600">Total Modal Produksi (COGS):</span>
-                                    <span class="font-bold text-slate-900" id="previewCogs">Rp 0</span>
-                                </div>
-                                <div class="flex justify-between">
-                                    <span class="text-slate-600">Estimasi Laba Bersih:</span>
-                                    <span class="font-bold text-emerald-700" id="previewNetProfit">Rp 0</span>
-                                </div>
-                                <div class="flex justify-between text-[11px] text-indigo-700 pt-1 border-t border-indigo-100">
-                                    <span>Hak Bagi Hasil:</span>
-                                    <span class="font-semibold">Rama: <b id="previewRama">Rp 0</b> | Rizqi: <b id="previewRizqi">Rp 0</b></span>
-                                </div>
-                            </div>
-
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Status Pembayaran Saldo</label>
-                                <select id="posStatus" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                                    <option value="Tertahan">Tertahan / In Transit (Belum Dibayar)</option>
-                                    <option value="Lunas">Lunas / Sudah Cair Ke Saldo Toko</option>
-                                    <option value="Diproses">Sedang Diproses Cair Ke Bank</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Tambahan (Opsional)</label>
-                                <input type="text" id="posNotes" placeholder="Keterangan jumlah item / custom..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                            </div>
-
-                            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl text-xs transition shadow-md shadow-indigo-200 flex items-center justify-center gap-2">
-                                <i class="fa-solid fa-circle-check"></i> Simpan Transaksi Baru
-                            </button>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- Right: Presets & Quick Calculator -->
-                <div class="lg:col-span-2 space-y-6">
-                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80">
-                        <h3 class="text-base font-extrabold text-slate-900 mb-3 flex items-center gap-2">
-                            <i class="fa-solid fa-tags text-indigo-600"></i> Standar HPP & Margin Produk BlissfulStudio
-                        </h3>
-                        <p class="text-xs text-slate-500 mb-4">Acuan baku HPP Cetak dan Packing untuk memastikan konsistensi pencatatan laporan keuangan.</p>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                            <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 hover:border-indigo-300 transition">
-                                <span class="bg-indigo-100 text-indigo-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase">Poster A5</span>
-                                <h4 class="font-extrabold text-slate-900 text-sm mt-1">HPP Cetak: Rp 10.000</h4>
-                                <p class="text-xs text-slate-500">Biaya Packing: Rp 1.675</p>
-                                <span class="text-[11px] font-bold text-indigo-600 mt-2 block">Total COGS: Rp 11.675</span>
-                            </div>
-                            <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 hover:border-indigo-300 transition">
-                                <span class="bg-indigo-100 text-indigo-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase">Poster A6</span>
-                                <h4 class="font-extrabold text-slate-900 text-sm mt-1">HPP Cetak: Rp 5.000</h4>
-                                <p class="text-xs text-slate-500">Biaya Packing: Rp 1.200</p>
-                                <span class="text-[11px] font-bold text-indigo-600 mt-2 block">Total COGS: Rp 6.200</span>
-                            </div>
-                            <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 hover:border-indigo-300 transition">
-                                <span class="bg-indigo-100 text-indigo-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase">Polaroid</span>
-                                <h4 class="font-extrabold text-slate-900 text-sm mt-1">HPP Cetak: Rp 3.500</h4>
-                                <p class="text-xs text-slate-500">Biaya Packing: Rp 800</p>
-                                <span class="text-[11px] font-bold text-indigo-600 mt-2 block">Total COGS: Rp 4.300</span>
-                            </div>
-                            <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 hover:border-indigo-300 transition">
-                                <span class="bg-indigo-100 text-indigo-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase">Sticker</span>
-                                <h4 class="font-extrabold text-slate-900 text-sm mt-1">HPP Cetak: Rp 2.800</h4>
-                                <p class="text-xs text-slate-500">Biaya Packing: Rp 0</p>
-                                <span class="text-[11px] font-bold text-indigo-600 mt-2 block">Total COGS: Rp 2.800</span>
-                            </div>
-                            <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 hover:border-indigo-300 transition">
-                                <span class="bg-indigo-100 text-indigo-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase">Handbanner</span>
-                                <h4 class="font-extrabold text-slate-900 text-sm mt-1">HPP Cetak: Rp 7.000</h4>
-                                <p class="text-xs text-slate-500">Biaya Packing: Rp 1.000</p>
-                                <span class="text-[11px] font-bold text-indigo-600 mt-2 block">Total COGS: Rp 8.000</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
-        <!-- SECTION 3: REKAP TRANSAKSI & CASHFLOW -->
-        <div id="section-rekap" class="hidden space-y-6">
-            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80">
-                <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
-                    <div>
-                        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                            <i class="fa-solid fa-list-check text-indigo-600"></i> Database Cashflow & Transaksi Penjualan
-                        </h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Seluruh 82+ transaksi terkumpul dari laporan excel November & Desember 2026.</p>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="exportToExcel()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-2 px-3 rounded-xl transition flex items-center gap-1.5 shadow-sm">
-                            <i class="fa-solid fa-file-excel"></i> Export Excel (.xlsx)
-                        </button>
-                        <button onclick="exportToPDF()" class="bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold py-2 px-3 rounded-xl transition flex items-center gap-1.5 shadow-sm">
-                            <i class="fa-solid fa-file-pdf"></i> Export PDF Laporan
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Filters Bar -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-5 p-3.5 bg-slate-50 rounded-2xl border border-slate-200">
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-500 mb-1">Search ID / Produk</label>
-                        <input type="text" id="filterSearch" oninput="applyFilters()" placeholder="Ketik Order ID..." class="w-full bg-white border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-500 mb-1">Filter Platform</label>
-                        <select id="filterPlatform" onchange="applyFilters()" class="w-full bg-white border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                            <option value="Semua">Semua Platform</option>
-                            <option value="TikTok">TikTok Shop</option>
-                            <option value="Shopee">Shopee</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-500 mb-1">Filter Status Pembayaran</label>
-                        <select id="filterStatus" onchange="applyFilters()" class="w-full bg-white border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                            <option value="Semua">Semua Status</option>
-                            <option value="Lunas">Lunas / Cair</option>
-                            <option value="Tertahan">Tertahan / In Transit</option>
-                            <option value="Diproses">Diproses</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-500 mb-1">Filter Jenis Item</label>
-                        <select id="filterItem" onchange="applyFilters()" class="w-full bg-white border border-slate-300 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                            <option value="Semua">Semua Jenis Item</option>
-                            <option value="A5">Poster A5</option>
-                            <option value="A6">Poster A6</option>
-                            <option value="Polaroid">Polaroid</option>
-                            <option value="Sticker">Sticker</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Main Transaction Table -->
-                <div class="overflow-x-auto rounded-2xl border border-slate-200">
-                    <table class="w-full text-left text-xs border-collapse">
-                        <thead>
-                            <tr class="bg-indigo-950 text-white font-semibold">
-                                <th class="py-3 px-3">Tanggal</th>
-                                <th class="py-3 px-3">Platform</th>
-                                <th class="py-3 px-3">Order ID / Resi</th>
-                                <th class="py-3 px-3">Jenis Item</th>
-                                <th class="py-3 px-3">Omset (Rp)</th>
-                                <th class="py-3 px-3">COGS (Rp)</th>
-                                <th class="py-3 px-3">Laba Bersih (Rp)</th>
-                                <th class="py-3 px-3">Bagi Hasil (Rama / Rizqi)</th>
-                                <th class="py-3 px-3">Status</th>
-                                <th class="py-3 px-3 text-right">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="rekapTableBody" class="divide-y divide-slate-100 bg-white">
-                            <!-- Populated dynamically -->
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- Footer Summary of Filtered Data -->
-                <div class="mt-4 p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-wrap justify-between items-center text-xs gap-3">
-                    <div class="text-slate-600 font-medium">
-                        Menampilkan <span id="filteredCount" class="font-bold text-slate-900">0</span> transaksi
-                    </div>
-                    <div class="flex flex-wrap gap-4">
-                        <div>Total Omset: <b id="sumOmset" class="text-slate-900">Rp 0</b></div>
-                        <div>Total COGS: <b id="sumCogs" class="text-slate-900">Rp 0</b></div>
-                        <div>Total Laba Bersih: <b id="sumNetProfit" class="text-emerald-700">Rp 0</b></div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
-        <!-- SECTION 4: INVENTARIS & STOK BAHAN BAKU -->
-        <div id="section-inventaris" class="hidden space-y-6">
-            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80">
-                <div class="flex justify-between items-center mb-6">
-                    <div>
-                        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                            <i class="fa-solid fa-boxes-stacked text-indigo-600"></i> Management Stok & Inventaris Bahan Baku
-                        </h3>
-                        <p class="text-xs text-slate-500">Monitoring sisa kertas cetak, plastik sleeve, bubble wrap, dan perlengkapan packing.</p>
-                    </div>
-                    <button onclick="openInventoryModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2 px-3.5 rounded-xl transition flex items-center gap-1.5 shadow-sm">
-                        <i class="fa-solid fa-plus"></i> Tambah Item Stok
-                    </button>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="inventoryGrid">
-                    <!-- Populated dynamically -->
-                </div>
-            </div>
-        </div>
-
-        <!-- SECTION 5: MODAL & KELEBIHAN MODAL RAMA -->
-        <div id="section-modal" class="hidden space-y-6">
-            
-            <!-- Summary Modal & Debt Box -->
-            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80">
-                <h3 class="text-base font-extrabold text-slate-900 mb-4 flex items-center gap-2">
-                    <i class="fa-solid fa-hand-holding-dollar text-indigo-600"></i> Rekonsiliasi Modal Awal & Utang Kelebihan Setoran Rama
-                </h3>
-                <p class="text-xs text-slate-500 mb-6">
-                    Catatan resmi selisih kelebihan modal disetor oleh Rama (Owner's Loan) melebihi modal yang disepakati, serta skema pengembaliannya.
-                </p>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
-                    
-                    <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200">
-                        <span class="text-[11px] font-bold text-slate-500 uppercase">Modal Awal Rizqi</span>
-                        <h4 class="text-xl font-extrabold text-slate-900 mt-1">Rp 100.000</h4>
-                        <span class="text-[10px] text-emerald-600 font-bold mt-2 block">✓ Disetor Lunas Sesuai Kesepakatan</span>
-                    </div>
-
-                    <div class="p-4 bg-indigo-50 rounded-2xl border border-indigo-200">
-                        <span class="text-[11px] font-bold text-indigo-700 uppercase">Realisasi Setoran Rama</span>
-                        <h4 class="text-xl font-extrabold text-indigo-950 mt-1">Rp 510.000</h4>
-                        <span class="text-[10px] text-indigo-700 font-medium mt-2 block">Modal Disepakati: Rp 100.000</span>
-                    </div>
-
-                    <div class="p-4 bg-amber-50 rounded-2xl border border-amber-200">
-                        <span class="text-[11px] font-bold text-amber-800 uppercase">Kelebihan Setoran (Hutang Usaha)</span>
-                        <h4 class="text-xl font-extrabold text-amber-900 mt-1">Rp 410.000</h4>
-                        <span class="text-[10px] text-amber-800 font-bold mt-2 block">Owner's Loan yang Harus Dicicil</span>
-                    </div>
-
-                </div>
-
-                <!-- Skema Pengembalian Table -->
-                <div class="border border-slate-200 rounded-2xl overflow-hidden">
-                    <div class="bg-indigo-950 text-white p-3.5 text-xs font-bold flex justify-between items-center">
-                        <span>Skema & Rencana Pembayaran Cicilan Kelebihan Modal Rama</span>
-                        <span class="bg-amber-400 text-indigo-950 px-2 py-0.5 rounded text-[10px]">Dicicil Rp 100k - 150k / Bulan</span>
-                    </div>
-                    <table class="w-full text-left text-xs border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50 text-slate-500 border-b border-slate-200">
-                                <th class="py-2.5 px-3">Periode</th>
-                                <th class="py-2.5 px-3">Target Cicilan</th>
-                                <th class="py-2.5 px-3">Status Pembayaran</th>
-                                <th class="py-2.5 px-3">Sumber Dana</th>
-                                <th class="py-2.5 px-3 text-right">Sisa Hutang Usaha</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100 bg-white">
-                            <tr>
-                                <td class="py-3 px-3 font-bold text-slate-800">Desember 2026</td>
-                                <td class="py-3 px-3 font-bold text-slate-900">Rp 100.000</td>
-                                <td class="py-3 px-3"><span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded">Jadwal Des</span></td>
-                                <td class="py-3 px-3 text-slate-500">Laba Operasional Toko</td>
-                                <td class="py-3 px-3 text-right font-bold text-slate-900">Rp 310.000</td>
-                            </tr>
-                            <tr>
-                                <td class="py-3 px-3 font-bold text-slate-800">Januari 2027</td>
-                                <td class="py-3 px-3 font-bold text-slate-900">Rp 150.000</td>
-                                <td class="py-3 px-3"><span class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded">Mendatang</span></td>
-                                <td class="py-3 px-3 text-slate-500">Laba Operasional Toko</td>
-                                <td class="py-3 px-3 text-right font-bold text-slate-900">Rp 160.000</td>
-                            </tr>
-                            <tr>
-                                <td class="py-3 px-3 font-bold text-slate-800">Februari 2027</td>
-                                <td class="py-3 px-3 font-bold text-slate-900">Rp 160.000</td>
-                                <td class="py-3 px-3"><span class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded">Mendatang</span></td>
-                                <td class="py-3 px-3 text-slate-500">Pelunasan Akhir Modal</td>
-                                <td class="py-3 px-3 text-right font-bold text-emerald-600">Rp 0 (Lunas)</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-        </div>
-
-        <!-- SECTION 6: ANALISIS PENJUALAN & GRAFIK -->
-        <div id="section-analisis" class="hidden space-y-6">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                
-                <!-- Chart 1: Omset per Jenis Item -->
-                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80">
-                    <h3 class="text-sm font-extrabold text-slate-900 mb-4 flex items-center gap-2">
-                        <i class="fa-solid fa-chart-column text-indigo-600"></i> Distribusi Omset per Jenis Cetak
-                    </h3>
-                    <div class="relative h-64">
-                        <canvas id="itemChart"></canvas>
-                    </div>
-                </div>
-
-                <!-- Chart 2: Perbandingan Status Saldo -->
-                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80">
-                    <h3 class="text-sm font-extrabold text-slate-900 mb-4 flex items-center gap-2">
-                        <i class="fa-solid fa-chart-pie text-indigo-600"></i> Proporsi Saldo Lunas vs Tertahan
-                    </h3>
-                    <div class="relative h-64">
-                        <canvas id="statusChart"></canvas>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
-    </main>
-
-    <!-- Modal Form Inventory -->
-    <div id="inventoryModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl shadow-xl max-w-md w-full p-6 space-y-4">
-            <div class="flex justify-between items-center pb-2 border-b border-slate-100">
-                <h3 class="font-extrabold text-slate-900 text-base">Tambah / Update Item Inventaris</h3>
-                <button onclick="closeInventoryModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
-            </div>
-            <form onsubmit="handleSaveInventory(event)" class="space-y-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Bahan / Item</label>
-                    <input type="text" id="invName" required placeholder="Contoh: Kertas Foto A5 260gsm" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
-                    <select id="invCategory" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs">
-                        <option value="Kertas Cetak">Kertas Cetak</option>
-                        <option value="Bahan Packing">Bahan Packing</option>
-                        <option value="Merchandise Stof">Merchandise Stof</option>
-                    </select>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah Stok</label>
-                        <input type="number" id="invQty" required placeholder="100" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Satuan</label>
-                        <input type="text" id="invUnit" required placeholder="lembar / pcs" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs">
-                    </div>
-                </div>
-                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition">Simpan Item</button>
-            </form>
-        </div>
+  <!-- TAB 1: DASHBOARD & BAGI HASIL -->
+  <div id="tab-dashboard" class="tab-content active">
+    <!-- Filter Periode -->
+    <div class="filter-bar">
+      <span style="font-weight:700; font-size:0.85rem; color:var(--text-muted-light);">🗓️ Filter Periode Laporan:</span>
+      <select id="dashPeriodFilter" class="form-control" style="width: auto;" onchange="renderDashboard()">
+        <option value="ALL">Semua Waktu (Akumulasi)</option>
+        <option value="2026-11">November 2026</option>
+        <option value="2026-12" selected>Desember 2026</option>
+      </select>
     </div>
 
-    <!-- Application JavaScript Engine -->
-    <script>
-        // Initial Transactions loaded straight from the Excel sheet + Shopee updates
-        const initialTransactions = [
-            {
-                "id": "SHP-001",
-                "date": "2026-11-30",
-                "orderId": "3860533614074299895",
-                "item": "Pencairan Dana ke SeaBank",
-                "amount": 641361,
-                "hpp": 0,
-                "packing": 0,
-                "cogs": 0,
-                "grossProfit": 641361,
-                "netProfit": 641361,
-                "status": "Diproses",
-                "platform": "Shopee",
-                "notes": "Bank SeaBank ***8910 (~5 Hari Kerja)"
-            },
-            {
-                "id": "SHP-002",
-                "date": "2026-11-30",
-                "orderId": "SPXID06945570952B",
-                "item": "Pesanan SPX Hemat (Bulagi Utara, Sulteng)",
-                "amount": 9752,
-                "hpp": 0,
-                "packing": 0,
-                "cogs": 0,
-                "grossProfit": 9752,
-                "netProfit": 9752,
-                "status": "Tertahan",
-                "platform": "Shopee",
-                "notes": "Biaya Platform Rp2.600, Ongkir Xtra Rp1.080, Pajak Rp68"
-            },
-            {
-                "id": "DEC-001",
-                "date": "2026-12-02",
-                "orderId": "587518527989647142",
-                "item": "A5",
-                "amount": 15865,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 5865,
-                "netProfit": 4190,
-                "status": "Tertahan",
-                "platform": "TikTok"
-            },
-            {
-                "id": "DEC-002",
-                "date": "2026-12-02",
-                "orderId": "587525731197551706",
-                "item": "A6",
-                "amount": 9077,
-                "hpp": 5000,
-                "packing": 1200,
-                "cogs": 6200,
-                "grossProfit": 4077,
-                "netProfit": 2877,
-                "status": "Tertahan",
-                "platform": "TikTok"
-            },
-            {
-                "id": "DEC-003",
-                "date": "2026-12-02",
-                "orderId": "587532515930440976",
-                "item": "A5",
-                "amount": 15865,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 5865,
-                "netProfit": 4190,
-                "status": "Tertahan",
-                "platform": "TikTok"
-            },
-            {
-                "id": "DEC-004",
-                "date": "2026-12-03",
-                "orderId": "587540715594417735",
-                "item": "A5",
-                "amount": 15865,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 5865,
-                "netProfit": 4190,
-                "status": "Tertahan",
-                "platform": "TikTok"
-            },
-            {
-                "id": "DEC-005",
-                "date": "2026-12-03",
-                "orderId": "587544557336953863",
-                "item": "A5",
-                "amount": 13765,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 3765,
-                "netProfit": 2090,
-                "status": "Tertahan",
-                "platform": "TikTok"
-            },
-            {
-                "id": "DEC-006",
-                "date": "2026-12-03",
-                "orderId": "587548731248379867",
-                "item": "A6",
-                "amount": 0,
-                "hpp": 0,
-                "packing": 0,
-                "cogs": 0,
-                "grossProfit": 0,
-                "netProfit": 0,
-                "status": "Tertahan",
-                "platform": "TikTok"
-            },
-            {
-                "id": "DEC-007",
-                "date": "2026-12-03",
-                "orderId": "587549988003481587",
-                "item": "A5",
-                "amount": 15865,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 5865,
-                "netProfit": 4190,
-                "status": "Tertahan",
-                "platform": "TikTok"
-            },
-            {
-                "id": "DEC-008",
-                "date": "2026-12-04",
-                "orderId": "587557755667056221",
-                "item": "A6",
-                "amount": 8402,
-                "hpp": 5000,
-                "packing": 1200,
-                "cogs": 6200,
-                "grossProfit": 3402,
-                "netProfit": 2202,
-                "status": "Tertahan",
-                "platform": "TikTok"
-            },
-            {
-                "id": "DEC-009",
-                "date": "2026-12-04",
-                "orderId": "587564216155473062",
-                "item": "A5",
-                "amount": 13765,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 3765,
-                "netProfit": 2090,
-                "status": "Tertahan",
-                "platform": "TikTok"
-            },
-            {
-                "id": "DEC-010",
-                "date": "2026-12-04",
-                "orderId": "587570475944412605",
-                "item": "A5",
-                "amount": 21570,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 11570,
-                "netProfit": 9895,
-                "status": "Tertahan",
-                "platform": "TikTok"
-            },
-            {
-                "id": "DEC-011",
-                "date": "2026-12-04",
-                "orderId": "587577065641116888",
-                "item": "A5",
-                "amount": 15865,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 5865,
-                "netProfit": 4190,
-                "status": "Tertahan",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-001",
-                "date": "2026-11-03",
-                "orderId": "586934987636835667",
-                "item": "A5",
-                "amount": 14946,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 4946,
-                "netProfit": 3271,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-002",
-                "date": "2026-11-03",
-                "orderId": "586938585756501129",
-                "item": "A6",
-                "amount": 7685,
-                "hpp": 5000,
-                "packing": 1200,
-                "cogs": 6200,
-                "grossProfit": 2685,
-                "netProfit": 1485,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-003",
-                "date": "2026-11-03",
-                "orderId": "586945291539219793",
-                "item": "A5",
-                "amount": 14128,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 4128,
-                "netProfit": 2453,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-004",
-                "date": "2026-11-03",
-                "orderId": "586947987086672911",
-                "item": "A5",
-                "amount": 13716,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 3716,
-                "netProfit": 2041,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-005",
-                "date": "2026-11-03",
-                "orderId": "586948325428856096",
-                "item": "Polaroid",
-                "amount": 11620,
-                "hpp": 3500,
-                "packing": 800,
-                "cogs": 4300,
-                "grossProfit": 8120,
-                "netProfit": 7320,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-006",
-                "date": "2026-11-03",
-                "orderId": "586950298168821299",
-                "item": "A5",
-                "amount": 20580,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 10580,
-                "netProfit": 8905,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-007",
-                "date": "2026-11-04",
-                "orderId": "586964546638350209",
-                "item": "A5",
-                "amount": 14646,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 4646,
-                "netProfit": 2971,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-008",
-                "date": "2026-11-05",
-                "orderId": "586998658483587034",
-                "item": "A5",
-                "amount": 14646,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 4646,
-                "netProfit": 2971,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-009",
-                "date": "2026-11-06",
-                "orderId": "587014332627125528",
-                "item": "A6",
-                "amount": 21854,
-                "hpp": 10000,
-                "packing": 2400,
-                "cogs": 12400,
-                "grossProfit": 11854,
-                "netProfit": 9454,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-010",
-                "date": "2026-11-06",
-                "orderId": "587014895551218861",
-                "item": "A5",
-                "amount": 14128,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 4128,
-                "netProfit": 2453,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-011",
-                "date": "2026-11-06",
-                "orderId": "587018735318828292",
-                "item": "A5",
-                "amount": 14428,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 4428,
-                "netProfit": 2753,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-012",
-                "date": "2026-11-07",
-                "orderId": "587029104122234837",
-                "item": "A6",
-                "amount": 8106,
-                "hpp": 5000,
-                "packing": 1200,
-                "cogs": 6200,
-                "grossProfit": 3106,
-                "netProfit": 1906,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-013",
-                "date": "2026-11-07",
-                "orderId": "587040985385240489",
-                "item": "A5",
-                "amount": 14128,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 4128,
-                "netProfit": 2453,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-014",
-                "date": "2026-11-10",
-                "orderId": "587087395612034572",
-                "item": "A5",
-                "amount": 13716,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 3716,
-                "netProfit": 2041,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-015",
-                "date": "2026-11-10",
-                "orderId": "587093543770162864",
-                "item": "A5",
-                "amount": 20580,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 10580,
-                "netProfit": 8905,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-016",
-                "date": "2026-11-12",
-                "orderId": "587136467768083462",
-                "item": "Sticker",
-                "amount": 5825,
-                "hpp": 2800,
-                "packing": 0,
-                "cogs": 2800,
-                "grossProfit": 3025,
-                "netProfit": 3025,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-017",
-                "date": "2026-11-12",
-                "orderId": "587138920665286253",
-                "item": "Sticker",
-                "amount": 5424,
-                "hpp": 2800,
-                "packing": 0,
-                "cogs": 2800,
-                "grossProfit": 2624,
-                "netProfit": 2624,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-018",
-                "date": "2026-11-12",
-                "orderId": "587146234891568945",
-                "item": "A5",
-                "amount": 13610,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 3610,
-                "netProfit": 1935,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-019",
-                "date": "2026-11-13",
-                "orderId": "587157810793613765",
-                "item": "A6",
-                "amount": 8106,
-                "hpp": 5000,
-                "packing": 1200,
-                "cogs": 6200,
-                "grossProfit": 3106,
-                "netProfit": 1906,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-020",
-                "date": "2026-11-13",
-                "orderId": "587162985396571932",
-                "item": "A5",
-                "amount": 14128,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 4128,
-                "netProfit": 2453,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-021",
-                "date": "2026-11-14",
-                "orderId": "587180295842858900",
-                "item": "A6",
-                "amount": 8106,
-                "hpp": 5000,
-                "packing": 1200,
-                "cogs": 6200,
-                "grossProfit": 3106,
-                "netProfit": 1906,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-022",
-                "date": "2026-11-15",
-                "orderId": "587200985712398512",
-                "item": "A5",
-                "amount": 14128,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 4128,
-                "netProfit": 2453,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-023",
-                "date": "2026-11-16",
-                "orderId": "587215984712093847",
-                "item": "A5",
-                "amount": 14428,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 4428,
-                "netProfit": 2753,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-024",
-                "date": "2026-11-17",
-                "orderId": "587230985712398412",
-                "item": "Polaroid",
-                "amount": 11620,
-                "hpp": 3500,
-                "packing": 800,
-                "cogs": 4300,
-                "grossProfit": 8120,
-                "netProfit": 7320,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-025",
-                "date": "2026-11-18",
-                "orderId": "587245981273891273",
-                "item": "A5",
-                "amount": 14128,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 4128,
-                "netProfit": 2453,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-026",
-                "date": "2026-11-19",
-                "orderId": "587260984712398471",
-                "item": "A6",
-                "amount": 8106,
-                "hpp": 5000,
-                "packing": 1200,
-                "cogs": 6200,
-                "grossProfit": 3106,
-                "netProfit": 1906,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-027",
-                "date": "2026-11-20",
-                "orderId": "587275981273981273",
-                "item": "A5",
-                "amount": 14646,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 4646,
-                "netProfit": 2971,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-028",
-                "date": "2026-11-21",
-                "orderId": "587290984712398471",
-                "item": "A5",
-                "amount": 20580,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 10580,
-                "netProfit": 8905,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-029",
-                "date": "2026-11-22",
-                "orderId": "587305981273981273",
-                "item": "Sticker",
-                "amount": 5825,
-                "hpp": 2800,
-                "packing": 0,
-                "cogs": 2800,
-                "grossProfit": 3025,
-                "netProfit": 3025,
-                "status": "Lunas",
-                "platform": "TikTok"
-            },
-            {
-                "id": "NOV-030",
-                "date": "2026-11-23",
-                "orderId": "587320984712398471",
-                "item": "A5",
-                "amount": 14128,
-                "hpp": 10000,
-                "packing": 1675,
-                "cogs": 11675,
-                "grossProfit": 4128,
-                "netProfit": 2453,
-                "status": "Lunas",
-                "platform": "TikTok"
-            }
-        ];
+    <!-- Quick Balance Cards with Separate Edit Buttons -->
+    <div class="card-panel">
+      <div class="card-header">
+        <div class="card-title">💳 Saldo Toko & Rekonsiliasi Terkini</div>
+      </div>
+      <div class="grid-4">
+        <div class="stat-card">
+          <div class="tag tag-green">Diproses ke SeaBank</div>
+          <div class="stat-label">Shopee Pencairan</div>
+          <div class="stat-value" id="cardShopeePencairan">Rp 641.361</div>
+          <div class="stat-sub">Transfer ***8910 (~5 Hari)</div>
+          <button class="btn btn-sm btn-secondary" style="margin-top:10px; width:100%;" onclick="openEditSaldoSingleModal('shopeePencairan')">✏️ Edit Saldo Ini</button>
+        </div>
 
-        // Initial Inventory state
-        const initialInventory = [
-            { id: 1, name: "Kertas Foto A5 260gsm", category: "Kertas Cetak", qty: 350, unit: "lembar" },
-            { id: 2, name: "Kertas Foto A6 260gsm", category: "Kertas Cetak", qty: 500, unit: "lembar" },
-            { id: 3, name: "Kertas Polaroid Glossy", category: "Kertas Cetak", qty: 420, unit: "pcs" },
-            { id: 4, name: "Sticker Paper Matte", category: "Kertas Cetak", qty: 280, unit: "lembar" },
-            { id: 5, name: "Plastik Sleeve A5", category: "Bahan Packing", qty: 180, unit: "pcs" },
-            { id: 6, name: "Bubble Wrap Roll", category: "Bahan Packing", qty: 15, unit: "roll" }
-        ];
+        <div class="stat-card">
+          <div class="tag tag-amber">In Transit / Pengiriman</div>
+          <div class="stat-label">Dana Tertahan Shopee</div>
+          <div class="stat-value" id="cardShopeeTertahan">Rp 9.752</div>
+          <div class="stat-sub">SPX Hemat / Paket Transit</div>
+          <button class="btn btn-sm btn-secondary" style="margin-top:10px; width:100%;" onclick="openEditSaldoSingleModal('shopeeTertahan')">✏️ Edit Saldo Ini</button>
+        </div>
 
-        let transactions = JSON.parse(localStorage.getItem('blissful_app_transactions')) || initialTransactions;
-        let inventory = JSON.parse(localStorage.getItem('blissful_app_inventory')) || initialInventory;
+        <div class="stat-card">
+          <div class="tag tag-purple">Menunggu Paket & Selesai</div>
+          <div class="stat-label">Dana Tertahan TikTok</div>
+          <div class="stat-value" id="cardTiktokTertahan">Rp 145.904</div>
+          <div class="stat-sub">TikTok Shop Escrow</div>
+          <button class="btn btn-sm btn-secondary" style="margin-top:10px; width:100%;" onclick="openEditSaldoSingleModal('tiktokTertahan')">✏️ Edit Saldo Ini</button>
+        </div>
 
-        let itemChartInstance = null;
-        let statusChartInstance = null;
+        <div class="stat-card" style="border-color: var(--accent-pink);">
+          <div class="tag tag-blue">Total Akumulasi</div>
+          <div class="stat-label">Total Saldo Masuk</div>
+          <div class="stat-value" id="cardTotalSaldo">Rp 1.188.712</div>
+          <div class="stat-sub">Gabungan Shopee + TikTok</div>
+          <button class="btn btn-sm btn-primary" style="margin-top:10px; width:100%;" onclick="openEditSaldoSingleModal('totalSaldo')">✏️ Sync / Edit Total</button>
+        </div>
+      </div>
 
-        function initApp() {
-            // Set default POS date to current date
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('posDate').value = today;
+      <!-- Tabel Riwayat Update Saldo Toko -->
+      <div style="margin-top: 16px;">
+        <h4 style="font-size: 0.9rem; color: var(--text-muted-light); margin-bottom: 8px;">📋 Tabel Rekap Riwayat Update Saldo Toko</h4>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Waktu Update</th>
+                <th>Kategori Saldo</th>
+                <th>Saldo Sebelum</th>
+                <th>Saldo Sesudah</th>
+                <th>Keterangan / Ref</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="saldoHistoryTableBody">
+              <!-- Dynamically Populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
 
+    <!-- Operational Profit & Bagi Hasil -->
+    <div class="grid-2">
+      <div class="card-panel">
+        <div class="card-header">
+          <div class="card-title">📈 Ringkasan Financial Studio</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div style="display:flex; justify-content:space-between; padding:10px; background:#160e36; border-radius:8px;">
+            <span style="color:var(--text-muted-light)">Total Sales (Omset):</span>
+            <strong id="dashOmset" style="color:#fff">Rp 0</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:10px; background:#160e36; border-radius:8px;">
+            <span style="color:var(--text-muted-light)">Total Modal Produksi (COGS):</span>
+            <strong id="dashCogs" style="color:#f87171">Rp 0</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:10px; background:#160e36; border-radius:8px;">
+            <span style="color:var(--text-muted-light)">Laba Kotor Ops:</span>
+            <strong id="dashGross" style="color:#fbbf24">Rp 0</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:10px; background:#160e36; border-radius:8px;">
+            <span style="color:var(--text-muted-light)">Pengeluaran Operasional:</span>
+            <strong id="dashPengeluaran" style="color:#ef4444">Rp 0</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:12px; background:linear-gradient(135deg, #1e1b4b, #31103f); border-radius:10px; border:1px solid var(--accent-pink);">
+            <span style="font-weight:700; color:#fff">LABA BERSIH BERSIH:</span>
+            <strong id="dashNet" style="font-size:1.2rem; color:#34d399">Rp 0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-panel" style="border-color: var(--accent-purple);">
+        <div class="card-header">
+          <div class="card-title">⚖️ Rekapitulasi Bagi Hasil Usaha (65% : 35%)</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div style="background:#160e36; padding:16px; border-radius:12px; border-left:4px solid var(--accent-indigo);">
+            <div style="font-size:0.85rem; color:var(--text-muted)">Bagian Rama (65%)</div>
+            <div id="dashShareRama" style="font-size:1.5rem; font-weight:800; color:#c084fc">Rp 0</div>
+            <div style="font-size:0.75rem; color:var(--text-muted-light); margin-top:4px;">Dihitung dari Laba Bersih Studio</div>
+          </div>
+          <div style="background:#160e36; padding:16px; border-radius:12px; border-left:4px solid var(--accent-pink);">
+            <div style="font-size:0.85rem; color:var(--text-muted)">Bagian Rizqi (35%)</div>
+            <div id="dashShareRizqi" style="font-size:1.5rem; font-weight:800; color:#f472b6">Rp 0</div>
+            <div style="font-size:0.75rem; color:var(--text-muted-light); margin-top:4px;">Dihitung dari Laba Bersih Studio</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: POS KASIR & SALES ORDER -->
+  <div id="tab-pos" class="tab-content">
+    <div class="grid-2">
+      <!-- Form Input Order Baru -->
+      <div class="card-panel">
+        <div class="card-header">
+          <div class="card-title">🛒 Form Input Sales Order Baru</div>
+        </div>
+        <form id="formNewOrder" onsubmit="handleSaveOrder(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Tanggal Order</label>
+              <input type="date" id="orderDate" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Platform Sales</label>
+              <select id="orderPlatform" class="form-control">
+                <option value="TikTok">TikTok Shop</option>
+                <option value="Shopee">Shopee</option>
+                <option value="Manual/Direct">Manual / Direct Order</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Order ID / No. Penerimaan</label>
+            <input type="text" id="orderId" class="form-control" placeholder="Contoh: 586934987636835667" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Jenis Produk / Item</label>
+              <select id="orderItemType" class="form-control" onchange="autoCalculateOrderCogs()">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Jumlah (Qty Item)</label>
+              <input type="number" id="orderQty" class="form-control" value="1" min="1" required onchange="autoCalculateOrderCogs()" onkeyup="autoCalculateOrderCogs()">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Nilai Transaksi (Rp Omset)</label>
+              <input type="number" id="orderAmount" class="form-control" placeholder="0" required onchange="autoCalculateOrderCogs()" onkeyup="autoCalculateOrderCogs()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Estimasi Modal / COGS (Rp)</label>
+              <input type="number" id="orderCogs" class="form-control" placeholder="Otomatik dari standar" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Status Orderan</label>
+              <select id="orderStatusOrder" class="form-control">
+                <option value="Selesai">Selesai</option>
+                <option value="Terkirim">Terkirim</option>
+                <option value="Sedang Transit">Sedang Transit</option>
+                <option value="Menunggu Pengiriman">Menunggu Pengiriman</option>
+                <option value="Dibatalkan">Dibatalkan</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Status Pembayaran</label>
+              <select id="orderStatusPay" class="form-control">
+                <option value="Lunas">Lunas</option>
+                <option value="Tertahan">Tertahan (Escrow)</option>
+                <option value="Diproses">Diproses Transfer</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Catatan / Keterangan</label>
+            <input type="text" id="orderNotes" class="form-control" placeholder="Opsional (misal: Resi SPXID...)">
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:10px; padding:12px;">💾 Simpan Transaksi Baru</button>
+        </form>
+      </div>
+
+      <!-- Quick Guidance / Summary -->
+      <div class="card-panel">
+        <div class="card-header">
+          <div class="card-title">ℹ️ Catatan Standar HPP Cetak</div>
+        </div>
+        <p style="font-size:0.85rem; color:var(--text-muted-light); margin-bottom:12px;">
+          COGS dihitung otomatis berdasarkan formula standar unit: <code>(HPP Cetak + Packing) x Qty</code>.
+        </p>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Produk</th>
+                <th>HPP Cetak</th>
+                <th>Biaya Packing</th>
+                <th>Total COGS/unit</th>
+              </tr>
+            </thead>
+            <tbody id="quickHppTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sales Order List Table -->
+    <div class="card-panel">
+      <div class="card-header">
+        <div class="card-title">📦 Rekap Transaksi Sales Order (POS Kasir)</div>
+        <button class="btn btn-sm btn-secondary" onclick="renderPosOrdersTable()">🔄 Refresh Tabel</button>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Order ID</th>
+              <th>Platform</th>
+              <th>Item / Jenis</th>
+              <th>Qty</th>
+              <th>Penerimaan</th>
+              <th>COGS</th>
+              <th>Laba Bersih</th>
+              <th>Status Order</th>
+              <th>Status Bayar</th>
+              <th style="text-align:center;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="posOrdersTableBody">
+            <!-- Dynamically populated -->
+          </tbody>
+          <tfoot id="posOrdersTableFoot">
+            <!-- Grand Total -->
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: REKAP CASHFLOW & LAPORAN -->
+  <div id="tab-cashflow" class="tab-content">
+    <div class="card-panel">
+      <div class="card-header">
+        <div class="card-title">📄 Tabel A: Rekapitulasi Cashflow Transaksi Sales Order (Penjualan)</div>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Order ID</th>
+              <th>Platform</th>
+              <th>Item</th>
+              <th>Qty</th>
+              <th>Omset</th>
+              <th>COGS</th>
+              <th>Laba Kotor</th>
+              <th>Laba Bersih</th>
+              <th>Status Order</th>
+              <th>Status Bayar</th>
+              <th style="text-align:center;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="cashflowSalesTableBody">
+            <!-- Dynamically populated -->
+          </tbody>
+          <tfoot id="cashflowSalesTableFoot">
+            <!-- Grand Total Row -->
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-panel">
+      <div class="card-header">
+        <div class="card-title">🏦 Tabel B: Riwayat Pencairan Saldo Toko (Settlements / Transfers)</div>
+        <button class="btn btn-sm btn-primary" onclick="openAddSettlementModal()">➕ Tambah Pencairan Baru</button>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>ID Pencairan / Ref</th>
+              <th>Platform Source</th>
+              <th>Bank Tujuan</th>
+              <th>Jumlah Pencairan</th>
+              <th>Status Pencairan</th>
+              <th>Keterangan</th>
+              <th style="text-align:center;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="settlementsTableBody">
+            <!-- Dynamically populated -->
+          </tbody>
+          <tfoot id="settlementsTableFoot">
+            <!-- Grand Total Row -->
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: JENIS PRODUK & INVENTARIS -->
+  <div id="tab-produk" class="tab-content">
+    <div class="grid-2">
+      <!-- Master Jenis Produk -->
+      <div class="card-panel">
+        <div class="card-header">
+          <div class="card-title">🏷️ Daftar Standard HPP & Produk BlissfulStudio</div>
+          <button class="btn btn-sm btn-primary" onclick="openAddProductModal()">➕ Tambah Jenis Produk</button>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama Produk</th>
+                <th>HPP Cetak</th>
+                <th>Biaya Packing</th>
+                <th>Total COGS</th>
+                <th>Harga Jual Est.</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="masterProductTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Stok Material / Bahan Baku -->
+      <div class="card-panel">
+        <div class="card-header">
+          <div class="card-title">📦 Stok Material & Bahan Baku Studio</div>
+          <button class="btn btn-sm btn-primary" onclick="openAddStockModal()">➕ Tambah Material</button>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama Material / Bahan</th>
+                <th>Stok Sisa</th>
+                <th>Satuan</th>
+                <th>Min. Stok</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="stockTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: MODAL & PIUTANG -->
+  <div id="tab-modal" class="tab-content">
+    <div class="grid-2">
+      <!-- Setoran Modal -->
+      <div class="card-panel">
+        <div class="card-header">
+          <div class="card-title">🏛️ Rekam Setoran Modal Investor / Pemilik</div>
+          <button class="btn btn-sm btn-primary" onclick="openAddCapitalModal()">➕ Tambah Setoran Modal</button>
+        </div>
+        <div class="filter-bar">
+          <span style="font-size:0.8rem; color:var(--text-muted)">Filter Penanam Modal:</span>
+          <select id="capitalFilterInvestor" class="form-control" style="width:auto;" onchange="renderCapitalTable()">
+            <option value="ALL">Semua Pemilik</option>
+            <option value="Rama">Rama</option>
+            <option value="Rizqi">Rizqi</option>
+          </select>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Penanam Modal</th>
+                <th>Jumlah Setoran</th>
+                <th>Keterangan</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="capitalTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+            <tfoot id="capitalTableFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section Piutang (Kelebihan Setoran) -->
+      <div class="card-panel">
+        <div class="card-header">
+          <div class="card-title">💳 Piutang</div>
+          <button class="btn btn-sm btn-primary" onclick="openAddDebtPaymentModal()">➕ Tambah Angsuran</button>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>No. Kuitansi</th>
+                <th>Jumlah Angsuran</th>
+                <th>Status</th>
+                <th>Keterangan</th>
+                <th style="text-align:center;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="debtTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+            <tfoot id="debtTableFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 6: PENGELUARAN OPERASIONAL -->
+  <div id="tab-pengeluaran" class="tab-content">
+    <div class="card-panel">
+      <div class="card-header">
+        <div class="card-title">💸 Catatan Pengeluaran Operasional Studio</div>
+        <button class="btn btn-sm btn-primary" onclick="openAddExpenseModal()">➕ Tambah Pengeluaran Baru</button>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Kategori Pengeluaran</th>
+              <th>Deskripsi / Detail</th>
+              <th>Jumlah (Rp)</th>
+              <th>PJ / Ditanggung</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="expensesTableBody">
+            <!-- Dynamically populated -->
+          </tbody>
+          <tfoot id="expensesTableFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONTAINERS -->
+
+  <!-- Modal 1: Edit Saldo Single -->
+  <div id="modalEditSaldoSingle" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="editSaldoSingleTitle">Edit Saldo Toko</div>
+        <button class="modal-close" onclick="closeModal('modalEditSaldoSingle')">&times;</button>
+      </div>
+      <form id="formEditSaldoSingle" onsubmit="handleSaveSaldoSingle(event)">
+        <input type="hidden" id="editSaldoTargetKey">
+        <div class="form-group">
+          <label class="form-label">Nama Saldo</label>
+          <input type="text" id="editSaldoSingleLabel" class="form-control" readonly style="background:#22174d;">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nominal Saldo Baru (Rp)</label>
+          <input type="number" id="editSaldoSingleAmount" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Catatan / Alasan Rekonsiliasi Update</label>
+          <input type="text" id="editSaldoSingleNotes" class="form-control" placeholder="Contoh: Penyesuaian pencairan Shopee per tanggal..." required>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalEditSaldoSingle')">Batal</button>
+          <button type="submit" class="btn btn-primary">💾 Simpan Update Saldo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Edit Order -->
+  <div id="modalEditOrder" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">Edit Transaksi Sales Order</div>
+        <button class="modal-close" onclick="closeModal('modalEditOrder')">&times;</button>
+      </div>
+      <form id="formEditOrder" onsubmit="handleSaveEditOrder(event)">
+        <input type="hidden" id="editOrderIdHidden">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Tanggal Order</label>
+            <input type="date" id="editOrderDate" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Platform</label>
+            <select id="editOrderPlatform" class="form-control">
+              <option value="TikTok">TikTok Shop</option>
+              <option value="Shopee">Shopee</option>
+              <option value="Manual/Direct">Manual / Direct</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Order ID</label>
+          <input type="text" id="editOrderId" class="form-control" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Jenis Produk</label>
+            <select id="editOrderItemType" class="form-control" onchange="autoCalculateEditOrderCogs()">
+              <!-- Populated -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Jumlah (Qty)</label>
+            <input type="number" id="editOrderQty" class="form-control" min="1" required onchange="autoCalculateEditOrderCogs()" onkeyup="autoCalculateEditOrderCogs()">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nilai Transaksi (Rp)</label>
+            <input type="number" id="editOrderAmount" class="form-control" required onchange="autoCalculateEditOrderCogs()" onkeyup="autoCalculateEditOrderCogs()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Modal / COGS (Rp)</label>
+            <input type="number" id="editOrderCogs" class="form-control" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Status Order</label>
+            <select id="editOrderStatusOrder" class="form-control">
+              <option value="Selesai">Selesai</option>
+              <option value="Terkirim">Terkirim</option>
+              <option value="Sedang Transit">Sedang Transit</option>
+              <option value="Menunggu Pengiriman">Menunggu Pengiriman</option>
+              <option value="Dibatalkan">Dibatalkan</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status Bayar</label>
+            <select id="editOrderStatusPay" class="form-control">
+              <option value="Lunas">Lunas</option>
+              <option value="Tertahan">Tertahan (Escrow)</option>
+              <option value="Diproses">Diproses Transfer</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Catatan</label>
+          <input type="text" id="editOrderNotes" class="form-control">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalEditOrder')">Batal</button>
+          <button type="submit" class="btn btn-primary">💾 Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Add/Edit Settlement -->
+  <div id="modalSettlement" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="settlementModalTitle">Tambah / Edit Pencairan Saldo</div>
+        <button class="modal-close" onclick="closeModal('modalSettlement')">&times;</button>
+      </div>
+      <form id="formSettlement" onsubmit="handleSaveSettlement(event)">
+        <input type="hidden" id="settlementIdHidden">
+        <div class="form-group">
+          <label class="form-label">Tanggal Pencairan</label>
+          <input type="date" id="settlementDate" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">ID Pencairan / Ref No</label>
+          <input type="text" id="settlementRef" class="form-control" required placeholder="Contoh: SHP-WD-001">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Platform Source</label>
+            <select id="settlementPlatform" class="form-control">
+              <option value="Shopee">Shopee</option>
+              <option value="TikTok">TikTok</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bank Tujuan</label>
+            <input type="text" id="settlementBank" class="form-control" value="SeaBank (***8910)" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nominal Pencairan (Rp)</label>
+          <input type="number" id="settlementAmount" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status Pencairan</label>
+          <select id="settlementStatus" class="form-control">
+            <option value="Diproses">Diproses Transfer</option>
+            <option value="Selesai Masuk Rekening">Selesai Masuk Rekening</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Catatan</label>
+          <input type="text" id="settlementNotes" class="form-control">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalSettlement')">Batal</button>
+          <button type="submit" class="btn btn-primary">💾 Simpan Data Pencairan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Add/Edit Master Product -->
+  <div id="modalMasterProduct" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="masterProductModalTitle">Tambah / Edit Master Jenis Produk</div>
+        <button class="modal-close" onclick="closeModal('modalMasterProduct')">&times;</button>
+      </div>
+      <form id="formMasterProduct" onsubmit="handleSaveMasterProduct(event)">
+        <input type="hidden" id="productIdHidden">
+        <div class="form-group">
+          <label class="form-label">Nama Jenis Produk</label>
+          <input type="text" id="productName" class="form-control" required placeholder="Contoh: Poster A5">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">HPP Cetak (Rp)</label>
+            <input type="number" id="productHpp" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Biaya Packing (Rp)</label>
+            <input type="number" id="productPacking" class="form-control" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Estimasi Harga Jual (Rp)</label>
+          <input type="number" id="productPrice" class="form-control" required>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalMasterProduct')">Batal</button>
+          <button type="submit" class="btn btn-primary">💾 Simpan Jenis Produk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: Add/Edit Stock -->
+  <div id="modalStock" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="stockModalTitle">Tambah / Edit Material Stok</div>
+        <button class="modal-close" onclick="closeModal('modalStock')">&times;</button>
+      </div>
+      <form id="formStock" onsubmit="handleSaveStock(event)">
+        <input type="hidden" id="stockIdHidden">
+        <div class="form-group">
+          <label class="form-label">Nama Material / Bahan</label>
+          <input type="text" id="stockName" class="form-control" required placeholder="Contoh: Kertas Art Carton A5">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Jumlah Stok Sisa</label>
+            <input type="number" id="stockQty" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Satuan</label>
+            <input type="text" id="stockUnit" class="form-control" placeholder="lembar, pcs, box..." required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Minimal Warning Stok</label>
+          <input type="number" id="stockMin" class="form-control" value="10" required>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalStock')">Batal</button>
+          <button type="submit" class="btn btn-primary">💾 Simpan Stok Material</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 6: Add/Edit Setoran Modal Investor -->
+  <div id="modalCapital" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="capitalModalTitle">Tambah / Edit Setoran Modal</div>
+        <button class="modal-close" onclick="closeModal('modalCapital')">&times;</button>
+      </div>
+      <form id="formCapital" onsubmit="handleSaveCapital(event)">
+        <input type="hidden" id="capitalIdHidden">
+        <div class="form-group">
+          <label class="form-label">Tanggal Setoran</label>
+          <input type="date" id="capitalDate" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Penanam Modal / Pemilik</label>
+          <select id="capitalInvestor" class="form-control">
+            <option value="Rama">Rama</option>
+            <option value="Rizqi">Rizqi</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Jumlah Setoran (Rp)</label>
+          <input type="number" id="capitalAmount" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Keterangan / Tujuan</label>
+          <input type="text" id="capitalNotes" class="form-control" placeholder="Contoh: Modal Operasional Awal">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalCapital')">Batal</button>
+          <button type="submit" class="btn btn-primary">💾 Simpan Setoran Modal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 7: Add/Edit Angsuran Piutang -->
+  <div id="modalDebtPayment" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="debtModalTitle">Tambah / Edit Angsuran Piutang</div>
+        <button class="modal-close" onclick="closeModal('modalDebtPayment')">&times;</button>
+      </div>
+      <form id="formDebtPayment" onsubmit="handleSaveDebtPayment(event)">
+        <input type="hidden" id="debtIdHidden">
+        <div class="form-group">
+          <label class="form-label">Tanggal Angsuran</label>
+          <input type="date" id="debtDate" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">No. Kuitansi / Ref</label>
+          <input type="text" id="debtRef" class="form-control" placeholder="Contoh: KUT-001" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Jumlah Angsuran (Rp)</label>
+          <input type="number" id="debtAmount" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status Pembayaran</label>
+          <select id="debtStatus" class="form-control">
+            <option value="Lunas">Lunas</option>
+            <option value="Sebagian">Sebagian</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Keterangan / Catatan</label>
+          <input type="text" id="debtNotes" class="form-control" placeholder="Contoh: Pembayaran Cicilan Ke-1">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalDebtPayment')">Batal</button>
+          <button type="submit" class="btn btn-primary">💾 Simpan Data Piutang</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 8: Add/Edit Expense -->
+  <div id="modalExpense" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="expenseModalTitle">Tambah / Edit Pengeluaran Operasional</div>
+        <button class="modal-close" onclick="closeModal('modalExpense')">&times;</button>
+      </div>
+      <form id="formExpense" onsubmit="handleSaveExpense(event)">
+        <input type="hidden" id="expenseIdHidden">
+        <div class="form-group">
+          <label class="form-label">Tanggal Pengeluaran</label>
+          <input type="date" id="expenseDate" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Kategori Pengeluaran</label>
+          <select id="expenseCategory" class="form-control">
+            <option value="Internet & Utilitas">Internet & Utilitas</option>
+            <option value="Iklan & Marketing">Iklan & Marketing</option>
+            <option value="Transportasi & Logistik">Transportasi & Logistik</option>
+            <option value="Konsumsi & Operasional Studio">Konsumsi & Operasional Studio</option>
+            <option value="Lain-lain">Lain-lain</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Deskripsi / Detail Pengeluaran</label>
+          <input type="text" id="expenseDesc" class="form-control" placeholder="Contoh: Langganan WiFi November" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Jumlah Pengeluaran (Rp)</label>
+          <input type="number" id="expenseAmount" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Penanggung Jawab / Ditanggung</label>
+          <select id="expensePj" class="form-control">
+            <option value="Kas Studio">Kas Studio</option>
+            <option value="Rama">Rama</option>
+            <option value="Rizqi">Rizqi</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalExpense')">Batal</button>
+          <button type="submit" class="btn btn-primary">💾 Simpan Pengeluaran</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Printable Receipt Modal -->
+  <div id="modalPrintReceipt" class="modal-backdrop">
+    <div class="modal-box" style="max-width:480px; background:#fff; color:#000;">
+      <div class="modal-header" style="border-bottom:1px solid #ccc;">
+        <div class="modal-title" style="color:#000;">🖨️ Cetak Struk / Kuitansi</div>
+        <button class="modal-close" style="color:#000;" onclick="closeModal('modalPrintReceipt')">&times;</button>
+      </div>
+      <div id="printableReceiptArea">
+        <!-- Generated Dynamically -->
+      </div>
+      <div class="modal-footer" style="border-top:1px solid #ccc;">
+        <button type="button" class="btn btn-secondary" style="color:#000; background:#e2e8f0;" onclick="closeModal('modalPrintReceipt')">Tutup</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Print Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // INITIAL APP STATE
+    const DEFAULT_PRODUCTS = [
+      { id: 'PROD-001', name: 'Poster A5', hpp: 10000, packing: 1675, price: 15000 },
+      { id: 'PROD-002', name: 'Poster A6', hpp: 5000, packing: 1000, price: 8000 },
+      { id: 'PROD-003', name: 'Photocard Pack', hpp: 7500, packing: 1200, price: 12000 },
+      { id: 'PROD-004', name: 'Sticker Sheet', hpp: 3500, packing: 800, price: 6000 }
+    ];
+
+    const DEFAULT_STOCKS = [
+      { id: 'STK-001', name: 'Kertas Art Carton A5', qty: 350, unit: 'lembar', min: 50 },
+      { id: 'STK-002', name: 'Kertas Art Carton A6', qty: 500, unit: 'lembar', min: 100 },
+      { id: 'STK-003', name: 'Plastik Packing OPP', qty: 240, unit: 'pcs', min: 40 },
+      { id: 'STK-004', name: 'Bubble Wrap Box', qty: 15, unit: 'roll', min: 3 }
+    ];
+
+    const DEFAULT_CAPITALS = [
+      { id: 'CAP-001', date: '2026-11-01', investor: 'Rama', amount: 1000000, notes: 'Setoran Modal Operasional Awal' },
+      { id: 'CAP-002', date: '2026-11-01', investor: 'Rizqi', amount: 500000, notes: 'Setoran Modal Operasional Awal' }
+    ];
+
+    const DEFAULT_DEBTS = [
+      { id: 'DEBT-001', date: '2026-11-15', ref: 'KUT-001', amount: 150000, status: 'Lunas', notes: 'Angsuran Ke-1 Pembayaran Kelebihan Modal' },
+      { id: 'DEBT-002', date: '2026-12-01', ref: 'KUT-002', amount: 100000, status: 'Lunas', notes: 'Angsuran Ke-2 Pembayaran Kelebihan Modal' }
+    ];
+
+    const DEFAULT_EXPENSES = [
+      { id: 'EXP-001', date: '2026-11-10', category: 'Internet & Utilitas', desc: 'WiFi Studio & Listrik', amount: 120000, pj: 'Kas Studio' },
+      { id: 'EXP-002', date: '2026-11-20', category: 'Iklan & Marketing', desc: 'Promosi Threads & TikTok', amount: 85000, pj: 'Rizqi' }
+    ];
+
+    const DEFAULT_SALDO = {
+      shopeePencairan: 641361,
+      shopeeTertahan: 9752,
+      tiktokTertahan: 145904,
+      totalSaldo: 1188712
+    };
+
+    const DEFAULT_SALDO_HISTORY = [
+      { id: 'HIS-001', time: '2026-11-30 18:30', category: 'Shopee Pencairan', before: 0, after: 641361, notes: 'Rekonsiliasi awal SeaBank' },
+      { id: 'HIS-002', time: '2026-11-30 18:35', category: 'Dana Tertahan TikTok', before: 0, after: 145904, notes: 'Rekonsiliasi TikTok Shop' }
+    ];
+
+    const DEFAULT_SETTLEMENTS = [
+      { id: 'SET-001', date: '2026-11-30', ref: 'SHP-WD-001', platform: 'Shopee', bank: 'SeaBank (***8910)', amount: 641361, status: 'Diproses', notes: 'Pencairan Dana Otomatis' }
+    ];
+
+    const DEFAULT_SALES = [
+      { id: 'ORD-001', date: '2026-11-03', orderId: '586934987636835667', platform: 'TikTok', item: 'Poster A5', qty: 1, amount: 14946, cogs: 11675, gross: 4946, net: 3271, statusOrder: 'Selesai', statusPay: 'Lunas', notes: '' },
+      { id: 'ORD-002', date: '2026-11-05', orderId: '586940112234001921', platform: 'TikTok', item: 'Poster A6', qty: 2, amount: 16000, cogs: 12000, gross: 4000, net: 4000, statusOrder: 'Selesai', statusPay: 'Lunas', notes: '' },
+      { id: 'ORD-003', date: '2026-11-30', orderId: 'SPXID06945570952B', platform: 'Shopee', item: 'Photocard Pack', qty: 1, amount: 9752, cogs: 8700, gross: 1052, net: 1052, statusOrder: 'Sedang Transit', statusPay: 'Tertahan', notes: 'Resi SPXID069' },
+      { id: 'ORD-004', date: '2026-12-02', orderId: '587518527989647200', platform: 'TikTok', item: 'Poster A5', qty: 1, amount: 15865, cogs: 11675, gross: 5865, net: 4190, statusOrder: 'Terkirim', statusPay: 'Tertahan', notes: '' }
+    ];
+
+    // STATE HOLDERS
+    let products = JSON.parse(localStorage.getItem('blissful_products')) || DEFAULT_PRODUCTS;
+    let stocks = JSON.parse(localStorage.getItem('blissful_stocks')) || DEFAULT_STOCKS;
+    let capitals = JSON.parse(localStorage.getItem('blissful_capitals')) || DEFAULT_CAPITALS;
+    let debts = JSON.parse(localStorage.getItem('blissful_debts')) || DEFAULT_DEBTS;
+    let expenses = JSON.parse(localStorage.getItem('blissful_expenses')) || DEFAULT_EXPENSES;
+    let saldo = JSON.parse(localStorage.getItem('blissful_saldo')) || DEFAULT_SALDO;
+    let saldoHistory = JSON.parse(localStorage.getItem('blissful_saldo_history')) || DEFAULT_SALDO_HISTORY;
+    let settlements = JSON.parse(localStorage.getItem('blissful_settlements')) || DEFAULT_SETTLEMENTS;
+    let sales = JSON.parse(localStorage.getItem('blissful_sales')) || DEFAULT_SALES;
+
+    function saveState() {
+      localStorage.setItem('blissful_products', JSON.stringify(products));
+      localStorage.setItem('blissful_stocks', JSON.stringify(stocks));
+      localStorage.setItem('blissful_capitals', JSON.stringify(capitals));
+      localStorage.setItem('blissful_debts', JSON.stringify(debts));
+      localStorage.setItem('blissful_expenses', JSON.stringify(expenses));
+      localStorage.setItem('blissful_saldo', JSON.stringify(saldo));
+      localStorage.setItem('blissful_saldo_history', JSON.stringify(saldoHistory));
+      localStorage.setItem('blissful_settlements', JSON.stringify(settlements));
+      localStorage.setItem('blissful_sales', JSON.stringify(sales));
+    }
+
+    // FORMATTERS
+    function formatRp(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('active');
+    }
+
+    function switchTab(tabKey) {
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+      event.currentTarget.classList.add('active');
+      document.getElementById('tab-' + tabKey).classList.add('active');
+
+      if (tabKey === 'dashboard') renderDashboard();
+      if (tabKey === 'pos') { populateProductDropdowns(); renderPosOrdersTable(); }
+      if (tabKey === 'cashflow') renderCashflowTables();
+      if (tabKey === 'produk') renderProductTables();
+      if (tabKey === 'modal') renderCapitalAndDebtTables();
+      if (tabKey === 'pengeluaran') renderExpensesTable();
+    }
+
+    // --- DASHBOARD LOGIC ---
+    function renderDashboard() {
+      const period = document.getElementById('dashPeriodFilter').value;
+
+      let filteredSales = sales;
+      let filteredExpenses = expenses;
+
+      if (period !== 'ALL') {
+        filteredSales = sales.filter(s => s.date.startsWith(period));
+        filteredExpenses = expenses.filter(e => e.date.startsWith(period));
+      }
+
+      // Update Saldo Cards
+      document.getElementById('cardShopeePencairan').textContent = formatRp(saldo.shopeePencairan);
+      document.getElementById('cardShopeeTertahan').textContent = formatRp(saldo.shopeeTertahan);
+      document.getElementById('cardTiktokTertahan').textContent = formatRp(saldo.tiktokTertahan);
+      document.getElementById('cardTotalSaldo').textContent = formatRp(saldo.totalSaldo);
+
+      // Financials Calculation
+      const totalOmset = filteredSales.reduce((acc, s) => acc + (s.amount || 0), 0);
+      const totalCogs = filteredSales.reduce((acc, s) => acc + (s.cogs || 0), 0);
+      const grossProfit = totalOmset - totalCogs;
+      const totalExpenses = filteredExpenses.reduce((acc, e) => acc + (e.amount || 0), 0);
+      const netProfit = grossProfit - totalExpenses;
+
+      const shareRama = Math.max(0, Math.round(netProfit * 0.65));
+      const shareRizqi = Math.max(0, Math.round(netProfit * 0.35));
+
+      document.getElementById('dashOmset').textContent = formatRp(totalOmset);
+      document.getElementById('dashCogs').textContent = formatRp(totalCogs);
+      document.getElementById('dashGross').textContent = formatRp(grossProfit);
+      document.getElementById('dashPengeluaran').textContent = formatRp(totalExpenses);
+      document.getElementById('dashNet').textContent = formatRp(netProfit);
+
+      document.getElementById('dashShareRama').textContent = formatRp(shareRama);
+      document.getElementById('dashShareRizqi').textContent = formatRp(shareRizqi);
+
+      // Render Saldo History Table
+      const historyBody = document.getElementById('saldoHistoryTableBody');
+      historyBody.innerHTML = '';
+      if (saldoHistory.length === 0) {
+        historyBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Belum ada riwayat update saldo.</td></tr>`;
+      } else {
+        saldoHistory.forEach(h => {
+          historyBody.innerHTML += `
+            <tr>
+              <td>${h.time}</td>
+              <td><span class="badge badge-purple">${h.category}</span></td>
+              <td>${formatRp(h.before)}</td>
+              <td><strong style="color:#34d399;">${formatRp(h.after)}</strong></td>
+              <td>${h.notes || '-'}</td>
+              <td>
+                <button class="btn btn-sm btn-danger" onclick="deleteSaldoHistory('${h.id}')">🗑️ Hapus</button>
+              </td>
+            </tr>
+          `;
+        });
+      }
+    }
+
+    function openEditSaldoSingleModal(targetKey) {
+      document.getElementById('editSaldoTargetKey').value = targetKey;
+      let label = '';
+      let val = 0;
+      if (targetKey === 'shopeePencairan') { label = 'Shopee Pencairan (SeaBank)'; val = saldo.shopeePencairan; }
+      else if (targetKey === 'shopeeTertahan') { label = 'Dana Tertahan Shopee (SPX/Pengiriman)'; val = saldo.shopeeTertahan; }
+      else if (targetKey === 'tiktokTertahan') { label = 'Dana Tertahan TikTok Shop'; val = saldo.tiktokTertahan; }
+      else if (targetKey === 'totalSaldo') { label = 'Total Akumulasi Saldo Masuk Toko'; val = saldo.totalSaldo; }
+
+      document.getElementById('editSaldoSingleLabel').value = label;
+      document.getElementById('editSaldoSingleAmount').value = val;
+      document.getElementById('editSaldoSingleNotes').value = '';
+      document.getElementById('modalEditSaldoSingle').classList.add('active');
+    }
+
+    function handleSaveSaldoSingle(e) {
+      e.preventDefault();
+      const targetKey = document.getElementById('editSaldoTargetKey').value;
+      const newAmount = Number(document.getElementById('editSaldoSingleAmount').value);
+      const notes = document.getElementById('editSaldoSingleNotes').value;
+
+      const prevAmount = saldo[targetKey] || 0;
+      saldo[targetKey] = newAmount;
+
+      // Auto update total balance if specific card changed
+      if (targetKey !== 'totalSaldo') {
+        saldo.totalSaldo = (saldo.shopeePencairan || 0) + (saldo.shopeeTertahan || 0) + (saldo.tiktokTertahan || 0);
+      }
+
+      // Log to Saldo History
+      const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 16);
+      let catLabel = document.getElementById('editSaldoSingleLabel').value;
+      saldoHistory.unshift({
+        id: 'HIS-' + Date.now(),
+        time: nowStr,
+        category: catLabel,
+        before: prevAmount,
+        after: newAmount,
+        notes: notes
+      });
+
+      saveState();
+      closeModal('modalEditSaldoSingle');
+      renderDashboard();
+    }
+
+    function deleteSaldoHistory(id) {
+      if (confirm('Hapus log riwayat update saldo ini?')) {
+        saldoHistory = saldoHistory.filter(h => h.id !== id);
+        saveState();
+        renderDashboard();
+      }
+    }
+
+    // --- POS KASIR LOGIC ---
+    function populateProductDropdowns() {
+      const selectNew = document.getElementById('orderItemType');
+      const selectEdit = document.getElementById('editOrderItemType');
+
+      let options = `<option value="">-- Pilih Jenis Produk --</option>`;
+      products.forEach(p => {
+        options += `<option value="${p.name}" data-hpp="${p.hpp}" data-packing="${p.packing}" data-price="${p.price}">${p.name} (HPP: ${formatRp(p.hpp + p.packing)})</option>`;
+      });
+
+      selectNew.innerHTML = options;
+      selectEdit.innerHTML = options;
+
+      // Render Quick HPP Table
+      const qBody = document.getElementById('quickHppTableBody');
+      qBody.innerHTML = '';
+      products.forEach(p => {
+        qBody.innerHTML += `
+          <tr>
+            <td><strong>${p.name}</strong></td>
+            <td>${formatRp(p.hpp)}</td>
+            <td>${formatRp(p.packing)}</td>
+            <td><strong style="color:#34d399">${formatRp(p.hpp + p.packing)}</strong></td>
+          </tr>
+        `;
+      });
+    }
+
+    function autoCalculateOrderCogs() {
+      const select = document.getElementById('orderItemType');
+      const selectedOption = select.options[select.selectedIndex];
+      const qty = Number(document.getElementById('orderQty').value || 1);
+
+      if (selectedOption && selectedOption.dataset.hpp) {
+        const unitHpp = Number(selectedOption.dataset.hpp);
+        const unitPacking = Number(selectedOption.dataset.packing);
+        const totalCogs = (unitHpp + unitPacking) * qty;
+        document.getElementById('orderCogs').value = totalCogs;
+
+        const price = Number(selectedOption.dataset.price || 0);
+        if (price > 0 && !document.getElementById('orderAmount').value) {
+          document.getElementById('orderAmount').value = price * qty;
+        }
+      }
+    }
+
+    function autoCalculateEditOrderCogs() {
+      const select = document.getElementById('editOrderItemType');
+      const selectedOption = select.options[select.selectedIndex];
+      const qty = Number(document.getElementById('editOrderQty').value || 1);
+
+      if (selectedOption && selectedOption.dataset.hpp) {
+        const unitHpp = Number(selectedOption.dataset.hpp);
+        const unitPacking = Number(selectedOption.dataset.packing);
+        document.getElementById('editOrderCogs').value = (unitHpp + unitPacking) * qty;
+      }
+    }
+
+    function handleSaveOrder(e) {
+      e.preventDefault();
+      const date = document.getElementById('orderDate').value;
+      const platform = document.getElementById('orderPlatform').value;
+      const orderId = document.getElementById('orderId').value;
+      const item = document.getElementById('orderItemType').value || 'Merchandise';
+      const qty = Number(document.getElementById('orderQty').value || 1);
+      const amount = Number(document.getElementById('orderAmount').value || 0);
+      const cogs = Number(document.getElementById('orderCogs').value || 0);
+      const statusOrder = document.getElementById('orderStatusOrder').value;
+      const statusPay = document.getElementById('orderStatusPay').value;
+      const notes = document.getElementById('orderNotes').value;
+
+      const gross = amount - cogs;
+      const net = gross; // Net profit calculation before general expenses
+
+      const newSales = {
+        id: 'ORD-' + Date.now(),
+        date, orderId, platform, item, qty, amount, cogs, gross, net, statusOrder, statusPay, notes
+      };
+
+      sales.unshift(newSales);
+      saveState();
+
+      document.getElementById('formNewOrder').reset();
+      document.getElementById('orderDate').valueAsDate = new Date();
+      renderPosOrdersTable();
+
+      if (confirm('Orderan berhasil disimpan! Cetak Struk/Nota sekarang?')) {
+        printReceipt(newSales.id);
+      }
+    }
+
+    function renderPosOrdersTable() {
+      const tbody = document.getElementById('posOrdersTableBody');
+      const tfoot = document.getElementById('posOrdersTableFoot');
+      tbody.innerHTML = '';
+
+      let sumQty = 0, sumAmount = 0, sumCogs = 0, sumNet = 0;
+
+      if (sales.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--text-muted)">Belum ada data transaksi order.</td></tr>`;
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      sales.forEach(s => {
+        sumQty += (s.qty || 1);
+        sumAmount += (s.amount || 0);
+        sumCogs += (s.cogs || 0);
+        sumNet += (s.net || 0);
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${s.date}</td>
+            <td><strong>${s.orderId}</strong></td>
+            <td><span class="badge ${s.platform === 'Shopee' ? 'badge-warning' : 'badge-purple'}">${s.platform}</span></td>
+            <td>${s.item}</td>
+            <td><strong>${s.qty || 1}</strong></td>
+            <td>${formatRp(s.amount)}</td>
+            <td>${formatRp(s.cogs)}</td>
+            <td><strong style="color:#34d399">${formatRp(s.net)}</strong></td>
+            <td><span class="badge badge-info">${s.statusOrder}</span></td>
+            <td><span class="badge ${s.statusPay === 'Lunas' ? 'badge-success' : 'badge-warning'}">${s.statusPay}</span></td>
+            <td style="text-align:center;">
+              <div style="display:flex; gap:4px; justify-content:center;">
+                <button class="btn btn-sm btn-secondary" title="Edit" onclick="openEditOrderModal('${s.id}')">✏️ Edit</button>
+                <button class="btn btn-sm btn-primary" title="Print Struk" onclick="printReceipt('${s.id}')">🖨️ Print</button>
+                <button class="btn btn-sm btn-danger" title="Hapus" onclick="deleteSalesOrder('${s.id}')">🗑️ Hapus</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="4" style="text-align:right;">GRAND TOTAL REKAP:</td>
+          <td>${sumQty}</td>
+          <td>${formatRp(sumAmount)}</td>
+          <td>${formatRp(sumCogs)}</td>
+          <td style="color:#34d399;">${formatRp(sumNet)}</td>
+          <td colspan="3"></td>
+        </tr>
+      `;
+    }
+
+    function openEditOrderModal(id) {
+      const s = sales.find(item => item.id === id);
+      if (!s) return;
+
+      document.getElementById('editOrderIdHidden').value = s.id;
+      document.getElementById('editOrderDate').value = s.date;
+      document.getElementById('editOrderPlatform').value = s.platform;
+      document.getElementById('editOrderId').value = s.orderId;
+      document.getElementById('editOrderItemType').value = s.item;
+      document.getElementById('editOrderQty').value = s.qty || 1;
+      document.getElementById('editOrderAmount').value = s.amount;
+      document.getElementById('editOrderCogs').value = s.cogs;
+      document.getElementById('editOrderStatusOrder').value = s.statusOrder;
+      document.getElementById('editOrderStatusPay').value = s.statusPay;
+      document.getElementById('editOrderNotes').value = s.notes || '';
+
+      document.getElementById('modalEditOrder').classList.add('active');
+    }
+
+    function handleSaveEditOrder(e) {
+      e.preventDefault();
+      const id = document.getElementById('editOrderIdHidden').value;
+      const sIndex = sales.findIndex(item => item.id === id);
+      if (sIndex === -1) return;
+
+      const date = document.getElementById('editOrderDate').value;
+      const platform = document.getElementById('editOrderPlatform').value;
+      const orderId = document.getElementById('editOrderId').value;
+      const item = document.getElementById('editOrderItemType').value;
+      const qty = Number(document.getElementById('editOrderQty').value || 1);
+      const amount = Number(document.getElementById('editOrderAmount').value || 0);
+      const cogs = Number(document.getElementById('editOrderCogs').value || 0);
+      const statusOrder = document.getElementById('editOrderStatusOrder').value;
+      const statusPay = document.getElementById('editOrderStatusPay').value;
+      const notes = document.getElementById('editOrderNotes').value;
+
+      const gross = amount - cogs;
+      const net = gross;
+
+      sales[sIndex] = { id, date, orderId, platform, item, qty, amount, cogs, gross, net, statusOrder, statusPay, notes };
+
+      saveState();
+      closeModal('modalEditOrder');
+      renderPosOrdersTable();
+      renderDashboard();
+    }
+
+    function deleteSalesOrder(id) {
+      if (confirm('Hapus transaksi order ini secara permanen?')) {
+        sales = sales.filter(item => item.id !== id);
+        saveState();
+        renderPosOrdersTable();
+        renderDashboard();
+      }
+    }
+
+    // --- CASHFLOW & SETTLEMENTS LOGIC ---
+    function renderCashflowTables() {
+      // Sales Cashflow Table
+      const tbodySales = document.getElementById('cashflowSalesTableBody');
+      const tfootSales = document.getElementById('cashflowSalesTableFoot');
+      tbodySales.innerHTML = '';
+
+      let sumQty = 0, sumAmount = 0, sumCogs = 0, sumGross = 0, sumNet = 0;
+
+      sales.forEach(s => {
+        sumQty += (s.qty || 1);
+        sumAmount += s.amount;
+        sumCogs += s.cogs;
+        sumGross += s.gross;
+        sumNet += s.net;
+
+        tbodySales.innerHTML += `
+          <tr>
+            <td>${s.date}</td>
+            <td><strong>${s.orderId}</strong></td>
+            <td><span class="badge ${s.platform === 'Shopee' ? 'badge-warning' : 'badge-purple'}">${s.platform}</span></td>
+            <td>${s.item}</td>
+            <td>${s.qty || 1}</td>
+            <td>${formatRp(s.amount)}</td>
+            <td>${formatRp(s.cogs)}</td>
+            <td>${formatRp(s.gross)}</td>
+            <td><strong style="color:#34d399">${formatRp(s.net)}</strong></td>
+            <td><span class="badge badge-info">${s.statusOrder}</span></td>
+            <td><span class="badge ${s.statusPay === 'Lunas' ? 'badge-success' : 'badge-warning'}">${s.statusPay}</span></td>
+            <td style="text-align:center;">
+              <button class="btn btn-sm btn-primary" onclick="printReceipt('${s.id}')">🖨️ Struk</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteSalesOrder('${s.id}')">🗑️ Hapus</button>
+            </td>
+          </tr>
+        `;
+      });
+
+      tfootSales.innerHTML = `
+        <tr>
+          <td colspan="4" style="text-align:right;">GRAND TOTAL SALES:</td>
+          <td>${sumQty}</td>
+          <td>${formatRp(sumAmount)}</td>
+          <td>${formatRp(sumCogs)}</td>
+          <td>${formatRp(sumGross)}</td>
+          <td style="color:#34d399;">${formatRp(sumNet)}</td>
+          <td colspan="3"></td>
+        </tr>
+      `;
+
+      // Settlements Table
+      const tbodySet = document.getElementById('settlementsTableBody');
+      const tfootSet = document.getElementById('settlementsTableFoot');
+      tbodySet.innerHTML = '';
+
+      let sumSetAmount = 0;
+      settlements.forEach(st => {
+        sumSetAmount += st.amount;
+        tbodySet.innerHTML += `
+          <tr>
+            <td>${st.date}</td>
+            <td><strong>${st.ref}</strong></td>
+            <td><span class="badge badge-warning">${st.platform}</span></td>
+            <td>${st.bank}</td>
+            <td><strong style="color:#34d399">${formatRp(st.amount)}</strong></td>
+            <td><span class="badge badge-success">${st.status}</span></td>
+            <td>${st.notes || '-'}</td>
+            <td style="text-align:center;">
+              <button class="btn btn-sm btn-secondary" onclick="openEditSettlementModal('${st.id}')">✏️ Edit</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteSettlement('${st.id}')">🗑️ Hapus</button>
+            </td>
+          </tr>
+        `;
+      });
+
+      tfootSet.innerHTML = `
+        <tr>
+          <td colspan="4" style="text-align:right;">TOTAL PENCAIRAN SALDO:</td>
+          <td style="color:#34d399;">${formatRp(sumSetAmount)}</td>
+          <td colspan="3"></td>
+        </tr>
+      `;
+    }
+
+    function openAddSettlementModal() {
+      document.getElementById('settlementIdHidden').value = '';
+      document.getElementById('settlementModalTitle').textContent = 'Tambah Pencairan Saldo Baru';
+      document.getElementById('formSettlement').reset();
+      document.getElementById('settlementDate').valueAsDate = new Date();
+      document.getElementById('modalSettlement').classList.add('active');
+    }
+
+    function openEditSettlementModal(id) {
+      const st = settlements.find(item => item.id === id);
+      if (!st) return;
+
+      document.getElementById('settlementIdHidden').value = st.id;
+      document.getElementById('settlementModalTitle').textContent = 'Edit Data Pencairan Saldo';
+      document.getElementById('settlementDate').value = st.date;
+      document.getElementById('settlementRef').value = st.ref;
+      document.getElementById('settlementPlatform').value = st.platform;
+      document.getElementById('settlementBank').value = st.bank;
+      document.getElementById('settlementAmount').value = st.amount;
+      document.getElementById('settlementStatus').value = st.status;
+      document.getElementById('settlementNotes').value = st.notes || '';
+
+      document.getElementById('modalSettlement').classList.add('active');
+    }
+
+    function handleSaveSettlement(e) {
+      e.preventDefault();
+      const id = document.getElementById('settlementIdHidden').value;
+      const date = document.getElementById('settlementDate').value;
+      const ref = document.getElementById('settlementRef').value;
+      const platform = document.getElementById('settlementPlatform').value;
+      const bank = document.getElementById('settlementBank').value;
+      const amount = Number(document.getElementById('settlementAmount').value || 0);
+      const status = document.getElementById('settlementStatus').value;
+      const notes = document.getElementById('settlementNotes').value;
+
+      if (id) {
+        const idx = settlements.findIndex(s => s.id === id);
+        if (idx !== -1) settlements[idx] = { id, date, ref, platform, bank, amount, status, notes };
+      } else {
+        settlements.unshift({ id: 'SET-' + Date.now(), date, ref, platform, bank, amount, status, notes });
+      }
+
+      saveState();
+      closeModal('modalSettlement');
+      renderCashflowTables();
+    }
+
+    function deleteSettlement(id) {
+      if (confirm('Hapus data pencairan saldo ini?')) {
+        settlements = settlements.filter(s => s.id !== id);
+        saveState();
+        renderCashflowTables();
+      }
+    }
+
+    // --- PRODUK & INVENTARIS LOGIC ---
+    function renderProductTables() {
+      const pBody = document.getElementById('masterProductTableBody');
+      pBody.innerHTML = '';
+      products.forEach(p => {
+        pBody.innerHTML += `
+          <tr>
+            <td><strong>${p.name}</strong></td>
+            <td>${formatRp(p.hpp)}</td>
+            <td>${formatRp(p.packing)}</td>
+            <td><strong style="color:#34d399">${formatRp(p.hpp + p.packing)}</strong></td>
+            <td>${formatRp(p.price)}</td>
+            <td>
+              <button class="btn btn-sm btn-secondary" onclick="openEditProductModal('${p.id}')">✏️ Edit</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteMasterProduct('${p.id}')">🗑️ Hapus</button>
+            </td>
+          </tr>
+        `;
+      });
+
+      const sBody = document.getElementById('stockTableBody');
+      sBody.innerHTML = '';
+      stocks.forEach(s => {
+        sBody.innerHTML += `
+          <tr>
+            <td><strong>${s.name}</strong></td>
+            <td><strong style="color:${s.qty <= s.min ? '#ef4444' : '#34d399'}">${s.qty}</strong></td>
+            <td>${s.unit}</td>
+            <td>${s.min}</td>
+            <td>
+              <button class="btn btn-sm btn-secondary" onclick="openEditStockModal('${s.id}')">✏️ Edit</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteStock('${s.id}')">🗑️ Hapus</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function openAddProductModal() {
+      document.getElementById('productIdHidden').value = '';
+      document.getElementById('masterProductModalTitle').textContent = 'Tambah Jenis Produk Baru';
+      document.getElementById('formMasterProduct').reset();
+      document.getElementById('modalMasterProduct').classList.add('active');
+    }
+
+    function openEditProductModal(id) {
+      const p = products.find(item => item.id === id);
+      if (!p) return;
+
+      document.getElementById('productIdHidden').value = p.id;
+      document.getElementById('masterProductModalTitle').textContent = 'Edit Master Jenis Produk';
+      document.getElementById('productName').value = p.name;
+      document.getElementById('productHpp').value = p.hpp;
+      document.getElementById('productPacking').value = p.packing;
+      document.getElementById('productPrice').value = p.price;
+
+      document.getElementById('modalMasterProduct').classList.add('active');
+    }
+
+    function handleSaveMasterProduct(e) {
+      e.preventDefault();
+      const id = document.getElementById('productIdHidden').value;
+      const name = document.getElementById('productName').value;
+      const hpp = Number(document.getElementById('productHpp').value || 0);
+      const packing = Number(document.getElementById('productPacking').value || 0);
+      const price = Number(document.getElementById('productPrice').value || 0);
+
+      if (id) {
+        const idx = products.findIndex(p => p.id === id);
+        if (idx !== -1) products[idx] = { id, name, hpp, packing, price };
+      } else {
+        products.push({ id: 'PROD-' + Date.now(), name, hpp, packing, price });
+      }
+
+      saveState();
+      closeModal('modalMasterProduct');
+      renderProductTables();
+    }
+
+    function deleteMasterProduct(id) {
+      if (confirm('Hapus jenis produk ini dari master?')) {
+        products = products.filter(p => p.id !== id);
+        saveState();
+        renderProductTables();
+      }
+    }
+
+    function openAddStockModal() {
+      document.getElementById('stockIdHidden').value = '';
+      document.getElementById('stockModalTitle').textContent = 'Tambah Material Stok Baru';
+      document.getElementById('formStock').reset();
+      document.getElementById('modalStock').classList.add('active');
+    }
+
+    function openEditStockModal(id) {
+      const s = stocks.find(item => item.id === id);
+      if (!s) return;
+
+      document.getElementById('stockIdHidden').value = s.id;
+      document.getElementById('stockModalTitle').textContent = 'Edit Material Stok';
+      document.getElementById('stockName').value = s.name;
+      document.getElementById('stockQty').value = s.qty;
+      document.getElementById('stockUnit').value = s.unit;
+      document.getElementById('stockMin').value = s.min;
+
+      document.getElementById('modalStock').classList.add('active');
+    }
+
+    function handleSaveStock(e) {
+      e.preventDefault();
+      const id = document.getElementById('stockIdHidden').value;
+      const name = document.getElementById('stockName').value;
+      const qty = Number(document.getElementById('stockQty').value || 0);
+      const unit = document.getElementById('stockUnit').value;
+      const min = Number(document.getElementById('stockMin').value || 0);
+
+      if (id) {
+        const idx = stocks.findIndex(s => s.id === id);
+        if (idx !== -1) stocks[idx] = { id, name, qty, unit, min };
+      } else {
+        stocks.push({ id: 'STK-' + Date.now(), name, qty, unit, min });
+      }
+
+      saveState();
+      closeModal('modalStock');
+      renderProductTables();
+    }
+
+    function deleteStock(id) {
+      if (confirm('Hapus material stok ini?')) {
+        stocks = stocks.filter(s => s.id !== id);
+        saveState();
+        renderProductTables();
+      }
+    }
+
+    // --- MODAL & PIUTANG LOGIC ---
+    function renderCapitalAndDebtTables() {
+      const filterInvestor = document.getElementById('capitalFilterInvestor').value;
+      let filteredCapitals = capitals;
+      if (filterInvestor !== 'ALL') {
+        filteredCapitals = capitals.filter(c => c.investor === filterInvestor);
+      }
+
+      const cBody = document.getElementById('capitalTableBody');
+      const cFoot = document.getElementById('capitalTableFoot');
+      cBody.innerHTML = '';
+
+      let sumCap = 0;
+      filteredCapitals.forEach(c => {
+        sumCap += c.amount;
+        cBody.innerHTML += `
+          <tr>
+            <td>${c.date}</td>
+            <td><span class="badge ${c.investor === 'Rama' ? 'badge-purple' : 'badge-info'}">${c.investor}</span></td>
+            <td><strong style="color:#34d399">${formatRp(c.amount)}</strong></td>
+            <td>${c.notes || '-'}</td>
+            <td>
+              <button class="btn btn-sm btn-secondary" onclick="openEditCapitalModal('${c.id}')">✏️ Edit</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteCapital('${c.id}')">🗑️ Hapus</button>
+            </td>
+          </tr>
+        `;
+      });
+
+      cFoot.innerHTML = `
+        <tr>
+          <td colspan="2" style="text-align:right;">TOTAL SETORAN MODAL:</td>
+          <td style="color:#34d399;">${formatRp(sumCap)}</td>
+          <td colspan="2"></td>
+        </tr>
+      `;
+
+      // Piutang Table
+      const dBody = document.getElementById('debtTableBody');
+      const dFoot = document.getElementById('debtTableFoot');
+      dBody.innerHTML = '';
+
+      let sumDebt = 0;
+      debts.forEach(d => {
+        sumDebt += d.amount;
+        dBody.innerHTML += `
+          <tr>
+            <td>${d.date}</td>
+            <td><strong>${d.ref}</strong></td>
+            <td><strong style="color:#34d399">${formatRp(d.amount)}</strong></td>
+            <td><span class="badge badge-success">${d.status}</span></td>
+            <td>${d.notes || '-'}</td>
+            <td style="text-align:center;">
+              <div style="display:flex; gap:4px; justify-content:center;">
+                <button class="btn btn-sm btn-secondary" onclick="openEditDebtModal('${d.id}')">✏️ Edit</button>
+                <button class="btn btn-sm btn-primary" onclick="printDebtReceipt('${d.id}')">🖨️ Cetak</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteDebt('${d.id}')">🗑️ Hapus</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+
+      dFoot.innerHTML = `
+        <tr>
+          <td colspan="2" style="text-align:right;">TOTAL ANGSURAN TERBAYAR:</td>
+          <td style="color:#34d399;">${formatRp(sumDebt)}</td>
+          <td colspan="3"></td>
+        </tr>
+      `;
+    }
+
+    function openAddCapitalModal() {
+      document.getElementById('capitalIdHidden').value = '';
+      document.getElementById('capitalModalTitle').textContent = 'Tambah Setoran Modal Investor';
+      document.getElementById('formCapital').reset();
+      document.getElementById('capitalDate').valueAsDate = new Date();
+      document.getElementById('modalCapital').classList.add('active');
+    }
+
+    function openEditCapitalModal(id) {
+      const c = capitals.find(item => item.id === id);
+      if (!c) return;
+
+      document.getElementById('capitalIdHidden').value = c.id;
+      document.getElementById('capitalModalTitle').textContent = 'Edit Data Setoran Modal';
+      document.getElementById('capitalDate').value = c.date;
+      document.getElementById('capitalInvestor').value = c.investor;
+      document.getElementById('capitalAmount').value = c.amount;
+      document.getElementById('capitalNotes').value = c.notes || '';
+
+      document.getElementById('modalCapital').classList.add('active');
+    }
+
+    function handleSaveCapital(e) {
+      e.preventDefault();
+      const id = document.getElementById('capitalIdHidden').value;
+      const date = document.getElementById('capitalDate').value;
+      const investor = document.getElementById('capitalInvestor').value;
+      const amount = Number(document.getElementById('capitalAmount').value || 0);
+      const notes = document.getElementById('capitalNotes').value;
+
+      if (id) {
+        const idx = capitals.findIndex(c => c.id === id);
+        if (idx !== -1) capitals[idx] = { id, date, investor, amount, notes };
+      } else {
+        capitals.push({ id: 'CAP-' + Date.now(), date, investor, amount, notes });
+      }
+
+      saveState();
+      closeModal('modalCapital');
+      renderCapitalAndDebtTables();
+    }
+
+    function deleteCapital(id) {
+      if (confirm('Hapus rekam setoran modal ini?')) {
+        capitals = capitals.filter(c => c.id !== id);
+        saveState();
+        renderCapitalAndDebtTables();
+      }
+    }
+
+    function openAddDebtPaymentModal() {
+      document.getElementById('debtIdHidden').value = '';
+      document.getElementById('debtModalTitle').textContent = 'Tambah Angsuran Piutang Baru';
+      document.getElementById('formDebtPayment').reset();
+      document.getElementById('debtDate').valueAsDate = new Date();
+      document.getElementById('modalDebtPayment').classList.add('active');
+    }
+
+    function openEditDebtModal(id) {
+      const d = debts.find(item => item.id === id);
+      if (!d) return;
+
+      document.getElementById('debtIdHidden').value = d.id;
+      document.getElementById('debtModalTitle').textContent = 'Edit Data Angsuran Piutang';
+      document.getElementById('debtDate').value = d.date;
+      document.getElementById('debtRef').value = d.ref;
+      document.getElementById('debtAmount').value = d.amount;
+      document.getElementById('debtStatus').value = d.status;
+      document.getElementById('debtNotes').value = d.notes || '';
+
+      document.getElementById('modalDebtPayment').classList.add('active');
+    }
+
+    function handleSaveDebtPayment(e) {
+      e.preventDefault();
+      const id = document.getElementById('debtIdHidden').value;
+      const date = document.getElementById('debtDate').value;
+      const ref = document.getElementById('debtRef').value;
+      const amount = Number(document.getElementById('debtAmount').value || 0);
+      const status = document.getElementById('debtStatus').value;
+      const notes = document.getElementById('debtNotes').value;
+
+      if (id) {
+        const idx = debts.findIndex(d => d.id === id);
+        if (idx !== -1) debts[idx] = { id, date, ref, amount, status, notes };
+      } else {
+        debts.push({ id: 'DEBT-' + Date.now(), date, ref, amount, status, notes });
+      }
+
+      saveState();
+      closeModal('modalDebtPayment');
+      renderCapitalAndDebtTables();
+    }
+
+    function deleteDebt(id) {
+      if (confirm('Hapus data angsuran piutang ini?')) {
+        debts = debts.filter(d => d.id !== id);
+        saveState();
+        renderCapitalAndDebtTables();
+      }
+    }
+
+    // --- EXPENSES LOGIC ---
+    function renderExpensesTable() {
+      const eBody = document.getElementById('expensesTableBody');
+      const eFoot = document.getElementById('expensesTableFoot');
+      eBody.innerHTML = '';
+
+      let sumExp = 0;
+      expenses.forEach(e => {
+        sumExp += e.amount;
+        eBody.innerHTML += `
+          <tr>
+            <td>${e.date}</td>
+            <td><span class="badge badge-info">${e.category}</span></td>
+            <td>${e.desc}</td>
+            <td><strong style="color:#f87171">${formatRp(e.amount)}</strong></td>
+            <td>${e.pj}</td>
+            <td>
+              <button class="btn btn-sm btn-secondary" onclick="openEditExpenseModal('${e.id}')">✏️ Edit</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteExpense('${e.id}')">🗑️ Hapus</button>
+            </td>
+          </tr>
+        `;
+      });
+
+      eFoot.innerHTML = `
+        <tr>
+          <td colspan="3" style="text-align:right;">TOTAL PENGELUARAN OPERASIONAL:</td>
+          <td style="color:#f87171;">${formatRp(sumExp)}</td>
+          <td colspan="2"></td>
+        </tr>
+      `;
+    }
+
+    function openAddExpenseModal() {
+      document.getElementById('expenseIdHidden').value = '';
+      document.getElementById('expenseModalTitle').textContent = 'Tambah Pengeluaran Baru';
+      document.getElementById('formExpense').reset();
+      document.getElementById('expenseDate').valueAsDate = new Date();
+      document.getElementById('modalExpense').classList.add('active');
+    }
+
+    function openEditExpenseModal(id) {
+      const e = expenses.find(item => item.id === id);
+      if (!e) return;
+
+      document.getElementById('expenseIdHidden').value = e.id;
+      document.getElementById('expenseModalTitle').textContent = 'Edit Pengeluaran Operasional';
+      document.getElementById('expenseDate').value = e.date;
+      document.getElementById('expenseCategory').value = e.category;
+      document.getElementById('expenseDesc').value = e.desc;
+      document.getElementById('expenseAmount').value = e.amount;
+      document.getElementById('expensePj').value = e.pj;
+
+      document.getElementById('modalExpense').classList.add('active');
+    }
+
+    function handleSaveExpense(e) {
+      e.preventDefault();
+      const id = document.getElementById('expenseIdHidden').value;
+      const date = document.getElementById('expenseDate').value;
+      const category = document.getElementById('expenseCategory').value;
+      const desc = document.getElementById('expenseDesc').value;
+      const amount = Number(document.getElementById('expenseAmount').value || 0);
+      const pj = document.getElementById('expensePj').value;
+
+      if (id) {
+        const idx = expenses.findIndex(exp => exp.id === id);
+        if (idx !== -1) expenses[idx] = { id, date, category, desc, amount, pj };
+      } else {
+        expenses.push({ id: 'EXP-' + Date.now(), date, category, desc, amount, pj });
+      }
+
+      saveState();
+      closeModal('modalExpense');
+      renderExpensesTable();
+      renderDashboard();
+    }
+
+    function deleteExpense(id) {
+      if (confirm('Hapus catatan pengeluaran ini?')) {
+        expenses = expenses.filter(e => e.id !== id);
+        saveState();
+        renderExpensesTable();
+        renderDashboard();
+      }
+    }
+
+    // --- PRINTING LOGIC ---
+    function printReceipt(orderIdStr) {
+      const s = sales.find(item => item.id === orderIdStr || item.orderId === orderIdStr);
+      if (!s) {
+        alert('Data transaksi tidak ditemukan.');
+        return;
+      }
+
+      const receiptArea = document.getElementById('printableReceiptArea');
+      receiptArea.innerHTML = `
+        <div class="receipt-container">
+          <div class="receipt-header">
+            <h2>BLISSFUL STUDIO</h2>
+            <p style="font-size:11px;">Custom Merchandise & K-Pop Stuff</p>
+            <p style="font-size:10px; margin-top:4px;">Tanggal: ${s.date} | Order ID: ${s.orderId}</p>
+          </div>
+
+          <div class="receipt-row"><span>Platform:</span><span>${s.platform}</span></div>
+          <div class="receipt-row"><span>Status Bayar:</span><span>${s.statusPay}</span></div>
+          <div class="receipt-divider"></div>
+
+          <div class="receipt-row">
+            <span><strong>${s.item}</strong> (x${s.qty || 1})</span>
+            <span>${formatRp(s.amount)}</span>
+          </div>
+
+          <div class="receipt-divider"></div>
+          <div class="receipt-row" style="font-size:14px; font-weight:bold;">
+            <span>TOTAL:</span>
+            <span>${formatRp(s.amount)}</span>
+          </div>
+
+          <div class="receipt-divider"></div>
+          <div class="receipt-footer">
+            <p>Terima kasih telah berbelanja di Blissful Studio!</p>
+            <p style="margin-top:4px; font-weight:bold;">@blissfulstudio.official</p>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('modalPrintReceipt').classList.add('active');
+    }
+
+    function printDebtReceipt(debtId) {
+      const d = debts.find(item => item.id === debtId);
+      if (!d) return;
+
+      const receiptArea = document.getElementById('printableReceiptArea');
+      receiptArea.innerHTML = `
+        <div class="receipt-container">
+          <div class="receipt-header">
+            <h2>KUITANSI ANGSURAN PIUTANG</h2>
+            <p style="font-size:11px;">BLISSFUL STUDIO</p>
+            <p style="font-size:10px; margin-top:4px;">No. Kuitansi: ${d.ref} | Tanggal: ${d.date}</p>
+          </div>
+
+          <div class="receipt-row"><span>Sudah Diterima Pembayaran:</span><span>${formatRp(d.amount)}</span></div>
+          <div class="receipt-row"><span>Keterangan:</span><span>${d.notes || 'Angsuran Piutang Usaha'}</span></div>
+          <div class="receipt-row"><span>Status:</span><span>${d.status}</span></div>
+
+          <div class="receipt-divider"></div>
+          <div style="display:flex; justify-content:space-between; margin-top:20px; font-size:11px; text-align:center;">
+            <div>
+              <p>Pemberi Piutang</p>
+              <br><br>
+              <p><strong>(Pemberi Piutang)</strong></p>
+            </div>
+            <div>
+              <p>Yang Mengetahui</p>
+              <br><br>
+              <p><strong>(Yang Mengetahui)</strong></p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('modalPrintReceipt').classList.add('active');
+    }
+
+    // --- DATA MANAGEMENT ---
+    function exportBackupData() {
+      const data = { products, stocks, capitals, debts, expenses, saldo, saldoHistory, settlements, sales };
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `BlissfulStudio_Backup_${new Date().toISOString().substring(0,10)}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    }
+
+    function importBackupData() {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'application/json';
+      input.onchange = e => {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        reader.onload = event => {
+          try {
+            const data = JSON.parse(event.target.result);
+            if (data.sales) sales = data.sales;
+            if (data.saldo) saldo = data.saldo;
+            if (data.products) products = data.products;
+            if (data.stocks) stocks = data.stocks;
+            if (data.capitals) capitals = data.capitals;
+            if (data.debts) debts = data.debts;
+            if (data.expenses) expenses = data.expenses;
+            if (data.settlements) settlements = data.settlements;
+            if (data.saldoHistory) saldoHistory = data.saldoHistory;
             saveState();
-            renderDashboard();
-            renderRekapTable(transactions);
-            renderInventory();
-            initCharts();
-        }
+            alert('Data berhasil di-restore!');
+            location.reload();
+          } catch(err) {
+            alert('File JSON tidak valid.');
+          }
+        };
+        reader.readAsText(file);
+      };
+      input.click();
+    }
 
-        function saveState() {
-            localStorage.setItem('blissful_app_transactions', JSON.stringify(transactions));
-            localStorage.setItem('blissful_app_inventory', JSON.stringify(inventory));
-        }
+    function resetAllData() {
+      if (confirm('PERINGATAN: Apakah Anda yakin ingin mereset seluruh data aplikasi ke bawaan pabrik?')) {
+        localStorage.clear();
+        location.reload();
+      }
+    }
 
-        function formatRp(num) {
-            return 'Rp ' + Math.round(num).toLocaleString('id-ID');
-        }
-
-        // Tab Navigation
-        function switchTab(tabName) {
-            const tabs = ['dashboard', 'pos', 'rekap', 'inventaris', 'modal', 'analisis'];
-            tabs.forEach(t => {
-                const btn = document.getElementById(`tab-btn-${t}`);
-                const sec = document.getElementById(`section-${t}`);
-                if (t === tabName) {
-                    btn.className = "tab-active text-xs py-2.5 px-4 rounded-xl transition flex items-center gap-2 whitespace-nowrap";
-                    sec.classList.remove('hidden');
-                } else {
-                    btn.className = "tab-inactive text-xs py-2.5 px-4 rounded-xl transition flex items-center gap-2 whitespace-nowrap";
-                    sec.classList.add('hidden');
-                }
-            });
-
-            if (tabName === 'analisis') {
-                setTimeout(initCharts, 100);
-            }
-        }
-
-        // Calculation & Dashboard Rendering
-        function renderDashboard() {
-            let shopeeProcessed = 0;
-            let tiktokHeld = 0;
-            let shopeeHeld = 0;
-            let totalGross = 0;
-            let totalNetProfit = 0;
-            let netProfitLunas = 0;
-            let netProfitTertahan = 0;
-
-            transactions.forEach(t => {
-                totalGross += t.amount;
-                totalNetProfit += t.netProfit;
-
-                if (t.platform === 'Shopee' && t.status === 'Diproses') {
-                    shopeeProcessed += t.amount;
-                }
-                if (t.platform === 'TikTok' && t.status === 'Tertahan') {
-                    tiktokHeld += t.amount;
-                }
-                if (t.platform === 'Shopee' && t.status === 'Tertahan') {
-                    shopeeHeld += t.amount;
-                }
-
-                if (t.status === 'Lunas') {
-                    netProfitLunas += t.netProfit;
-                } else if (t.status === 'Tertahan' || t.status === 'Diproses') {
-                    netProfitTertahan += t.netProfit;
-                }
-            });
-
-            const totalHeld = tiktokHeld + shopeeHeld;
-
-            document.getElementById('headerTotalGrossDisplay').innerText = formatRp(totalGross);
-            document.getElementById('dashShopeeProcessed').innerText = formatRp(shopeeProcessed);
-            document.getElementById('dashTiktokHeld').innerText = formatRp(tiktokHeld);
-            document.getElementById('dashShopeeHeld').innerText = formatRp(shopeeHeld);
-            document.getElementById('dashTotalHeld').innerText = formatRp(totalHeld);
-            document.getElementById('dashTotalNetProfit').innerText = formatRp(totalNetProfit);
-
-            // Calculate exact Bagi Hasil
-            const ramaCair = netProfitLunas * 0.65;
-            const ramaTertahan = netProfitTertahan * 0.65;
-            const ramaTotal = totalNetProfit * 0.65;
-
-            const rizqiCair = netProfitLunas * 0.35;
-            const rizqiTertahan = netProfitTertahan * 0.35;
-            const rizqiTotal = totalNetProfit * 0.35;
-
-            document.getElementById('ramaCairDisplay').innerText = formatRp(ramaCair);
-            document.getElementById('ramaTertahanDisplay').innerText = formatRp(ramaTertahan);
-            document.getElementById('ramaTotalDisplay').innerText = formatRp(ramaTotal);
-
-            document.getElementById('rizqiCairDisplay').innerText = formatRp(rizqiCair);
-            document.getElementById('rizqiTertahanDisplay').innerText = formatRp(rizqiTertahan);
-            document.getElementById('rizqiTotalDisplay').innerText = formatRp(rizqiTotal);
-
-            // Populate recent table
-            const recentBody = document.getElementById('dashRecentTableBody');
-            recentBody.innerHTML = '';
-            const recentItems = transactions.slice(0, 5);
-
-            recentItems.forEach(t => {
-                let badgeClass = 'bg-amber-100 text-amber-800';
-                if (t.status === 'Lunas') badgeClass = 'bg-emerald-100 text-emerald-800';
-                if (t.status === 'Diproses') badgeClass = 'bg-blue-100 text-blue-800';
-
-                recentBody.innerHTML += `
-                    <tr class="hover:bg-slate-50 transition">
-                        <td class="py-2.5 px-3 font-medium text-slate-600">${t.date}</td>
-                        <td class="py-2.5 px-3 font-bold text-slate-700">${t.platform}</td>
-                        <td class="py-2.5 px-3 font-mono text-[11px] text-slate-800">${t.orderId}</td>
-                        <td class="py-2.5 px-3 font-medium">${t.item}</td>
-                        <td class="py-2.5 px-3 font-bold text-slate-900">${formatRp(t.amount)}</td>
-                        <td class="py-2.5 px-3 font-medium text-slate-600">${formatRp(t.cogs)}</td>
-                        <td class="py-2.5 px-3 font-bold text-emerald-700">${formatRp(t.netProfit)}</td>
-                        <td class="py-2.5 px-3"><span class="${badgeClass} text-[10px] font-bold px-2 py-0.5 rounded-full">${t.status}</span></td>
-                    </tr>
-                `;
-            });
-        }
-
-        // POS Form Logic
-        function autoFillItemHpp() {
-            const preset = document.getElementById('posItemPreset').value;
-            const hppInput = document.getElementById('posHpp');
-            const packInput = document.getElementById('posPacking');
-
-            if (preset === 'A5') { hppInput.value = 10000; packInput.value = 1675; }
-            else if (preset === 'A6') { hppInput.value = 5000; packInput.value = 1200; }
-            else if (preset === 'Polaroid') { hppInput.value = 3500; packInput.value = 800; }
-            else if (preset === 'Sticker') { hppInput.value = 2800; packInput.value = 0; }
-            else if (preset === 'Banner') { hppInput.value = 7000; packInput.value = 1000; }
-
-            recalculatePosValues();
-        }
-
-        function recalculatePosValues() {
-            const amount = parseFloat(document.getElementById('posAmount').value) || 0;
-            const hpp = parseFloat(document.getElementById('posHpp').value) || 0;
-            const packing = parseFloat(document.getElementById('posPacking').value) || 0;
-
-            const cogs = hpp + packing;
-            const netProfit = amount - cogs;
-            const rama = netProfit * 0.65;
-            const rizqi = netProfit * 0.35;
-
-            document.getElementById('previewCogs').innerText = formatRp(cogs);
-            document.getElementById('previewNetProfit').innerText = formatRp(netProfit);
-            document.getElementById('previewRama').innerText = formatRp(rama);
-            document.getElementById('previewRizqi').innerText = formatRp(rizqi);
-        }
-
-        function handlePosSubmit(e) {
-            e.preventDefault();
-            const date = document.getElementById('posDate').value;
-            const platform = document.getElementById('posPlatform').value;
-            const item = document.getElementById('posItemPreset').value;
-            const orderId = document.getElementById('posOrderId').value;
-            const amount = parseFloat(document.getElementById('posAmount').value) || 0;
-            const hpp = parseFloat(document.getElementById('posHpp').value) || 0;
-            const packing = parseFloat(document.getElementById('posPacking').value) || 0;
-            const status = document.getElementById('posStatus').value;
-            const notes = document.getElementById('posNotes').value;
-
-            const cogs = hpp + packing;
-            const grossProfit = amount - hpp;
-            const netProfit = amount - cogs;
-
-            const newTx = {
-                id: 'TX-' + Date.now(),
-                date,
-                platform,
-                orderId,
-                item,
-                amount,
-                hpp,
-                packing,
-                cogs,
-                grossProfit,
-                netProfit,
-                status,
-                notes
-            };
-
-            transactions.unshift(newTx);
-            saveState();
-            renderDashboard();
-            renderRekapTable(transactions);
-            alert('Transaksi baru berhasil disimpan!');
-
-            document.getElementById('posForm').reset();
-            autoFillItemHpp();
-        }
-
-        // Rekap & Table Rendering with Filters
-        function renderRekapTable(dataList) {
-            const tbody = document.getElementById('rekapTableBody');
-            tbody.innerHTML = '';
-
-            let totalOmset = 0;
-            let totalCogs = 0;
-            let totalNetProfit = 0;
-
-            dataList.forEach(t => {
-                totalOmset += t.amount;
-                totalCogs += t.cogs;
-                totalNetProfit += t.netProfit;
-
-                let badgeClass = 'bg-amber-100 text-amber-800';
-                if (t.status === 'Lunas') badgeClass = 'bg-emerald-100 text-emerald-800';
-                if (t.status === 'Diproses') badgeClass = 'bg-blue-100 text-blue-800';
-
-                const ramaShare = t.netProfit * 0.65;
-                const rizqiShare = t.netProfit * 0.35;
-
-                tbody.innerHTML += `
-                    <tr class="hover:bg-slate-50 transition border-b border-slate-100">
-                        <td class="py-2.5 px-3 font-medium text-slate-600">${t.date}</td>
-                        <td class="py-2.5 px-3 font-bold text-slate-700">${t.platform}</td>
-                        <td class="py-2.5 px-3 font-mono text-[11px] text-slate-800">${t.orderId}</td>
-                        <td class="py-2.5 px-3 font-medium">${t.item}</td>
-                        <td class="py-2.5 px-3 font-bold text-slate-900">${formatRp(t.amount)}</td>
-                        <td class="py-2.5 px-3 text-slate-600">${formatRp(t.cogs)}</td>
-                        <td class="py-2.5 px-3 font-bold text-emerald-700">${formatRp(t.netProfit)}</td>
-                        <td class="py-2.5 px-3 text-[11px] text-slate-500">
-                            Rama: <b class="text-slate-700">${formatRp(ramaShare)}</b><br>
-                            Rizqi: <b class="text-slate-700">${formatRp(rizqiShare)}</b>
-                        </td>
-                        <td class="py-2.5 px-3"><span class="${badgeClass} text-[10px] font-bold px-2.5 py-0.5 rounded-full">${t.status}</span></td>
-                        <td class="py-2.5 px-3 text-right">
-                            <button onclick="deleteTx('${t.id}')" class="text-rose-500 hover:text-rose-700 p-1"><i class="fa-solid fa-trash"></i></button>
-                        </td>
-                    </tr>
-                `;
-            });
-
-            document.getElementById('filteredCount').innerText = dataList.length;
-            document.getElementById('sumOmset').innerText = formatRp(totalOmset);
-            document.getElementById('sumCogs').innerText = formatRp(totalCogs);
-            document.getElementById('sumNetProfit').innerText = formatRp(totalNetProfit);
-        }
-
-        function applyFilters() {
-            const search = document.getElementById('filterSearch').value.toLowerCase();
-            const platform = document.getElementById('filterPlatform').value;
-            const status = document.getElementById('filterStatus').value;
-            const item = document.getElementById('filterItem').value;
-
-            const filtered = transactions.filter(t => {
-                const matchSearch = t.orderId.toLowerCase().includes(search) || t.item.toLowerCase().includes(search);
-                const matchPlatform = platform === 'Semua' || t.platform === platform;
-                const matchStatus = status === 'Semua' || t.status === status;
-                const matchItem = item === 'Semua' || t.item.includes(item);
-                return matchSearch && matchPlatform && matchStatus && matchItem;
-            });
-
-            renderRekapTable(filtered);
-        }
-
-        function deleteTx(id) {
-            if (confirm('Hapus transaksi ini dari rekap?')) {
-                transactions = transactions.filter(t => t.id !== id);
-                saveState();
-                renderDashboard();
-                renderRekapTable(transactions);
-            }
-        }
-
-        // Inventory Render & Actions
-        function renderInventory() {
-            const grid = document.getElementById('inventoryGrid');
-            grid.innerHTML = '';
-
-            inventory.forEach(item => {
-                grid.innerHTML += `
-                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex justify-between items-center">
-                        <div>
-                            <span class="bg-indigo-100 text-indigo-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase">${item.category}</span>
-                            <h4 class="font-bold text-slate-900 text-sm mt-1">${item.name}</h4>
-                            <p class="text-xs text-slate-500">Stok Tersedia: <b class="text-slate-800">${item.qty} ${item.unit}</b></p>
-                        </div>
-                        <div class="flex items-center gap-1">
-                            <button onclick="updateInvQty(${item.id}, -10)" class="bg-white hover:bg-slate-200 text-slate-700 w-7 h-7 rounded-lg border font-bold">-</button>
-                            <button onclick="updateInvQty(${item.id}, 10)" class="bg-white hover:bg-slate-200 text-slate-700 w-7 h-7 rounded-lg border font-bold">+</button>
-                        </div>
-                    </div>
-                `;
-            });
-        }
-
-        function updateInvQty(id, delta) {
-            const item = inventory.find(i => i.id === id);
-            if (item) {
-                item.qty = Math.max(0, item.qty + delta);
-                saveState();
-                renderInventory();
-            }
-        }
-
-        function openInventoryModal() { document.getElementById('inventoryModal').classList.remove('hidden'); }
-        function closeInventoryModal() { document.getElementById('inventoryModal').classList.add('hidden'); }
-
-        function handleSaveInventory(e) {
-            e.preventDefault();
-            const name = document.getElementById('invName').value;
-            const category = document.getElementById('invCategory').value;
-            const qty = parseInt(document.getElementById('invQty').value) || 0;
-            const unit = document.getElementById('invUnit').value;
-
-            inventory.push({ id: Date.now(), name, category, qty, unit });
-            saveState();
-            renderInventory();
-            closeInventoryModal();
-        }
-
-        // Chart.js Analytics Initialization
-        function initCharts() {
-            if (typeof Chart === 'undefined') return;
-
-            // Aggregate Omset per Item
-            const itemSums = {};
-            transactions.forEach(t => {
-                itemSums[t.item] = (itemSums[t.item] || 0) + t.amount;
-            });
-
-            const ctxItem = document.getElementById('itemChart');
-            if (ctxItem) {
-                if (itemChartInstance) itemChartInstance.destroy();
-                itemChartInstance = new Chart(ctxItem, {
-                    type: 'bar',
-                    data: {
-                        labels: Object.keys(itemSums),
-                        datasets: [{
-                            label: 'Total Omset (Rp)',
-                            data: Object.values(itemSums),
-                            backgroundColor: '#4f46e5',
-                            borderRadius: 8
-                        }]
-                    },
-                    options: { responsive: true, maintainAspectRatio: false }
-                });
-            }
-
-            // Aggregate Status Saldo
-            let lunasCount = 0;
-            let tertahanCount = 0;
-            let diprosesCount = 0;
-
-            transactions.forEach(t => {
-                if (t.status === 'Lunas') lunasCount++;
-                else if (t.status === 'Tertahan') tertahanCount++;
-                else if (t.status === 'Diproses') diprosesCount++;
-            });
-
-            const ctxStatus = document.getElementById('statusChart');
-            if (ctxStatus) {
-                if (statusChartInstance) statusChartInstance.destroy();
-                statusChartInstance = new Chart(ctxStatus, {
-                    type: 'doughnut',
-                    data: {
-                        labels: ['Lunas / Cair', 'Tertahan / In Transit', 'Diproses Bank'],
-                        datasets: [{
-                            data: [lunasCount, tertahanCount, diprosesCount],
-                            backgroundColor: ['#10b981', '#f59e0b', '#3b82f6']
-                        }]
-                    },
-                    options: { responsive: true, maintainAspectRatio: false }
-                });
-            }
-        }
-
-        // Export Functions
-        function exportToExcel() {
-            if (typeof XLSX === 'undefined') {
-                alert('Library SheetJS belum siap.');
-                return;
-            }
-
-            const exportData = transactions.map((t, idx) => ({
-                "No": idx + 1,
-                "Tanggal": t.date,
-                "Platform": t.platform,
-                "Order ID": t.orderId,
-                "Jenis Item": t.item,
-                "Penerimaan (Rp)": t.amount,
-                "HPP (Rp)": t.hpp,
-                "Packing (Rp)": t.packing,
-                "COGS (Rp)": t.cogs,
-                "Laba Bersih (Rp)": t.netProfit,
-                "Hak Rama 65% (Rp)": Math.round(t.netProfit * 0.65),
-                "Hak Rizqi 35% (Rp)": Math.round(t.netProfit * 0.35),
-                "Status": t.status,
-                "Notes": t.notes || ''
-            }));
-
-            const ws = XLSX.utils.json_to_sheet(exportData);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "Rekap Cashflow");
-            XLSX.writeFile(wb, `BlissfulStudio_Cashflow_${new Date().toISOString().split('T')[0]}.xlsx`);
-        }
-
-        function exportToPDF() {
-            window.print();
-        }
-
-        function exportToJSON() {
-            const payload = { transactions, inventory };
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payload, null, 2));
-            const anchor = document.createElement('a');
-            anchor.setAttribute("href", dataStr);
-            anchor.setAttribute("download", `BlissfulStudio_Backup_${Date.now()}.json`);
-            anchor.click();
-        }
-
-        function triggerImportJSON() { document.getElementById('jsonInputFile').click(); }
-
-        function importFromJSON(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(evt) {
-                try {
-                    const parsed = JSON.parse(evt.target.result);
-                    if (parsed.transactions) transactions = parsed.transactions;
-                    if (parsed.inventory) inventory = parsed.inventory;
-                    saveState();
-                    initApp();
-                    alert('Data berhasil di-restore!');
-                } catch (err) {
-                    alert('Format file JSON tidak valid.');
-                }
-            };
-            reader.readAsText(file);
-        }
-
-        function resetDataToExcelDefault() {
-            if (confirm('Reset seluruh transaksi ke data default Excel November & Desember 2026?')) {
-                transactions = [...initialTransactions];
-                inventory = [...initialInventory];
-                saveState();
-                initApp();
-            }
-        }
-
-        // Initialize App on DOM Load
-        document.addEventListener('DOMContentLoaded', initApp);
-    </script>
+    // INITIALIZATION
+    window.onload = function() {
+      document.getElementById('orderDate').valueAsDate = new Date();
+      populateProductDropdowns();
+      renderDashboard();
+    };
+  </script>
 </body>
 </html>
