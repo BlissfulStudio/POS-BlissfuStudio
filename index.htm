@@ -7,23 +7,25 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #120b2e;
-      --card-dark: #1c1442;
-      --card-dark-secondary: #271d57;
-      --accent-purple: #7c3aed;
-      --accent-indigo: #6366f1;
-      --accent-pink: #ec4899;
-      --accent-magenta: #d946ef;
+      --bg-main: #130c2e;
+      --bg-dark: #1a113d;
+      --card-dark: #21164e;
+      --card-dark-secondary: #2d1e67;
+      --accent-yellow: #fde047;
       --accent-gold: #f59e0b;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --text-muted-light: #cbd5e1;
-      --border-dark: #332768;
-      --bg-main: #0f0826;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-      --info: #3b82f6;
+      --accent-pink: #f472b6;
+      --accent-rose: #ec4899;
+      --accent-purple: #a855f7;
+      --accent-periwinkle: #818cf8;
+      --accent-indigo: #6366f1;
+      --text-main: #ffffff;
+      --text-muted: #a78bfa;
+      --text-muted-light: #e0e7ff;
+      --border-dark: #4338ca;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --info: #60a5fa;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -51,10 +53,10 @@
     .brand-logo-area { display: flex; align-items: center; gap: 14px; }
     .brand-avatar {
       width: 48px; height: 48px;
-      background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+      background: linear-gradient(135deg, #ffe066, #f472b6);
       border-radius: 12px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 24px; font-weight: 800; color: white;
+      font-size: 24px; font-weight: 800; color: #1e1b4b;
       box-shadow: 0 4px 12px rgba(236, 72, 153, 0.4);
     }
     .brand-title h1 { font-size: 1.35rem; font-weight: 800; color: #fff; letter-spacing: -0.02em; }
@@ -64,7 +66,7 @@
     .btn {
       padding: 8px 16px; border-radius: 8px; font-size: 0.825rem; font-weight: 600;
       cursor: pointer; border: none; transition: all 0.2s ease; display: inline-flex;
-      align-items: center; gap: 6px; color: white;
+      align-items: center; gap: 6px; color: #1e1b4b;
     }
     .btn:hover { opacity: 0.9; transform: translateY(-1px); }
     .btn-primary { background: linear-gradient(135deg, var(--accent-purple), var(--accent-indigo)); }
@@ -86,7 +88,7 @@
     .nav-tab:hover { background: var(--card-dark-secondary); color: #fff; }
     .nav-tab.active {
       background: linear-gradient(135deg, var(--accent-purple), var(--accent-indigo));
-      color: white; border-color: transparent; box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
+      color: #1e1b4b; border-color: transparent; box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
     }
 
     /* Card Containers */
@@ -147,7 +149,7 @@
     .form-label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted-light); margin-bottom: 6px; }
     .form-control {
       width: 100%; padding: 10px 14px; background: #160e36; border: 1px solid var(--border-dark);
-      border-radius: 8px; color: white; font-size: 0.875rem; font-family: inherit;
+      border-radius: 8px; color: #1e1b4b; font-size: 0.875rem; font-family: inherit;
     }
     .form-control:focus { outline: none; border-color: var(--accent-purple); box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.2); }
     .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
@@ -165,7 +167,7 @@
       box-shadow: 0 20px 40px rgba(0,0,0,0.6); padding: 24px; position: relative;
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1px solid var(--border-dark); padding-bottom: 12px; }
-    .modal-title { font-size: 1.15rem; font-weight: 700; color: white; }
+    .modal-title { font-size: 1.15rem; font-weight: 700; color: #1e1b4b; }
     .modal-close { background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; }
     .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; border-top: 1px solid var(--border-dark); padding-top: 14px; }
 
@@ -299,7 +301,7 @@
           <div class="card-title">📈 Ringkasan Financial Studio</div>
         </div>
         <div style="display:flex; flex-direction:column; gap:12px;">
-          <div style="display:flex; justify-content:space-between; padding:10px; background:#160e36; border-radius:8px;">
+          <div style="display:flex; justify-shadow:space-between; justify-content:space-between; padding:10px; background:#160e36; border-radius:8px;">
             <span style="color:var(--text-muted-light)">Total Sales (Omset):</span>
             <strong id="dashOmset" style="color:#fff">Rp 0</strong>
           </div>
