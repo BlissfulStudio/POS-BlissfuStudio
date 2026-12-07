@@ -3,2549 +3,1209 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BlissfulStudio - Sistem POS, Financial & Profit Sharing v5.1 Pro</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Chart.js Library untuk Grafis & Diagram -->
+  <title>BlissfulStudio - POS & Financial Management System</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Feather Icons -->
+  <script src="https://unpkg.com/feather-icons"></script>
+  <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
   <style>
-    :root {
-      --bg-main: #130c2e;
-      --bg-dark: #1a113d;
-      --card-dark: #21164e;
-      --card-dark-secondary: #2d1e67;
-      --accent-yellow: #fde047;
-      --accent-gold: #f59e0b;
-      --accent-pink: #f472b6;
-      --accent-rose: #ec4899;
-      --accent-purple: #a855f7;
-      --accent-periwinkle: #818cf8;
-      --accent-indigo: #6366f1;
-      --text-main: #ffffff;
-      --text-muted: #a78bfa;
-      --text-muted-light: #e0e7ff;
-      --border-dark: #4338ca;
-      --success: #34d399;
-      --warning: #fbbf24;
-      --danger: #f87171;
-      --info: #60a5fa;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      padding: 16px;
-      line-height: 1.5;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+      min-height: 100vh;
     }
-
-    /* Top Brand Bar */
-    .app-brand-bar {
-      background: linear-gradient(135deg, #1e1145 0%, #2b1863 100%);
-      border: 1px solid var(--border-dark);
-      border-radius: 16px;
-      padding: 16px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+    .brand-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
     }
-    .brand-logo-area { display: flex; align-items: center; gap: 14px; }
-    .brand-avatar {
-      width: 48px; height: 48px;
-      background: linear-gradient(135deg, #ffe066, #f472b6);
-      border-radius: 12px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 24px; font-weight: 800; color: #1e1b4b;
-      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.4);
+    .nav-btn-active {
+      background-color: #6366f1 !important;
+      color: #ffffff !important;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
     }
-    .brand-title h1 { font-size: 1.35rem; font-weight: 800; color: #fff; letter-spacing: -0.02em; }
-    .brand-title p { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
-
-    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn {
-      padding: 8px 16px; border-radius: 8px; font-size: 0.825rem; font-weight: 600;
-      cursor: pointer; border: none; transition: all 0.2s ease; display: inline-flex;
-      align-items: center; gap: 6px; color: #1e1b4b;
-    }
-    .btn:hover { opacity: 0.9; transform: translateY(-1px); }
-    .btn-primary { background: linear-gradient(135deg, var(--accent-yellow), var(--accent-pink)); color: #1e1b4b; font-weight:700; }
-    .btn-secondary { background: var(--card-dark-secondary); border: 1px solid var(--border-dark); color: var(--text-muted-light); }
-    .btn-success { background: linear-gradient(135deg, #10b981, #059669); color:#fff; }
-    .btn-warning { background: linear-gradient(135deg, #f59e0b, #d97706); color:#fff; }
-    .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color:#fff; }
-    .btn-sm { padding: 4px 10px; font-size: 0.75rem; border-radius: 6px; }
-
-    /* Main Navigation Bar */
-    .main-nav {
-      display: flex; gap: 8px; margin-bottom: 24px; overflow-x: auto; padding-bottom: 4px;
-    }
-    .nav-tab {
-      padding: 12px 20px; background: var(--card-dark); border: 1px solid var(--border-dark);
-      border-radius: 12px; color: var(--text-muted); font-size: 0.875rem; font-weight: 600;
-      cursor: pointer; white-space: nowrap; transition: all 0.2s ease; display: flex; align-items: center; gap: 8px;
-    }
-    .nav-tab:hover { background: var(--card-dark-secondary); color: #fff; }
-    .nav-tab.active {
-      background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
-      color: #ffffff; border-color: transparent; box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35);
-    }
-
-    /* Card Containers */
-    .card-panel {
-      background: var(--card-dark); border: 1px solid var(--border-dark);
-      border-radius: 16px; padding: 20px; margin-bottom: 24px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
-    }
-    .card-header {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;
-    }
-    .card-title { font-size: 1.1rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
-
-    /* Grid Layouts */
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 20px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
-
-    /* Metric Stat Box */
-    .stat-card {
-      background: linear-gradient(145deg, #22184c 0%, #19113a 100%);
-      border: 1px solid var(--border-dark); border-radius: 14px; padding: 18px;
-      position: relative; overflow: hidden;
-    }
-    .stat-card .tag {
-      font-size: 0.7rem; font-weight: 700; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; display: inline-block; margin-bottom: 8px;
-    }
-    .tag-green { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-    .tag-amber { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-    .tag-purple { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
-    .tag-pink { background: rgba(244, 114, 182, 0.2); color: #f472b6; }
-    .tag-yellow { background: rgba(253, 224, 71, 0.2); color: #fde047; }
-    .tag-blue { background: rgba(96, 165, 250, 0.2); color: #60a5fa; }
-
-    .stat-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
-    .stat-value { font-size: 1.4rem; font-weight: 800; color: #fff; letter-spacing: -0.01em; }
-    .stat-sub { font-size: 0.75rem; color: var(--text-muted-light); margin-top: 6px; }
-
-    /* Tables */
-    .table-responsive { overflow-x: auto; margin-top: 12px; border-radius: 10px; border: 1px solid var(--border-dark); }
-    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.825rem; }
-    th {
-      background: #160e36; color: var(--text-muted-light); padding: 12px 14px; font-weight: 700;
-      border-bottom: 1px solid var(--border-dark); white-space: nowrap;
-    }
-    td { padding: 12px 14px; border-bottom: 1px solid #281d54; color: var(--text-main); }
-    tr:hover td { background: #22174d; }
-    tfoot tr td { background: #1a113d; font-weight: 800; border-top: 2px solid var(--accent-purple); color: #fff; }
-
-    /* Badges */
-    .badge {
-      display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700;
-    }
-    .badge-success { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-    .badge-warning { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-    .badge-info { background: rgba(96, 165, 250, 0.2); color: #60a5fa; }
-    .badge-purple { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
-    .badge-pink { background: rgba(244, 114, 182, 0.2); color: #f472b6; }
-    .badge-yellow { background: rgba(253, 224, 71, 0.2); color: #fde047; }
-
-    /* Form Inputs */
-    .form-group { margin-bottom: 14px; }
-    .form-label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted-light); margin-bottom: 6px; }
-    .form-control {
-      width: 100%; padding: 10px 14px; background: #160e36; border: 1px solid var(--border-dark);
-      border-radius: 8px; color: #ffffff; font-size: 0.875rem; font-family: inherit;
-    }
-    .form-control:focus { outline: none; border-color: var(--accent-purple); box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.25); }
-    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(10, 5, 26, 0.88); backdrop-filter: blur(5px);
-      display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px;
-    }
-    .modal-backdrop.active { display: flex; }
-    .modal-box {
-      background: var(--card-dark); border: 1px solid var(--border-dark);
-      border-radius: 16px; width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.6); padding: 24px; position: relative;
-    }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1px solid var(--border-dark); padding-bottom: 12px; }
-    .modal-title { font-size: 1.15rem; font-weight: 700; color: #ffffff; }
-    .modal-close { background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; }
-    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; border-top: 1px solid var(--border-dark); padding-top: 14px; }
-
-    /* Printable Receipt Design */
     @media print {
-      body * { visibility: hidden; }
-      #printableReceiptArea, #printableReceiptArea * { visibility: visible; }
-      #printableReceiptArea { position: absolute; left: 0; top: 0; width: 100%; color: #000; background: #fff; }
+      body * {
+        visibility: hidden;
+      }
+      #print-area, #print-area * {
+        visibility: visible;
+      }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+      }
+      .no-print {
+        display: none !important;
+      }
     }
-    .receipt-container {
-      background: white; color: #111; padding: 24px; border-radius: 12px; font-family: 'Courier New', Courier, monospace; font-size: 13px; max-width: 400px; margin: 0 auto; border: 1px dashed #ccc;
-    }
-    .receipt-header { text-align: center; border-bottom: 1px dashed #444; padding-bottom: 12px; margin-bottom: 12px; }
-    .receipt-header h2 { font-size: 18px; font-weight: bold; text-transform: uppercase; }
-    .receipt-row { display: flex; justify-content: space-between; margin: 4px 0; }
-    .receipt-divider { border-bottom: 1px dashed #444; margin: 10px 0; }
-    .receipt-footer { text-align: center; margin-top: 16px; font-size: 11px; }
-
-    .tab-content { display: none; }
-    .tab-content.active { display: block; }
-
-    .filter-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: #160e36; padding: 12px; border-radius: 10px; border: 1px solid var(--border-dark); margin-bottom: 16px; }
-
-    /* Footer Styling */
-    .app-footer {
-      margin-top: 40px; padding: 24px 16px; background: var(--card-dark);
-      border-top: 1px solid var(--border-dark); border-radius: 16px;
-      text-align: center; color: var(--text-muted-light); font-size: 0.85rem;
-      box-shadow: 0 -4px 20px rgba(0,0,0,0.2);
-    }
-    .footer-content { display: flex; flex-direction: column; gap: 6px; align-items: center; }
   </style>
 </head>
-<body>
+<body class="text-slate-800 pb-12">
 
-  <!-- App Header -->
-  <header class="app-brand-bar">
-    <div class="brand-logo-area">
-      <div class="brand-avatar">✨</div>
-      <div class="brand-title">
-        <h1>BlissfulStudio <span style="font-size: 0.75rem; background: linear-gradient(135deg, var(--accent-yellow), var(--accent-pink)); color:#1e1b4b; padding: 2px 8px; border-radius: 12px; font-weight:700;">v5.1 Pro</span></h1>
-        <p>Sistem POS, Financial & Profit Sharing (Rama 65% | Rizqi 35%)</p>
+  <!-- HEADER UTAMA (Revisi 1: Hilangkan tombol Export Excel di Header) -->
+  <header class="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-indigo-600 text-white p-2.5 rounded-xl shadow-md">
+          <i data-feather="box" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight text-slate-900">BlissfulStudio</h1>
+          <p class="text-xs text-slate-500 font-medium">Financial & POS Management System</p>
+        </div>
       </div>
-    </div>
-    <div class="header-actions">
-      <button class="btn btn-secondary" onclick="exportBackupData()">💾 Backup Data</button>
-      <button class="btn btn-secondary" onclick="importBackupData()">📥 Restore Data</button>
-      <button class="btn btn-danger" onclick="resetAllData()">🔄 Reset Data</button>
+
+      <!-- NAVIGASI DESKTOP (Revisi 2 & 10: 'Transaksi' bukan 'Kas', 'Analisa' bukan 'Grafik') -->
+      <nav class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+        <button onclick="switchTab('produk')" id="nav-produk" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
+          <i data-feather="package" class="w-4 h-4"></i> Produk
+        </button>
+        <button onclick="switchTab('transaksi')" id="nav-transaksi" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
+          <i data-feather="shopping-cart" class="w-4 h-4"></i> Transaksi
+        </button>
+        <button onclick="switchTab('data')" id="nav-data" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
+          <i data-feather="database" class="w-4 h-4"></i> Data
+        </button>
+        <button onclick="switchTab('utang')" id="nav-utang" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
+          <i data-feather="credit-card" class="w-4 h-4"></i> Utang Toko
+        </button>
+        <button onclick="switchTab('modal')" id="nav-modal" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
+          <i data-feather="pie-chart" class="w-4 h-4"></i> Modal & Laporan
+        </button>
+        <button onclick="switchTab('analisa')" id="nav-analisa" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
+          <i data-feather="bar-chart-2" class="w-4 h-4"></i> Analisa
+        </button>
+      </nav>
     </div>
   </header>
 
-  <!-- Main Navigation Tabs -->
-  <nav class="main-nav">
-    <div class="nav-tab active" onclick="switchTab('dashboard')">📊 Dashboard & Bagi Hasil</div>
-    <div class="nav-tab" onclick="switchTab('pos')">🛒 POS Kasir & Sales Order</div>
-    <div class="nav-tab" onclick="switchTab('cashflow')">📑 Rekap Cashflow & Laporan</div>
-    <div class="nav-tab" onclick="switchTab('analisa')">📈 Analisa Bisnis & Grafik</div>
-    <div class="nav-tab" onclick="switchTab('produk')">🏷️ Jenis Produk & Inventaris</div>
-    <div class="nav-tab" onclick="switchTab('modal')">🏛️ Modal & Piutang</div>
-    <div class="nav-tab" onclick="switchTab('pengeluaran')">💸 Pengeluaran Operasional</div>
-  </nav>
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 mt-6">
 
-  <!-- TAB 1: DASHBOARD & BAGI HASIL -->
-  <div id="tab-dashboard" class="tab-content active">
-    <!-- Filter Periode -->
-    <div class="filter-bar">
-      <span style="font-weight:700; font-size:0.85rem; color:var(--text-muted-light);">🗓️ Filter Periode Laporan:</span>
-      <select id="dashPeriodFilter" class="form-control" style="width: auto;" onchange="renderDashboard()">
-        <option value="ALL">Semua Waktu (Akumulasi)</option>
-        <option value="2026-11">November 2026</option>
-        <option value="2026-12" selected>Desember 2026</option>
-      </select>
-    </div>
-
-    <!-- Quick Balance Cards with Separate Edit Buttons -->
-    <div class="card-panel">
-      <div class="card-header">
-        <div class="card-title">💳 Saldo Toko & Rekonsiliasi Terkini</div>
-      </div>
-      <div class="grid-4">
-        <div class="stat-card">
-          <div class="tag tag-green">Diproses ke SeaBank</div>
-          <div class="stat-label">Shopee Pencairan</div>
-          <div class="stat-value" id="cardShopeePencairan">Rp 641.361</div>
-          <div class="stat-sub">Transfer ***8910 (~5 Hari)</div>
-          <button class="btn btn-sm btn-secondary" style="margin-top:10px; width:100%;" onclick="openEditSaldoSingleModal('shopeePencairan')">✏️ Edit Saldo Ini</button>
+    <!-- ================= TAB 1: PRODUK (MASTER HPP & KATALOG) ================= -->
+    <section id="tab-produk" class="tab-content space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Form Tambah Produk -->
+        <div class="brand-card p-5 rounded-2xl">
+          <h2 class="font-bold text-base text-slate-800 mb-4 flex items-center gap-2">
+            <i data-feather="plus-circle" class="w-5 h-5 text-indigo-600"></i> Form Master HPP & Produk
+          </h2>
+          <form id="formProduct" onsubmit="handleSaveProduct(event)" class="space-y-4">
+            <input type="hidden" id="prodEditId">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nama Jenis Cetak / Produk</label>
+              <input type="text" id="prodName" required placeholder="Contoh: Poster A5" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">HPP Cetak / Modal Satuan (Rp)</label>
+              <input type="number" id="prodHpp" required placeholder="Contoh: 1500" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Biaya Packing Satuan (Rp)</label>
+              <input type="number" id="prodPacking" required placeholder="Contoh: 500" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Harga Jual Standard (Rp)</label>
+              <input type="number" id="prodPrice" required placeholder="Contoh: 5000" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+            </div>
+            <div class="flex gap-2 pt-2">
+              <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 px-4 rounded-lg shadow-sm transition-all flex items-center justify-center gap-1.5">
+                <i data-feather="save" class="w-4 h-4"></i> Simpan Produk
+              </button>
+              <button type="button" onclick="resetProductForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs py-2.5 px-3 rounded-lg transition-all">
+                Batal
+              </button>
+            </div>
+          </form>
         </div>
 
-        <div class="stat-card">
-          <div class="tag tag-amber">In Transit / Pengiriman</div>
-          <div class="stat-label">Dana Tertahan Shopee</div>
-          <div class="stat-value" id="cardShopeeTertahan">Rp 9.752</div>
-          <div class="stat-sub">SPX Hemat / Paket Transit</div>
-          <button class="btn btn-sm btn-secondary" style="margin-top:10px; width:100%;" onclick="openEditSaldoSingleModal('shopeeTertahan')">✏️ Edit Saldo Ini</button>
-        </div>
-
-        <div class="stat-card">
-          <div class="tag tag-purple">Menunggu Paket & Selesai</div>
-          <div class="stat-label">Dana Tertahan TikTok</div>
-          <div class="stat-value" id="cardTiktokTertahan">Rp 145.904</div>
-          <div class="stat-sub">TikTok Shop Escrow</div>
-          <button class="btn btn-sm btn-secondary" style="margin-top:10px; width:100%;" onclick="openEditSaldoSingleModal('tiktokTertahan')">✏️ Edit Saldo Ini</button>
-        </div>
-
-        <div class="stat-card" style="border-color: var(--accent-pink);">
-          <div class="tag tag-pink">Total Akumulasi</div>
-          <div class="stat-label">Total Saldo Masuk</div>
-          <div class="stat-value" id="cardTotalSaldo">Rp 1.188.712</div>
-          <div class="stat-sub">Gabungan Shopee + TikTok</div>
-          <button class="btn btn-sm btn-primary" style="margin-top:10px; width:100%;" onclick="openEditSaldoSingleModal('totalSaldo')">✏️ Sync / Edit Total</button>
-        </div>
-      </div>
-
-      <!-- Tabel Riwayat Update Saldo Toko -->
-      <div style="margin-top: 16px;">
-        <h4 style="font-size: 0.9rem; color: var(--text-muted-light); margin-bottom: 8px;">📋 Tabel Rekap Riwayat Update Saldo Toko</h4>
-        <div class="table-responsive">
-          <table>
-            <thead>
-              <tr>
-                <th>Waktu Update</th>
-                <th>Kategori Saldo</th>
-                <th>Saldo Sebelum</th>
-                <th>Saldo Sesudah</th>
-                <th>Keterangan / Ref</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="saldoHistoryTableBody">
-              <!-- Dynamically Populated -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- Operational Profit & Bagi Hasil -->
-    <div class="grid-2">
-      <div class="card-panel">
-        <div class="card-header">
-          <div class="card-title">📈 Ringkasan Financial Studio</div>
-        </div>
-        <div style="display:flex; flex-direction:column; gap:12px;">
-          <div style="display:flex; justify-content:space-between; padding:10px; background:#160e36; border-radius:8px;">
-            <span style="color:var(--text-muted-light)">Total Sales (Omset):</span>
-            <strong id="dashOmset" style="color:#fff">Rp 0</strong>
-          </div>
-          <div style="display:flex; justify-content:space-between; padding:10px; background:#160e36; border-radius:8px;">
-            <span style="color:var(--text-muted-light)">Total Modal Produksi (COGS):</span>
-            <strong id="dashCogs" style="color:#f87171">Rp 0</strong>
-          </div>
-          <div style="display:flex; justify-content:space-between; padding:10px; background:#160e36; border-radius:8px;">
-            <span style="color:var(--text-muted-light)">Laba Kotor Ops:</span>
-            <strong id="dashGross" style="color:#fbbf24">Rp 0</strong>
-          </div>
-          <div style="display:flex; justify-content:space-between; padding:10px; background:#160e36; border-radius:8px;">
-            <span style="color:var(--text-muted-light)">Pengeluaran Operasional:</span>
-            <strong id="dashPengeluaran" style="color:#ef4444">Rp 0</strong>
-          </div>
-          <div style="display:flex; justify-content:space-between; padding:12px; background:linear-gradient(135deg, #1e1b4b, #31103f); border-radius:10px; border:1px solid var(--accent-pink);">
-            <span style="font-weight:700; color:#fff">LABA BERSIH BERSIH:</span>
-            <strong id="dashNet" style="font-size:1.2rem; color:#34d399">Rp 0</strong>
+        <!-- Tabel Katalog Produk -->
+        <div class="lg:col-span-2 brand-card p-5 rounded-2xl overflow-hidden">
+          <h2 class="font-bold text-base text-slate-800 mb-4 flex items-center justify-between">
+            <span class="flex items-center gap-2">
+              <i data-feather="list" class="w-5 h-5 text-indigo-600"></i> Katalog Master HPP Produk
+            </span>
+            <span id="productCountBadge" class="text-xs bg-indigo-100 text-indigo-700 font-bold px-2.5 py-1 rounded-full">0 Produk</span>
+          </h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-indigo-600 text-white font-bold">
+                  <th class="p-3 rounded-l-lg">Jenis Cetak</th>
+                  <th class="p-3 text-right">HPP Cetak</th>
+                  <th class="p-3 text-right">Biaya Packing</th>
+                  <th class="p-3 text-right">Total Modal HPP</th>
+                  <th class="p-3 text-right">Harga Jual</th>
+                  <th class="p-3 text-center rounded-r-lg">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="productTableBody" class="divide-y divide-slate-100">
+                <!-- Dynamic Rows -->
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
+    </section>
 
-      <div class="card-panel" style="border-color: var(--accent-purple);">
-        <div class="card-header">
-          <div class="card-title">⚖️ Rekapitulasi Bagi Hasil Usaha (65% : 35%)</div>
+    <!-- ================= TAB 2: TRANSAKSI (Revisi 2 & 3: Menu Transaksi & Status Order) ================= -->
+    <section id="tab-transaksi" class="tab-content space-y-6">
+      <div class="brand-card p-6 rounded-2xl max-w-4xl mx-auto">
+        <div class="border-b border-slate-200 pb-4 mb-5 flex items-center justify-between">
+          <h2 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+            <i data-feather="plus-circle" class="w-5 h-5 text-indigo-600"></i> Form Catat Transaksi Baru
+          </h2>
+          <span class="text-xs bg-slate-100 text-slate-600 font-semibold px-3 py-1 rounded-full">Input Orisinal</span>
         </div>
-        <div style="display:flex; flex-direction:column; gap:16px;">
-          <div style="background:#160e36; padding:16px; border-radius:12px; border-left:4px solid var(--accent-indigo);">
-            <div style="font-size:0.85rem; color:var(--text-muted)">Bagian Rama (65%)</div>
-            <div id="dashShareRama" style="font-size:1.5rem; font-weight:800; color:#c084fc">Rp 0</div>
-            <div style="font-size:0.75rem; color:var(--text-muted-light); margin-top:4px;">Dihitung dari Laba Bersih Studio</div>
-          </div>
-          <div style="background:#160e36; padding:16px; border-radius:12px; border-left:4px solid var(--accent-pink);">
-            <div style="font-size:0.85rem; color:var(--text-muted)">Bagian Rizqi (35%)</div>
-            <div id="dashShareRizqi" style="font-size:1.5rem; font-weight:800; color:#f472b6">Rp 0</div>
-            <div style="font-size:0.75rem; color:var(--text-muted-light); margin-top:4px;">Dihitung dari Laba Bersih Studio</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
 
-  <!-- TAB 2: POS KASIR & SALES ORDER -->
-  <div id="tab-pos" class="tab-content">
-    <div class="grid-2">
-      <!-- Form Input Order Baru -->
-      <div class="card-panel">
-        <div class="card-header">
-          <div class="card-title">🛒 Form Input Sales Order Baru</div>
-        </div>
-        <form id="formNewOrder" onsubmit="handleSaveOrder(event)">
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-label">Tanggal Order</label>
-              <input type="date" id="orderDate" class="form-control" required>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Platform Sales</label>
-              <select id="orderPlatform" class="form-control">
-                <option value="TikTok">TikTok Shop</option>
-                <option value="Shopee">Shopee</option>
-                <option value="Manual/Direct">Manual / Direct Order</option>
-              </select>
-            </div>
+        <form id="formTransaction" onsubmit="handleSaveTransaction(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <input type="hidden" id="txEditId">
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Transaksi</label>
+            <input type="date" id="txDate" required class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
           </div>
 
-          <div class="form-group">
-            <label class="form-label">Order ID / No. Penerimaan</label>
-            <input type="text" id="orderId" class="form-control" placeholder="Contoh: 586934987636835667" required>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Marketplace / Channel</label>
+            <select id="txChannel" required class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+              <option value="TikTok/Tokopedia">TikTok / Tokopedia</option>
+              <option value="Shopee">Shopee</option>
+              <option value="Threads/Direct">Threads / Direct Order</option>
+            </select>
           </div>
 
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-label">Jenis Produk / Item</label>
-              <select id="orderItemType" class="form-control" onchange="autoCalculateOrderCogs()">
-                <!-- Populated dynamically -->
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Jumlah (Qty Item)</label>
-              <input type="number" id="orderQty" class="form-control" value="1" min="1" required onchange="autoCalculateOrderCogs()" onkeyup="autoCalculateOrderCogs()">
-            </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Order ID / No. Pesanan</label>
+            <input type="text" id="txOrderId" required placeholder="Contoh: ORD-99201" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
           </div>
 
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-label">Nilai Transaksi (Rp Omset)</label>
-              <input type="number" id="orderAmount" class="form-control" placeholder="0" required onchange="autoCalculateOrderCogs()" onkeyup="autoCalculateOrderCogs()">
-            </div>
-            <div class="form-group">
-              <label class="form-label">Estimasi Modal / COGS (Rp)</label>
-              <input type="number" id="orderCogs" class="form-control" placeholder="Otomatik dari standar" required>
-            </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Pilih Produk</label>
+            <select id="txProduct" required onchange="autoFillProductData()" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+              <option value="">-- Pilih Produk Katalog --</option>
+            </select>
           </div>
 
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-label">Status Orderan</label>
-              <select id="orderStatusOrder" class="form-control">
-                <option value="Selesai">Selesai</option>
-                <option value="Terkirim">Terkirim</option>
-                <option value="Sedang Transit">Sedang Transit</option>
-                <option value="Menunggu Pengiriman">Menunggu Pengiriman</option>
-                <option value="Dibatalkan">Dibatalkan</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Status Pembayaran</label>
-              <select id="orderStatusPay" class="form-control">
-                <option value="Lunas">Lunas</option>
-                <option value="Tertahan">Tertahan (Escrow)</option>
-                <option value="Diproses">Diproses Transfer</option>
-              </select>
-            </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Jumlah (Qty)</label>
+            <input type="number" id="txQty" required min="1" value="1" oninput="calculateTxTotals()" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
           </div>
 
-          <div class="form-group">
-            <label class="form-label">Catatan / Keterangan</label>
-            <input type="text" id="orderNotes" class="form-control" placeholder="Opsional (misal: Resi SPXID...)">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Total Omzet / Pendapatan (Rp)</label>
+            <input type="number" id="txRevenue" required placeholder="0" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
           </div>
 
-          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:10px; padding:12px;">💾 Simpan Transaksi Baru</button>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Total Modal (HPP + Packing) (Rp)</label>
+            <input type="number" id="txHppTotal" required placeholder="0" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+          </div>
+
+          <!-- Revisi 3: Status Order persis 5 opsi (Transit, Terkirim, Belum dibayar, Dibatalkan, Selesai) -->
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Status Order</label>
+            <select id="txOrderStatus" required class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+              <option value="Transit">Transit</option>
+              <option value="Terkirim">Terkirim</option>
+              <option value="Belum Dibayar">Belum dibayar</option>
+              <option value="Dibatalkan">Dibatalkan</option>
+              <option value="Selesai">Selesai</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Status Pembayaran</label>
+            <select id="txPaymentStatus" required class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+              <option value="Lunas">Lunas</option>
+              <option value="Pending">Pending / Belum Lunas</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Catatan / DetailTambahan</label>
+            <input type="text" id="txNotes" placeholder="Opsional" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+          </div>
+
+          <div class="md:col-span-2 pt-3 flex gap-2">
+            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-3 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+              <i data-feather="check-circle" class="w-4 h-4"></i> Simpan Transaksi
+            </button>
+            <button type="button" onclick="resetTxForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs py-3 px-4 rounded-xl transition-all">
+              Batal
+            </button>
+          </div>
         </form>
       </div>
+    </section>
 
-      <!-- Quick Guidance / Summary -->
-      <div class="card-panel">
-        <div class="card-header">
-          <div class="card-title">ℹ️ Catatan Standar HPP Cetak</div>
-        </div>
-        <p style="font-size:0.85rem; color:var(--text-muted-light); margin-bottom:12px;">
-          COGS dihitung otomatis berdasarkan formula standar unit: <code>(HPP Cetak + Packing) x Qty</code>.
-        </p>
-        <div class="table-responsive">
-          <table>
-            <thead>
-              <tr>
-                <th>Produk</th>
-                <th>HPP Cetak</th>
-                <th>Biaya Packing</th>
-                <th>Total COGS/unit</th>
-              </tr>
-            </thead>
-            <tbody id="quickHppTableBody">
-              <!-- Dynamically populated -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- Sales Order List Table -->
-    <div class="card-panel">
-      <div class="card-header">
-        <div class="card-title">📦 Rekap Transaksi Sales Order (POS Kasir)</div>
-        <button class="btn btn-sm btn-secondary" onclick="renderPosOrdersTable()">🔄 Refresh Tabel</button>
-      </div>
-      <div class="table-responsive">
-        <table>
-          <thead>
-            <tr>
-              <th>Tanggal</th>
-              <th>Order ID</th>
-              <th>Platform</th>
-              <th>Item / Jenis</th>
-              <th>Qty</th>
-              <th>Penerimaan</th>
-              <th>COGS</th>
-              <th>Laba Bersih</th>
-              <th>Status Order</th>
-              <th>Status Bayar</th>
-              <th style="text-align:center;">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="posOrdersTableBody">
-            <!-- Dynamically populated -->
-          </tbody>
-          <tfoot id="posOrdersTableFoot">
-            <!-- Grand Total -->
-          </tfoot>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- TAB 3: REKAP CASHFLOW & LAPORAN -->
-  <div id="tab-cashflow" class="tab-content">
-    <div class="card-panel">
-      <div class="card-header">
-        <div class="card-title">📄 Tabel A: Rekapitulasi Cashflow Transaksi Sales Order (Penjualan)</div>
-      </div>
-
-      <!-- REVISI 2: FITUR SEARCH ID & ORDER -->
-      <div class="filter-bar">
-        <span style="font-weight:700; font-size:0.85rem; color:var(--text-muted-light);">🔍 Cari Order ID / Item / Transaksi:</span>
-        <input type="text" id="cashflowSearchInput" class="form-control" style="width: 300px;" placeholder="Ketik Order ID, Item, Platform..." onkeyup="renderCashflowTables()">
-        <button class="btn btn-sm btn-secondary" onclick="document.getElementById('cashflowSearchInput').value=''; renderCashflowTables();">Clear</button>
-      </div>
-
-      <div class="table-responsive">
-        <table>
-          <thead>
-            <tr>
-              <th>Tanggal</th>
-              <th>Order ID</th>
-              <th>Platform</th>
-              <th>Item</th>
-              <th>Qty</th>
-              <th>Omset</th>
-              <th>COGS</th>
-              <th>Laba Kotor</th>
-              <th>Laba Bersih</th>
-              <th>Status Order</th>
-              <th>Status Bayar</th>
-              <!-- REVISI 1: BUTTON EDIT & HAPUS BERFUNGSI -->
-              <th style="text-align:center;">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="cashflowSalesTableBody">
-            <!-- Dynamically populated -->
-          </tbody>
-          <tfoot id="cashflowSalesTableFoot">
-            <!-- Grand Total Row -->
-          </tfoot>
-        </table>
-      </div>
-    </div>
-
-    <div class="card-panel">
-      <div class="card-header">
-        <div class="card-title">🏦 Tabel B: Riwayat Pencairan Saldo Toko (Settlements / Transfers)</div>
-        <button class="btn btn-sm btn-primary" onclick="openAddSettlementModal()">➕ Tambah Pencairan Baru</button>
-      </div>
-      <div class="table-responsive">
-        <table>
-          <thead>
-            <tr>
-              <th>Tanggal</th>
-              <th>ID Pencairan / Ref</th>
-              <th>Platform Source</th>
-              <th>Bank Tujuan</th>
-              <th>Jumlah Pencairan</th>
-              <th>Status Pencairan</th>
-              <th>Keterangan</th>
-              <th style="text-align:center;">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="settlementsTableBody">
-            <!-- Dynamically populated -->
-          </tbody>
-          <tfoot id="settlementsTableFoot">
-            <!-- Grand Total Row -->
-          </tfoot>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- TAB 4: ANALISA BISNIS & GRAFIK (REVISI 8) -->
-  <div id="tab-analisa" class="tab-content">
-    <div class="card-panel">
-      <div class="card-header">
-        <div class="card-title">📈 Ringkasan Eksekutif & Profitabilitas</div>
-      </div>
-      <div class="grid-4">
-        <div class="stat-card">
-          <div class="tag tag-pink">Profitability Margin</div>
-          <div class="stat-label">Margin Laba Bersih</div>
-          <div class="stat-value" id="statMarginNet">0%</div>
-          <div class="stat-sub">Persentase Laba Terhadap Omset</div>
-        </div>
-        <div class="stat-card">
-          <div class="tag tag-green">Volume Transaksi</div>
-          <div class="stat-label">Total Orderan Selesai</div>
-          <div class="stat-value" id="statTotalOrders">0 Transaksi</div>
-          <div class="stat-sub">Semua Channel Penjualan</div>
-        </div>
-        <div class="stat-card">
-          <div class="tag tag-purple">Average Order Value</div>
-          <div class="stat-label">Rata-Rata Nilai Order</div>
-          <div class="stat-value" id="statAov">Rp 0</div>
-          <div class="stat-sub">Omset / Total Transaksi</div>
-        </div>
-        <div class="stat-card">
-          <div class="tag tag-amber">Efisiensi Biaya</div>
-          <div class="stat-label">Rasio Beban Operasional</div>
-          <div class="stat-value" id="statOpexRatio">0%</div>
-          <div class="stat-sub">Pengeluaran / Omset</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Graphical Visualizations Grid -->
-    <div class="grid-2">
-      <div class="card-panel">
-        <div class="card-header">
-          <div class="card-title">📊 Tren Omset vs Laba Bersih Studio</div>
-        </div>
-        <div style="height: 280px; position: relative;">
-          <canvas id="chartOmsetLaba"></canvas>
-        </div>
-      </div>
-
-      <div class="card-panel">
-        <div class="card-header">
-          <div class="card-title">🍩 Kontribusi Omset per Platform</div>
-        </div>
-        <div style="height: 280px; position: relative;">
-          <canvas id="chartPlatformShare"></canvas>
-        </div>
-      </div>
-    </div>
-
-    <div class="grid-2">
-      <div class="card-panel">
-        <div class="card-header">
-          <div class="card-title">📦 Volume Penjualan per Jenis Produk</div>
-        </div>
-        <div style="height: 280px; position: relative;">
-          <canvas id="chartProductVolume"></canvas>
-        </div>
-      </div>
-
-      <div class="card-panel">
-        <div class="card-header">
-          <div class="card-title">💸 Breakdown Kategori Pengeluaran</div>
-        </div>
-        <div style="height: 280px; position: relative;">
-          <canvas id="chartExpenseBreakdown"></canvas>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- TAB 5: JENIS PRODUK & INVENTARIS -->
-  <div id="tab-produk" class="tab-content">
-    <div class="grid-2">
-      <!-- Master Jenis Produk -->
-      <div class="card-panel">
-        <div class="card-header">
-          <div class="card-title">🏷️ Daftar Standard HPP & Produk BlissfulStudio</div>
-          <button class="btn btn-sm btn-primary" onclick="openAddProductModal()">➕ Tambah Jenis Produk</button>
-        </div>
-        <div class="table-responsive">
-          <table>
-            <thead>
-              <tr>
-                <th>Nama Produk</th>
-                <th>HPP Cetak</th>
-                <th>Biaya Packing</th>
-                <th>Total COGS</th>
-                <th>Harga Jual Est.</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="masterProductTableBody">
-              <!-- Dynamically populated -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Stok Material / Bahan Baku -->
-      <div class="card-panel">
-        <div class="card-header">
-          <div class="card-title">📦 Stok Material & Bahan Baku Studio</div>
-          <button class="btn btn-sm btn-primary" onclick="openAddStockModal()">➕ Tambah Material</button>
-        </div>
-        <div class="table-responsive">
-          <table>
-            <thead>
-              <tr>
-                <th>Nama Material / Bahan</th>
-                <th>Stok Sisa</th>
-                <th>Satuan</th>
-                <th>Min. Stok</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="stockTableBody">
-              <!-- Dynamically populated -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- TAB 6: MODAL & PIUTANG (REVISI 4, 5, 6, 7) -->
-  <div id="tab-modal" class="tab-content">
-    <div class="grid-2">
-      <!-- Setoran Modal -->
-      <div class="card-panel">
-        <div class="card-header">
-          <div class="card-title">🏛️ Rekam Setoran Modal Investor / Pemilik</div>
-          <button class="btn btn-sm btn-primary" onclick="openAddCapitalModal()">➕ Tambah Setoran Modal</button>
-        </div>
-        <!-- REVISI 4: FILTER PENANAM MODAL BERFUNGSI -->
-        <div class="filter-bar">
-          <span style="font-size:0.8rem; color:var(--text-muted-light); font-weight:700;">Filter Penanam Modal:</span>
-          <select id="capitalFilterInvestor" class="form-control" style="width:auto;" onchange="renderCapitalAndDebtTables()">
-            <option value="ALL">Semua Pemilik</option>
-            <option value="Rama">Rama</option>
-            <option value="Rizqi">Rizqi</option>
-          </select>
-        </div>
-        <div class="table-responsive">
-          <table>
-            <thead>
-              <tr>
-                <th>Tanggal</th>
-                <th>Penanam Modal</th>
-                <th>Jumlah Setoran</th>
-                <th>Keterangan</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="capitalTableBody">
-              <!-- Dynamically populated -->
-            </tbody>
-            <tfoot id="capitalTableFoot"></tfoot>
-          </table>
-        </div>
-      </div>
-
-      <!-- Section Piutang (Kelebihan Setoran) - REVISI 5: KETERANGAN TOTAL UNPAID, FILTER NAMA & KOLOM NAMA PIUTANG -->
-      <div class="card-panel">
-        <div class="card-header">
-          <div class="card-title">💳 Rekapitulasi Piutang & Cicilan Usaha</div>
-          <button class="btn btn-sm btn-primary" onclick="openAddDebtPaymentModal()">➕ Tambah Angsuran</button>
-        </div>
-
-        <!-- Metric Summary & Filter Piutang -->
-        <div style="background:#160e36; padding:12px; border-radius:10px; border:1px solid var(--accent-pink); margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+    <!-- ================= TAB 3: DATA DATABASE (Revisi 4 & 5: Filter Tgl + Search, Fitur Edit & Export Excel) ================= -->
+    <section id="tab-data" class="tab-content space-y-6">
+      <div class="brand-card p-5 rounded-2xl overflow-hidden">
+        
+        <!-- Header Controls (Revisi 4: periode tgl ke tgl + tombol search/cari, hilangkan periode bulan) -->
+        <!-- (Revisi 5: Tambahkan tombol Export Excel & fitur edit pada data transaksi) -->
+        <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
-            <div style="font-size:0.75rem; color:var(--text-muted-light);">Total Keseluruhan Piutang Belum Terbayar (Unpaid Sisa):</div>
-            <div id="debtTotalUnpaidBadge" style="font-size:1.3rem; font-weight:800; color:#f87171;">Rp 0</div>
+            <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
+              <i data-feather="database" class="w-5 h-5 text-indigo-600"></i> Database Rincian Transaksi
+            </h2>
+            <p class="text-xs text-slate-500">Rekapitulasi riwayat order lengkap berdasarkan filter tanggal</p>
           </div>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <span style="font-size:0.8rem; color:var(--text-muted-light); font-weight:700;">Filter Nama Piutang:</span>
-            <select id="debtFilterName" class="form-control" style="width:auto;" onchange="renderCapitalAndDebtTables()">
-              <option value="ALL">Semua Nama / Pihak</option>
-              <!-- Dynamic Populated -->
-            </select>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Filter Tanggal Mulai & Selesai -->
+            <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200 text-xs">
+              <span class="text-slate-500 font-medium px-1">Periode:</span>
+              <input type="date" id="filterStartDate" class="bg-white border border-slate-300 rounded-lg px-2 py-1 outline-none text-xs">
+              <span class="text-slate-400">s/d</span>
+              <input type="date" id="filterEndDate" class="bg-white border border-slate-300 rounded-lg px-2 py-1 outline-none text-xs">
+              
+              <!-- Revisi 4: Tombol Search / Cari Filter Periode Tanggal -->
+              <button onclick="renderDatabaseTable()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1 rounded-lg transition-all flex items-center gap-1">
+                <i data-feather="search" class="w-3.5 h-3.5"></i> Cari
+              </button>
+            </div>
+
+            <!-- Search Keyword Input -->
+            <div class="relative min-w-[180px]">
+              <input type="text" id="searchKeyword" oninput="renderDatabaseTable()" placeholder="Cari ID / Produk / Status..." class="w-full text-xs p-2 pl-7 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500">
+              <i data-feather="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2 top-2.5"></i>
+            </div>
+
+            <!-- Revisi 5: Tombol Export Excel Berdasarkan Periode -->
+            <button onclick="exportDataToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-sm transition-all flex items-center gap-1.5">
+              <i data-feather="download" class="w-4 h-4"></i> Export Excel
+            </button>
           </div>
         </div>
 
-        <div class="table-responsive">
-          <table>
+        <!-- Metric Summary Bar -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 my-4 bg-slate-50 p-3 rounded-xl border border-slate-100">
+          <div>
+            <div class="text-[10px] uppercase font-bold text-slate-400">Total Transaksi</div>
+            <div id="dbCountText" class="text-sm font-bold text-slate-800">0 Order</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase font-bold text-slate-400">Total Omzet</div>
+            <div id="dbRevenueText" class="text-sm font-bold text-indigo-600">Rp 0</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase font-bold text-slate-400">Total HPP Modal</div>
+            <div id="dbHppText" class="text-sm font-bold text-amber-600">Rp 0</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase font-bold text-slate-400">Total Laba Bersih</div>
+            <div id="dbProfitText" class="text-sm font-bold text-emerald-600">Rp 0</div>
+          </div>
+        </div>
+
+        <!-- Tabel Database Transaksi (Revisi 5: Ada Kolom Edit) -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
             <thead>
-              <tr>
-                <th>Tanggal</th>
-                <th>No. Kuitansi</th>
-                <th>Nama Piutang</th>
-                <th>Nominal Piutang</th>
-                <th>Jumlah Angsuran</th>
-                <th>Sisa Piutang</th>
-                <th>Status</th>
-                <th>Keterangan</th>
-                <th style="text-align:center;">Aksi</th>
+              <tr class="bg-indigo-600 text-white font-bold">
+                <th class="p-3 rounded-l-lg">Tanggal</th>
+                <th class="p-3">Channel</th>
+                <th class="p-3">Order ID</th>
+                <th class="p-3">Produk</th>
+                <th class="p-3 text-center">Qty</th>
+                <th class="p-3 text-right">Omzet</th>
+                <th class="p-3 text-right">HPP Total</th>
+                <th class="p-3 text-right">Laba Bersih</th>
+                <th class="p-3 text-center">Status Order</th>
+                <th class="p-3 text-center rounded-r-lg">Aksi Edit / Hapus</th>
               </tr>
             </thead>
-            <tbody id="debtTableBody">
-              <!-- Dynamically populated -->
+            <tbody id="databaseTableBody" class="divide-y divide-slate-100">
+              <!-- Dynamic Rows -->
             </tbody>
-            <tfoot id="debtTableFoot"></tfoot>
           </table>
         </div>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <!-- TAB 7: PENGELUARAN OPERASIONAL -->
-  <div id="tab-pengeluaran" class="tab-content">
-    <div class="card-panel">
-      <div class="card-header">
-        <div class="card-title">💸 Catatan Pengeluaran Operasional Studio</div>
-        <button class="btn btn-sm btn-primary" onclick="openAddExpenseModal()">➕ Tambah Pengeluaran Baru</button>
+    <!-- ================= TAB 4: UTANG TOKO (Revisi 6: Tambahkan Fitur Edit di Utang Toko) ================= -->
+    <section id="tab-utang" class="tab-content space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Form Tambah / Edit Record Utang Toko -->
+        <div class="brand-card p-5 rounded-2xl">
+          <h2 class="font-bold text-base text-slate-900 mb-4 flex items-center gap-2">
+            <i data-feather="file-text" class="w-5 h-5 text-indigo-600"></i> Form Record Utang Toko
+          </h2>
+          <form id="formDebt" onsubmit="handleSaveDebt(event)" class="space-y-4">
+            <input type="hidden" id="debtEditId">
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Deskripsi Utang / Vendor</label>
+              <input type="text" id="debtName" required placeholder="Contoh: Utang Bahan Cetak Toko A" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Piutang / Utang</label>
+              <input type="date" id="debtDate" required class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Total Nominal Utang (Rp)</label>
+              <input type="number" id="debtAmount" required placeholder="Contoh: 1000000" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nominal Angsuran Terbayar (Rp)</label>
+              <input type="number" id="debtPaid" required placeholder="0" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Status Lunas</label>
+              <select id="debtStatus" required class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                <option value="Belum Lunas">Belum Lunas</option>
+                <option value="Lunas">Lunas</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Catatan Keterangan</label>
+              <input type="text" id="debtNotes" placeholder="Opsional" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+            </div>
+
+            <div class="flex gap-2 pt-2">
+              <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 px-4 rounded-lg shadow-sm transition-all flex items-center justify-center gap-1.5">
+                <i data-feather="save" class="w-4 h-4"></i> Simpan Record Utang
+              </button>
+              <button type="button" onclick="resetDebtForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs py-2.5 px-3 rounded-lg transition-all">
+                Batal
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Tabel Utang Toko (Revisi 6: Ada Fitur Edit) -->
+        <div class="lg:col-span-2 brand-card p-5 rounded-2xl overflow-hidden">
+          <div class="flex items-center justify-between mb-4 border-b border-slate-200 pb-3">
+            <div>
+              <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
+                <i data-feather="credit-card" class="w-5 h-5 text-indigo-600"></i> Daftar Record Utang Toko
+              </h2>
+              <p class="text-xs text-slate-500">Kelola kewajiban dan progress angsuran utang</p>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] font-bold text-slate-400 uppercase">Sisa Tagihan Utang</div>
+              <div id="totalRemainingDebtText" class="text-sm font-bold text-rose-600">Rp 0</div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-indigo-600 text-white font-bold">
+                  <th class="p-3 rounded-l-lg">Tanggal</th>
+                  <th class="p-3">Deskripsi / Vendor</th>
+                  <th class="p-3 text-right">Total Utang</th>
+                  <th class="p-3 text-right">Angsuran</th>
+                  <th class="p-3 text-right">Sisa Utang</th>
+                  <th class="p-3 text-center">Status</th>
+                  <!-- Revisi 6: Tombol Edit Disediakan -->
+                  <th class="p-3 text-center rounded-r-lg">Aksi Edit / Hapus</th>
+                </tr>
+              </thead>
+              <tbody id="debtTableBody" class="divide-y divide-slate-100">
+                <!-- Dynamic Rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
       </div>
-      <div class="table-responsive">
-        <table>
-          <thead>
-            <tr>
-              <th>Tanggal</th>
-              <th>Kategori Pengeluaran</th>
-              <th>Deskripsi / Detail</th>
-              <th>Jumlah (Rp)</th>
-              <th>PJ / Ditanggung</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="expensesTableBody">
-            <!-- Dynamically populated -->
-          </tbody>
-          <tfoot id="expensesTableFoot"></tfoot>
-        </table>
+    </section>
+
+    <!-- ================= TAB 5: MODAL & LAPORAN KEUANGAN (Revisi 7, 8, 9: Otomatisasi & Tombol PDF) ================= -->
+    <section id="tab-modal" class="tab-content space-y-6">
+      <div class="brand-card p-6 rounded-2xl">
+        
+        <!-- Filter Laporan Keuangan berdasarkan Periode -->
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-200 pb-4 mb-6">
+          <div>
+            <h2 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+              <i data-feather="pie-chart" class="w-5 h-5 text-indigo-600"></i> Laporan Keuangan & Rekap Bagi Hasil
+            </h2>
+            <p class="text-xs text-slate-500">Kalkulasi otomatis omzet, HPP, angsuran piutang, saving kas, dan dividen</p>
+          </div>
+
+          <div class="flex items-center gap-2 bg-slate-100 p-2 rounded-xl border border-slate-200 text-xs">
+            <span class="font-bold text-slate-600">Periode Laporan:</span>
+            <input type="date" id="repStartDate" onchange="calculateFinancialReport()" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs outline-none">
+            <span class="text-slate-400">s/d</span>
+            <input type="date" id="repEndDate" onchange="calculateFinancialReport()" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs outline-none">
+            <button onclick="calculateFinancialReport()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1 rounded-lg transition-all">
+              Hitung Laporan
+            </button>
+          </div>
+        </div>
+
+        <!-- Grid Ringkasan Laporan Otomatis -->
+        <!-- Revisi 7: Total Angsuran Piutang otomatis terkalkulasi -->
+        <!-- Revisi 8: Saving Kas otomatis terkalkulasi dari sisa pengeluaran/operasional -->
+        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-6">
+          
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div class="text-xs font-bold text-slate-500 uppercase">Total Omzet Penjualan</div>
+            <div id="repTotalRevenue" class="text-lg font-extrabold text-indigo-600 mt-1">Rp 0</div>
+            <div class="text-[10px] text-slate-400 mt-1">Pendapatan Kotor</div>
+          </div>
+
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div class="text-xs font-bold text-slate-500 uppercase">Total HPP / Modal</div>
+            <div id="repTotalHpp" class="text-lg font-extrabold text-amber-600 mt-1">Rp 0</div>
+            <div class="text-[10px] text-slate-400 mt-1">Bahan Cetak & Packing</div>
+          </div>
+
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div class="text-xs font-bold text-slate-500 uppercase">Laba Kotor Usaha</div>
+            <div id="repGrossProfit" class="text-lg font-extrabold text-emerald-600 mt-1">Rp 0</div>
+            <div class="text-[10px] text-slate-400 mt-1">Omzet - Total HPP</div>
+          </div>
+
+          <!-- Revisi 7: Form Total Angsuran Piutang Otomatis -->
+          <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-200">
+            <div class="text-xs font-bold text-indigo-700 uppercase">Total Angsuran Piutang (Otomatis)</div>
+            <div id="repTotalDebtPaid" class="text-lg font-extrabold text-indigo-900 mt-1">Rp 0</div>
+            <div class="text-[10px] text-indigo-500 mt-1">Terhitung dari transaksi angsuran utang toko</div>
+          </div>
+
+          <!-- Revisi 8: Fitur Saving Kas Otomatis -->
+          <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200">
+            <div class="text-xs font-bold text-emerald-700 uppercase">Saving Kas Operasional (Otomatis)</div>
+            <div id="repSavingKas" class="text-lg font-extrabold text-emerald-900 mt-1">Rp 0</div>
+            <div class="text-[10px] text-emerald-600 mt-1">Sisa kas untuk operasional toko</div>
+          </div>
+
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div class="text-xs font-bold text-slate-500 uppercase">Laba Bersih Siap Bagi Hasil</div>
+            <div id="repNetProfitShareable" class="text-lg font-extrabold text-slate-900 mt-1">Rp 0</div>
+            <div class="text-[10px] text-slate-400 mt-1">Setelah dipotong Saving Kas</div>
+          </div>
+
+          <div class="bg-purple-50 p-4 rounded-xl border border-purple-200">
+            <div class="text-xs font-bold text-purple-700 uppercase">Dividen Partner A (65%)</div>
+            <div id="repShareA" class="text-lg font-extrabold text-purple-900 mt-1">Rp 0</div>
+            <div class="text-[10px] text-purple-500 mt-1">Alokasi Keuntungan</div>
+          </div>
+
+          <div class="bg-purple-50 p-4 rounded-xl border border-purple-200">
+            <div class="text-xs font-bold text-purple-700 uppercase">Dividen Partner B (35%)</div>
+            <div id="repShareB" class="text-lg font-extrabold text-purple-900 mt-1">Rp 0</div>
+            <div class="text-[10px] text-purple-500 mt-1">Alokasi Keuntungan</div>
+          </div>
+
+        </div>
+
+        <!-- Tabel Rekapitulasi Laporan Keuangan (Disimpan/Tersedia) -->
+        <!-- Area Print PDF (Revisi 9) -->
+        <div id="print-area" class="border border-slate-200 rounded-xl overflow-hidden p-4 bg-white">
+          <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="font-bold text-sm text-slate-900">Rekapitulasi Ringkasan Laporan Keuangan</h3>
+              <p id="printPeriodeLabel" class="text-xs text-slate-500">Periode: Semua Tanggal</p>
+            </div>
+            <div class="text-right">
+              <div class="text-xs font-bold text-slate-800">BlissfulStudio System</div>
+              <div class="text-[10px] text-slate-400">Dicetak otomatis oleh sistem</div>
+            </div>
+          </div>
+
+          <table class="w-full text-xs text-left border-collapse mb-4">
+            <thead>
+              <tr class="bg-indigo-600 text-white font-bold">
+                <th class="p-2.5">Komponen Keuangan</th>
+                <th class="p-2.5 text-right">Nilai Nominal (Rp)</th>
+                <th class="p-2.5">Keterangan Kalkulasi</th>
+              </tr>
+            </thead>
+            <tbody id="reportSummaryTableBody" class="divide-y divide-slate-200">
+              <!-- Dynamic Report Rows -->
+            </tbody>
+          </table>
+
+          <!-- Revisi 9: Tombol Unduh Laporan PDF ditaruh di UJUNG KANAN BAWAH tabel laporan rekap keuangan yang sudah disave -->
+          <div class="flex justify-end pt-3 border-t border-slate-100 no-print">
+            <button onclick="downloadFinancialPDF()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs py-2.5 px-5 rounded-xl shadow-md transition-all flex items-center gap-2">
+              <i data-feather="file-text" class="w-4 h-4"></i> Unduh Laporan Keuangan (PDF)
+            </button>
+          </div>
+        </div>
+
       </div>
-    </div>
-  </div>
+    </section>
 
-  <!-- MODAL CONTAINERS -->
+    <!-- ================= TAB 6: ANALISA (Revisi 10, 11, 12: Nama Menu 'Analisa', Tanpa Bagi Hasil, Grafik Rekap Penjualan + Date Filter) ================= -->
+    <section id="tab-analisa" class="tab-content space-y-6">
+      <div class="brand-card p-6 rounded-2xl">
+        
+        <!-- Header Controls Grafik (Revisi 12: Grafik Rekap Penjualan dengan Filter Periode Tanggal ke Tanggal) -->
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-200 pb-4 mb-6">
+          <div>
+            <h2 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+              <i data-feather="bar-chart-2" class="w-5 h-5 text-indigo-600"></i> Analisa Trend & Rekap Penjualan Toko
+            </h2>
+            <p class="text-xs text-slate-500">Visualisasi dinamika omzet penjualan & laba bersih berdasarkan periode tanggal</p>
+          </div>
 
-  <!-- Modal 1: Edit Saldo Single -->
-  <div id="modalEditSaldoSingle" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div class="modal-title" id="editSaldoSingleTitle">Edit Saldo Toko</div>
-        <button class="modal-close" onclick="closeModal('modalEditSaldoSingle')">&times;</button>
+          <!-- Filter Tanggal Ke Tanggal untuk Grafik -->
+          <div class="flex items-center gap-2 bg-slate-100 p-2 rounded-xl border border-slate-200 text-xs">
+            <span class="font-bold text-slate-600">Periode Grafik:</span>
+            <input type="date" id="chartStartDate" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs outline-none">
+            <span class="text-slate-400">s/d</span>
+            <input type="date" id="chartEndDate" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs outline-none">
+            <button onclick="renderSalesTrendChart()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1 rounded-lg transition-all flex items-center gap-1">
+              <i data-feather="filter" class="w-3.5 h-3.5"></i> Update Grafik
+            </button>
+          </div>
+        </div>
+
+        <!-- Revisi 11: Grafik Proporsi Bagi Hasil DIHILANGKAN -->
+        <!-- Revisi 12: Grafik Rekap Penjualan DITAMPILKAN LAGI secara utuh dan responsif -->
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm min-h-[380px]">
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-4 flex items-center gap-2">
+            <i data-feather="trending-up" class="w-4 h-4 text-emerald-600"></i> Grafik Rekap Penjualan & Laba Harian
+          </h3>
+          <div class="relative w-full h-[320px]">
+            <canvas id="salesTrendChart"></canvas>
+          </div>
+        </div>
+
       </div>
-      <form id="formEditSaldoSingle" onsubmit="handleSaveSaldoSingle(event)">
-        <input type="hidden" id="editSaldoTargetKey">
-        <div class="form-group">
-          <label class="form-label">Nama Saldo</label>
-          <input type="text" id="editSaldoSingleLabel" class="form-control" readonly style="background:#22174d;">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Nominal Saldo Baru (Rp)</label>
-          <input type="number" id="editSaldoSingleAmount" class="form-control" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Catatan / Alasan Rekonsiliasi Update</label>
-          <input type="text" id="editSaldoSingleNotes" class="form-control" placeholder="Contoh: Penyesuaian pencairan Shopee..." required>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" onclick="closeModal('modalEditSaldoSingle')">Batal</button>
-          <button type="submit" class="btn btn-primary">💾 Simpan Update Saldo</button>
-        </div>
-      </form>
-    </div>
-  </div>
+    </section>
 
-  <!-- Modal 2: Edit Order -->
-  <div id="modalEditOrder" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div class="modal-title">Edit Transaksi Sales Order</div>
-        <button class="modal-close" onclick="closeModal('modalEditOrder')">&times;</button>
-      </div>
-      <form id="formEditOrder" onsubmit="handleSaveEditOrder(event)">
-        <input type="hidden" id="editOrderIdHidden">
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Tanggal Order</label>
-            <input type="date" id="editOrderDate" class="form-control" required>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Platform</label>
-            <select id="editOrderPlatform" class="form-control">
-              <option value="TikTok">TikTok Shop</option>
-              <option value="Shopee">Shopee</option>
-              <option value="Manual/Direct">Manual / Direct</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Order ID</label>
-          <input type="text" id="editOrderId" class="form-control" required>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Jenis Produk</label>
-            <select id="editOrderItemType" class="form-control" onchange="autoCalculateEditOrderCogs()">
-              <!-- Populated -->
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Jumlah (Qty)</label>
-            <input type="number" id="editOrderQty" class="form-control" min="1" required onchange="autoCalculateEditOrderCogs()" onkeyup="autoCalculateEditOrderCogs()">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Nilai Transaksi (Rp)</label>
-            <input type="number" id="editOrderAmount" class="form-control" required onchange="autoCalculateEditOrderCogs()" onkeyup="autoCalculateEditOrderCogs()">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Modal / COGS (Rp)</label>
-            <input type="number" id="editOrderCogs" class="form-control" required>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Status Order</label>
-            <select id="editOrderStatusOrder" class="form-control">
-              <option value="Selesai">Selesai</option>
-              <option value="Terkirim">Terkirim</option>
-              <option value="Sedang Transit">Sedang Transit</option>
-              <option value="Menunggu Pengiriman">Menunggu Pengiriman</option>
-              <option value="Dibatalkan">Dibatalkan</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Status Bayar</label>
-            <select id="editOrderStatusPay" class="form-control">
-              <option value="Lunas">Lunas</option>
-              <option value="Tertahan">Tertahan (Escrow)</option>
-              <option value="Diproses">Diproses Transfer</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Catatan</label>
-          <input type="text" id="editOrderNotes" class="form-control">
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" onclick="closeModal('modalEditOrder')">Batal</button>
-          <button type="submit" class="btn btn-primary">💾 Simpan Perubahan</button>
-        </div>
-      </form>
-    </div>
-  </div>
+  </main>
 
-  <!-- Modal 3: Add/Edit Settlement (REVISI 3: LINK OTOMATIS KE SALDO) -->
-  <div id="modalSettlement" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div class="modal-title" id="settlementModalTitle">Tambah / Edit Pencairan Saldo</div>
-        <button class="modal-close" onclick="closeModal('modalSettlement')">&times;</button>
-      </div>
-      <form id="formSettlement" onsubmit="handleSaveSettlement(event)">
-        <input type="hidden" id="settlementIdHidden">
-        <div class="form-group">
-          <label class="form-label">Tanggal Pencairan</label>
-          <input type="date" id="settlementDate" class="form-control" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">ID Pencairan / Ref No</label>
-          <input type="text" id="settlementRef" class="form-control" required placeholder="Contoh: SHP-WD-001">
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Platform Source</label>
-            <select id="settlementPlatform" class="form-control">
-              <option value="Shopee">Shopee</option>
-              <option value="TikTok">TikTok</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Bank Tujuan</label>
-            <input type="text" id="settlementBank" class="form-control" value="SeaBank (***8910)" required>
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Nominal Pencairan (Rp)</label>
-          <input type="number" id="settlementAmount" class="form-control" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Status Pencairan</label>
-          <select id="settlementStatus" class="form-control">
-            <option value="Selesai Masuk Rekening">Selesai Masuk Rekening</option>
-            <option value="Diproses">Diproses Transfer</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Catatan</label>
-          <input type="text" id="settlementNotes" class="form-control" placeholder="Pencairan otomatis ke rekening...">
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" onclick="closeModal('modalSettlement')">Batal</button>
-          <button type="submit" class="btn btn-primary">💾 Simpan & Update Saldo Toko</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal 4: Add/Edit Master Product -->
-  <div id="modalMasterProduct" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div class="modal-title" id="masterProductModalTitle">Tambah / Edit Master Jenis Produk</div>
-        <button class="modal-close" onclick="closeModal('modalMasterProduct')">&times;</button>
-      </div>
-      <form id="formMasterProduct" onsubmit="handleSaveMasterProduct(event)">
-        <input type="hidden" id="productIdHidden">
-        <div class="form-group">
-          <label class="form-label">Nama Jenis Produk</label>
-          <input type="text" id="productName" class="form-control" required placeholder="Contoh: Poster A5">
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">HPP Cetak (Rp)</label>
-            <input type="number" id="productHpp" class="form-control" required>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Biaya Packing (Rp)</label>
-            <input type="number" id="productPacking" class="form-control" required>
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Estimasi Harga Jual (Rp)</label>
-          <input type="number" id="productPrice" class="form-control" required>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" onclick="closeModal('modalMasterProduct')">Batal</button>
-          <button type="submit" class="btn btn-primary">💾 Simpan Jenis Produk</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal 5: Add/Edit Stock -->
-  <div id="modalStock" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div class="modal-title" id="stockModalTitle">Tambah / Edit Material Stok</div>
-        <button class="modal-close" onclick="closeModal('modalStock')">&times;</button>
-      </div>
-      <form id="formStock" onsubmit="handleSaveStock(event)">
-        <input type="hidden" id="stockIdHidden">
-        <div class="form-group">
-          <label class="form-label">Nama Material / Bahan</label>
-          <input type="text" id="stockName" class="form-control" required placeholder="Contoh: Kertas Art Carton A5">
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Jumlah Stok Sisa</label>
-            <input type="number" id="stockQty" class="form-control" required>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Satuan</label>
-            <input type="text" id="stockUnit" class="form-control" placeholder="lembar, pcs, box..." required>
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Minimal Warning Stok</label>
-          <input type="number" id="stockMin" class="form-control" value="10" required>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" onclick="closeModal('modalStock')">Batal</button>
-          <button type="submit" class="btn btn-primary">💾 Simpan Stok Material</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal 6: Add/Edit Setoran Modal Investor -->
-  <div id="modalCapital" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div class="modal-title" id="capitalModalTitle">Tambah / Edit Setoran Modal</div>
-        <button class="modal-close" onclick="closeModal('modalCapital')">&times;</button>
-      </div>
-      <form id="formCapital" onsubmit="handleSaveCapital(event)">
-        <input type="hidden" id="capitalIdHidden">
-        <div class="form-group">
-          <label class="form-label">Tanggal Setoran</label>
-          <input type="date" id="capitalDate" class="form-control" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Penanam Modal / Pemilik</label>
-          <select id="capitalInvestor" class="form-control">
-            <option value="Rama">Rama</option>
-            <option value="Rizqi">Rizqi</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Jumlah Setoran (Rp)</label>
-          <input type="number" id="capitalAmount" class="form-control" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Keterangan / Tujuan</label>
-          <input type="text" id="capitalNotes" class="form-control" placeholder="Contoh: Modal Operasional Awal">
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" onclick="closeModal('modalCapital')">Batal</button>
-          <button type="submit" class="btn btn-primary">💾 Simpan Setoran Modal</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal 7: Add/Edit Angsuran Piutang (REVISI 6 & 7: AUTO KUITANSI, NOMINAL AWAL, DROPDOWN CATATAN) -->
-  <div id="modalDebtPayment" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div class="modal-title" id="debtModalTitle">Tambah / Edit Angsuran Piutang</div>
-        <button class="modal-close" onclick="closeModal('modalDebtPayment')">&times;</button>
-      </div>
-      <form id="formDebtPayment" onsubmit="handleSaveDebtPayment(event)">
-        <input type="hidden" id="debtIdHidden">
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Tanggal Angsuran</label>
-            <input type="date" id="debtDate" class="form-control" required>
-          </div>
-          <div class="form-group">
-            <label class="form-label">No. Kuitansi / Ref (Otomatis)</label>
-            <input type="text" id="debtRef" class="form-control" required readonly style="background:#22174d; color:#fde047; font-weight:700;">
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Nama Piutang / Debitur (Penerima)</label>
-          <input type="text" id="debtName" class="form-control" placeholder="Contoh: Piutang Cetakan X / Nama Klien" required>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Total Nominal Piutang Awal (Rp)</label>
-            <input type="number" id="debtTotalPiutang" class="form-control" placeholder="Contoh: 500000" required>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Jumlah Angsuran Ini (Rp)</label>
-            <input type="number" id="debtAmount" class="form-control" placeholder="Contoh: 150000" required>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Keterangan / Catatan Angsuran</label>
-            <select id="debtNotes" class="form-control">
-              <option value="Angsuran - 1">Angsuran - 1</option>
-              <option value="Angsuran - 2">Angsuran - 2</option>
-              <option value="Angsuran - 3">Angsuran - 3</option>
-              <option value="Angsuran - 4">Angsuran - 4</option>
-              <option value="Angsuran - 5">Angsuran - 5</option>
-              <option value="Angsuran - 6">Angsuran - 6</option>
-              <option value="Pelunasan Akhir">Pelunasan Akhir</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Status Pembayaran</label>
-            <select id="debtStatus" class="form-control">
-              <option value="Sebagian">Sebagian</option>
-              <option value="Lunas">Lunas</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" onclick="closeModal('modalDebtPayment')">Batal</button>
-          <button type="submit" class="btn btn-primary">💾 Simpan Data Piutang</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal 8: Add/Edit Expense -->
-  <div id="modalExpense" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div class="modal-title" id="expenseModalTitle">Tambah / Edit Pengeluaran Operasional</div>
-        <button class="modal-close" onclick="closeModal('modalExpense')">&times;</button>
-      </div>
-      <form id="formExpense" onsubmit="handleSaveExpense(event)">
-        <input type="hidden" id="expenseIdHidden">
-        <div class="form-group">
-          <label class="form-label">Tanggal Pengeluaran</label>
-          <input type="date" id="expenseDate" class="form-control" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Kategori Pengeluaran</label>
-          <select id="expenseCategory" class="form-control">
-            <option value="Internet & Utilitas">Internet & Utilitas</option>
-            <option value="Iklan & Marketing">Iklan & Marketing</option>
-            <option value="Transportasi & Logistik">Transportasi & Logistik</option>
-            <option value="Konsumsi & Operasional Studio">Konsumsi & Operasional Studio</option>
-            <option value="Lain-lain">Lain-lain</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Deskripsi / Detail Pengeluaran</label>
-          <input type="text" id="expenseDesc" class="form-control" placeholder="Contoh: Langganan WiFi November" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Jumlah Pengeluaran (Rp)</label>
-          <input type="number" id="expenseAmount" class="form-control" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Penanggung Jawab / Ditanggung</label>
-          <select id="expensePj" class="form-control">
-            <option value="Kas Studio">Kas Studio</option>
-            <option value="Rama">Rama</option>
-            <option value="Rizqi">Rizqi</option>
-          </select>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" onclick="closeModal('modalExpense')">Batal</button>
-          <button type="submit" class="btn btn-primary">💾 Simpan Pengeluaran</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Printable Receipt Modal -->
-  <div id="modalPrintReceipt" class="modal-backdrop">
-    <div class="modal-box" style="max-width:480px; background:#fff; color:#000;">
-      <div class="modal-header" style="border-bottom:1px solid #ccc;">
-        <div class="modal-title" style="color:#000;">🖨️ Cetak Struk / Kuitansi</div>
-        <button class="modal-close" style="color:#000;" onclick="closeModal('modalPrintReceipt')">&times;</button>
-      </div>
-      <div id="printableReceiptArea">
-        <!-- Generated Dynamically -->
-      </div>
-      <div class="modal-footer" style="border-top:1px solid #ccc;">
-        <button type="button" class="btn btn-secondary" style="color:#000; background:#e2e8f0;" onclick="closeModal('modalPrintReceipt')">Tutup</button>
-        <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Print Sekarang</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- REVISI FOOTER UTAMA APLIKASI -->
-  <footer class="app-footer">
-    <div class="footer-content">
-      <p>© 2026 <strong>BlissfulStudio</strong> • System POS, Financial & Profit Sharing Management</p>
-      <p style="font-size: 0.75rem; color: var(--text-muted);">Partner Profit Share: Rama (65%) & Rizqi (35%) • Versi 5.1 Pro</p>
-    </div>
-  </footer>
-
+  <!-- JAVASCRIPT LOGIC (REVISI LENGKAP SOSIALISASI FITUR & PERSISTENSI LOCALSTORAGE) -->
   <script>
-    // INITIAL APP STATE & DATA
-    const DEFAULT_PRODUCTS = [
-      { id: 'PROD-001', name: 'Poster A5', hpp: 10000, packing: 1675, price: 15000 },
-      { id: 'PROD-002', name: 'Poster A6', hpp: 5000, packing: 1000, price: 8000 },
-      { id: 'PROD-003', name: 'Photocard Pack', hpp: 7500, packing: 1200, price: 12000 },
-      { id: 'PROD-004', name: 'Sticker Sheet', hpp: 3500, packing: 800, price: 6000 }
+    // Global State Store
+    let products = JSON.parse(localStorage.getItem('bs_products')) || [
+      { id: 1, name: 'Poster A5', hpp: 1500, packing: 500, price: 5000 },
+      { id: 2, name: 'Photocard Pack', hpp: 2000, packing: 500, price: 7500 },
+      { id: 3, name: 'Sticker Set', hpp: 1000, packing: 300, price: 4000 }
     ];
 
-    const DEFAULT_STOCKS = [
-      { id: 'STK-001', name: 'Kertas Art Carton A5', qty: 350, unit: 'lembar', min: 50 },
-      { id: 'STK-002', name: 'Kertas Art Carton A6', qty: 500, unit: 'lembar', min: 100 },
-      { id: 'STK-003', name: 'Plastik Packing OPP', qty: 240, unit: 'pcs', min: 40 },
-      { id: 'STK-004', name: 'Bubble Wrap Box', qty: 15, unit: 'roll', min: 3 }
+    let transactions = JSON.parse(localStorage.getItem('bs_transactions')) || [
+      { id: 'ORD-101', date: '2026-12-01', channel: 'TikTok/Tokopedia', productName: 'Poster A5', qty: 10, revenue: 50000, hppTotal: 20000, profit: 30000, orderStatus: 'Selesai', paymentStatus: 'Lunas', notes: 'Pesan reguler' },
+      { id: 'ORD-102', date: '2026-12-03', channel: 'Shopee', productName: 'Photocard Pack', qty: 5, revenue: 37500, hppTotal: 12500, profit: 25000, orderStatus: 'Transit', paymentStatus: 'Lunas', notes: 'Resi keluar' },
+      { id: 'ORD-103', date: '2026-12-05', channel: 'Threads/Direct', productName: 'Sticker Set', qty: 8, revenue: 32000, hppTotal: 10400, profit: 21600, orderStatus: 'Terkirim', paymentStatus: 'Lunas', notes: 'Pengiriman via ekspedisi' }
     ];
 
-    const DEFAULT_CAPITALS = [
-      { id: 'CAP-001', date: '2026-11-01', investor: 'Rama', amount: 1000000, notes: 'Setoran Modal Operasional Awal' },
-      { id: 'CAP-002', date: '2026-11-01', investor: 'Rizqi', amount: 500000, notes: 'Setoran Modal Operasional Awal' }
+    let debts = JSON.parse(localStorage.getItem('bs_debts')) || [
+      { id: 1, name: 'Utang Kertas Cetak A5', date: '2026-11-20', amount: 500000, paid: 200000, remaining: 300000, status: 'Belum Lunas', notes: 'Vendor Kertas' }
     ];
 
-    const DEFAULT_DEBTS = [
-      { id: 'DEBT-001', date: '2026-11-15', ref: 'KUT-001', name: 'Kelebihan Modal Vendor', totalPiutang: 500000, amount: 150000, status: 'Sebagian', notes: 'Angsuran - 1' },
-      { id: 'DEBT-002', date: '2026-12-01', ref: 'KUT-002', name: 'Kelebihan Modal Vendor', totalPiutang: 500000, amount: 150000, status: 'Sebagian', notes: 'Angsuran - 2' }
-    ];
+    let activeTab = 'produk';
+    let chartInstance = null;
 
-    const DEFAULT_EXPENSES = [
-      { id: 'EXP-001', date: '2026-11-10', category: 'Internet & Utilitas', desc: 'WiFi Studio & Listrik', amount: 120000, pj: 'Kas Studio' },
-      { id: 'EXP-002', date: '2026-11-20', category: 'Iklan & Marketing', desc: 'Promosi Threads & TikTok', amount: 85000, pj: 'Rizqi' }
-    ];
-
-    const DEFAULT_SALDO = {
-      shopeePencairan: 641361,
-      shopeeTertahan: 9752,
-      tiktokTertahan: 145904,
-      totalSaldo: 1188712
-    };
-
-    const DEFAULT_SALDO_HISTORY = [
-      { id: 'HIS-001', time: '2026-11-30 18:30', category: 'Shopee Pencairan', before: 0, after: 641361, notes: 'Rekonsiliasi awal SeaBank' },
-      { id: 'HIS-002', time: '2026-11-30 18:35', category: 'Dana Tertahan TikTok', before: 0, after: 145904, notes: 'Rekonsiliasi TikTok Shop' }
-    ];
-
-    const DEFAULT_SETTLEMENTS = [
-      { id: 'SET-001', date: '2026-11-30', ref: 'SHP-WD-001', platform: 'Shopee', bank: 'SeaBank (***8910)', amount: 641361, status: 'Selesai Masuk Rekening', notes: 'Pencairan Dana Otomatis' }
-    ];
-
-    const DEFAULT_SALES = [
-      { id: 'ORD-001', date: '2026-11-03', orderId: '586934987636835667', platform: 'TikTok', item: 'Poster A5', qty: 1, amount: 14946, cogs: 11675, gross: 4946, net: 3271, statusOrder: 'Selesai', statusPay: 'Lunas', notes: '' },
-      { id: 'ORD-002', date: '2026-11-05', orderId: '586940112234001921', platform: 'TikTok', item: 'Poster A6', qty: 2, amount: 16000, cogs: 12000, gross: 4000, net: 4000, statusOrder: 'Selesai', statusPay: 'Lunas', notes: '' },
-      { id: 'ORD-003', date: '2026-11-30', orderId: 'SPXID06945570952B', platform: 'Shopee', item: 'Photocard Pack', qty: 1, amount: 9752, cogs: 8700, gross: 1052, net: 1052, statusOrder: 'Sedang Transit', statusPay: 'Tertahan', notes: 'Resi SPXID069' },
-      { id: 'ORD-004', date: '2026-12-02', orderId: '587518527989647200', platform: 'TikTok', item: 'Poster A5', qty: 1, amount: 15865, cogs: 11675, gross: 5865, net: 4190, statusOrder: 'Terkirim', statusPay: 'Tertahan', notes: '' }
-    ];
-
-    // STATE HOLDERS
-    let products = JSON.parse(localStorage.getItem('blissful_products')) || DEFAULT_PRODUCTS;
-    let stocks = JSON.parse(localStorage.getItem('blissful_stocks')) || DEFAULT_STOCKS;
-    let capitals = JSON.parse(localStorage.getItem('blissful_capitals')) || DEFAULT_CAPITALS;
-    let debts = JSON.parse(localStorage.getItem('blissful_debts')) || DEFAULT_DEBTS;
-    let expenses = JSON.parse(localStorage.getItem('blissful_expenses')) || DEFAULT_EXPENSES;
-    let saldo = JSON.parse(localStorage.getItem('blissful_saldo')) || DEFAULT_SALDO;
-    let saldoHistory = JSON.parse(localStorage.getItem('blissful_saldo_history')) || DEFAULT_SALDO_HISTORY;
-    let settlements = JSON.parse(localStorage.getItem('blissful_settlements')) || DEFAULT_SETTLEMENTS;
-    let sales = JSON.parse(localStorage.getItem('blissful_sales')) || DEFAULT_SALES;
-
-    // Chart Instances Holder
-    let chartOmsetLabaInstance = null;
-    let chartPlatformShareInstance = null;
-    let chartProductVolumeInstance = null;
-    let chartExpenseBreakdownInstance = null;
-
-    function saveState() {
-      localStorage.setItem('blissful_products', JSON.stringify(products));
-      localStorage.setItem('blissful_stocks', JSON.stringify(stocks));
-      localStorage.setItem('blissful_capitals', JSON.stringify(capitals));
-      localStorage.setItem('blissful_debts', JSON.stringify(debts));
-      localStorage.setItem('blissful_expenses', JSON.stringify(expenses));
-      localStorage.setItem('blissful_saldo', JSON.stringify(saldo));
-      localStorage.setItem('blissful_saldo_history', JSON.stringify(saldoHistory));
-      localStorage.setItem('blissful_settlements', JSON.stringify(settlements));
-      localStorage.setItem('blissful_sales', JSON.stringify(sales));
+    // Save Data to LocalStorage
+    function saveData() {
+      localStorage.setItem('bs_products', JSON.stringify(products));
+      localStorage.setItem('bs_transactions', JSON.stringify(transactions));
+      localStorage.setItem('bs_debts', JSON.stringify(debts));
     }
 
-    // FORMATTERS
-    function formatRp(num) {
-      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
-    }
+    // Initialize App
+    document.addEventListener('DOMContentLoaded', () => {
+      feather.replace();
+      
+      // Set Default Dates
+      const today = new Date().toISOString().split('T')[0];
+      const firstDayOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
 
-    function closeModal(modalId) {
-      document.getElementById(modalId).classList.remove('active');
-    }
+      document.getElementById('txDate').value = today;
+      document.getElementById('debtDate').value = today;
+      document.getElementById('filterStartDate').value = firstDayOfMonth;
+      document.getElementById('filterEndDate').value = today;
+      document.getElementById('repStartDate').value = firstDayOfMonth;
+      document.getElementById('repEndDate').value = today;
+      document.getElementById('chartStartDate').value = firstDayOfMonth;
+      document.getElementById('chartEndDate').value = today;
 
-    function switchTab(tabKey) {
-      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      // Initial Render
+      renderProducts();
+      updateTxProductDropdown();
+      renderDatabaseTable();
+      renderDebts();
+      calculateFinancialReport();
+      switchTab('produk');
+    });
 
-      event.currentTarget.classList.add('active');
-      document.getElementById('tab-' + tabKey).classList.add('active');
+    // Switch Navigation Tabs
+    function switchTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('nav-btn-active'));
 
-      if (tabKey === 'dashboard') renderDashboard();
-      if (tabKey === 'pos') { populateProductDropdowns(); renderPosOrdersTable(); }
-      if (tabKey === 'cashflow') renderCashflowTables();
-      if (tabKey === 'analisa') renderAnalisaPage();
-      if (tabKey === 'produk') renderProductTables();
-      if (tabKey === 'modal') renderCapitalAndDebtTables();
-      if (tabKey === 'pengeluaran') renderExpensesTable();
-    }
+      const selectedTab = document.getElementById(`tab-${tabId}`);
+      const selectedNav = document.getElementById(`nav-${tabId}`);
 
-    // --- DASHBOARD LOGIC ---
-    function renderDashboard() {
-      const period = document.getElementById('dashPeriodFilter').value;
+      if (selectedTab) selectedTab.classList.remove('hidden');
+      if (selectedNav) selectedNav.classList.add('nav-btn-active');
 
-      let filteredSales = sales;
-      let filteredExpenses = expenses;
-
-      if (period !== 'ALL') {
-        filteredSales = sales.filter(s => s.date.startsWith(period));
-        filteredExpenses = expenses.filter(e => e.date.startsWith(period));
+      if (tabId === 'analisa') {
+        setTimeout(() => renderSalesTrendChart(), 100);
       }
-
-      // Update Saldo Cards
-      document.getElementById('cardShopeePencairan').textContent = formatRp(saldo.shopeePencairan);
-      document.getElementById('cardShopeeTertahan').textContent = formatRp(saldo.shopeeTertahan);
-      document.getElementById('cardTiktokTertahan').textContent = formatRp(saldo.tiktokTertahan);
-      document.getElementById('cardTotalSaldo').textContent = formatRp(saldo.totalSaldo);
-
-      // Financials Calculation
-      const totalOmset = filteredSales.reduce((acc, s) => acc + (s.amount || 0), 0);
-      const totalCogs = filteredSales.reduce((acc, s) => acc + (s.cogs || 0), 0);
-      const grossProfit = totalOmset - totalCogs;
-      const totalExpenses = filteredExpenses.reduce((acc, e) => acc + (e.amount || 0), 0);
-      const netProfit = grossProfit - totalExpenses;
-
-      const shareRama = Math.max(0, Math.round(netProfit * 0.65));
-      const shareRizqi = Math.max(0, Math.round(netProfit * 0.35));
-
-      document.getElementById('dashOmset').textContent = formatRp(totalOmset);
-      document.getElementById('dashCogs').textContent = formatRp(totalCogs);
-      document.getElementById('dashGross').textContent = formatRp(grossProfit);
-      document.getElementById('dashPengeluaran').textContent = formatRp(totalExpenses);
-      document.getElementById('dashNet').textContent = formatRp(netProfit);
-
-      document.getElementById('dashShareRama').textContent = formatRp(shareRama);
-      document.getElementById('dashShareRizqi').textContent = formatRp(shareRizqi);
-
-      // Render Saldo History Table
-      const historyBody = document.getElementById('saldoHistoryTableBody');
-      historyBody.innerHTML = '';
-      if (saldoHistory.length === 0) {
-        historyBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Belum ada riwayat update saldo.</td></tr>`;
-      } else {
-        saldoHistory.forEach(h => {
-          historyBody.innerHTML += `
-            <tr>
-              <td>${h.time}</td>
-              <td><span class="badge badge-purple">${h.category}</span></td>
-              <td>${formatRp(h.before)}</td>
-              <td><strong style="color:#34d399;">${formatRp(h.after)}</strong></td>
-              <td>${h.notes || '-'}</td>
-              <td>
-                <button class="btn btn-sm btn-danger" onclick="deleteSaldoHistory('${h.id}')">🗑️ Hapus</button>
-              </td>
-            </tr>
-          `;
-        });
+      if (tabId === 'modal') {
+        calculateFinancialReport();
       }
+      feather.replace();
     }
 
-    function openEditSaldoSingleModal(targetKey) {
-      document.getElementById('editSaldoTargetKey').value = targetKey;
-      let label = '';
-      let val = 0;
-      if (targetKey === 'shopeePencairan') { label = 'Shopee Pencairan (SeaBank)'; val = saldo.shopeePencairan; }
-      else if (targetKey === 'shopeeTertahan') { label = 'Dana Tertahan Shopee (SPX/Pengiriman)'; val = saldo.shopeeTertahan; }
-      else if (targetKey === 'tiktokTertahan') { label = 'Dana Tertahan TikTok Shop'; val = saldo.tiktokTertahan; }
-      else if (targetKey === 'totalSaldo') { label = 'Total Akumulasi Saldo Masuk Toko'; val = saldo.totalSaldo; }
+    // ================= 1. KATALOG PRODUK LOGIC =================
+    function renderProducts() {
+      const tbody = document.getElementById('productTableBody');
+      tbody.innerHTML = '';
+      document.getElementById('productCountBadge').innerText = `${products.length} Produk`;
 
-      document.getElementById('editSaldoSingleLabel').value = label;
-      document.getElementById('editSaldoSingleAmount').value = val;
-      document.getElementById('editSaldoSingleNotes').value = '';
-      document.getElementById('modalEditSaldoSingle').classList.add('active');
-    }
-
-    function handleSaveSaldoSingle(e) {
-      e.preventDefault();
-      const targetKey = document.getElementById('editSaldoTargetKey').value;
-      const newAmount = Number(document.getElementById('editSaldoSingleAmount').value);
-      const notes = document.getElementById('editSaldoSingleNotes').value;
-
-      const prevAmount = saldo[targetKey] || 0;
-      saldo[targetKey] = newAmount;
-
-      if (targetKey !== 'totalSaldo') {
-        saldo.totalSaldo = (saldo.shopeePencairan || 0) + (saldo.shopeeTertahan || 0) + (saldo.tiktokTertahan || 0);
-      }
-
-      const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 16);
-      let catLabel = document.getElementById('editSaldoSingleLabel').value;
-      saldoHistory.unshift({
-        id: 'HIS-' + Date.now(),
-        time: nowStr,
-        category: catLabel,
-        before: prevAmount,
-        after: newAmount,
-        notes: notes
-      });
-
-      saveState();
-      closeModal('modalEditSaldoSingle');
-      renderDashboard();
-    }
-
-    function deleteSaldoHistory(id) {
-      if (confirm('Hapus log riwayat update saldo ini?')) {
-        saldoHistory = saldoHistory.filter(h => h.id !== id);
-        saveState();
-        renderDashboard();
-      }
-    }
-
-    // --- POS KASIR LOGIC ---
-    function populateProductDropdowns() {
-      const selectNew = document.getElementById('orderItemType');
-      const selectEdit = document.getElementById('editOrderItemType');
-
-      let options = `<option value="">-- Pilih Jenis Produk --</option>`;
-      products.forEach(p => {
-        options += `<option value="${p.name}" data-hpp="${p.hpp}" data-packing="${p.packing}" data-price="${p.price}">${p.name} (HPP: ${formatRp(p.hpp + p.packing)})</option>`;
-      });
-
-      selectNew.innerHTML = options;
-      selectEdit.innerHTML = options;
-
-      const qBody = document.getElementById('quickHppTableBody');
-      qBody.innerHTML = '';
-      products.forEach(p => {
-        qBody.innerHTML += `
-          <tr>
-            <td><strong>${p.name}</strong></td>
-            <td>${formatRp(p.hpp)}</td>
-            <td>${formatRp(p.packing)}</td>
-            <td><strong style="color:#34d399">${formatRp(p.hpp + p.packing)}</strong></td>
-          </tr>
+      products.forEach((prod, index) => {
+        const totalHpp = prod.hpp + prod.packing;
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition-colors';
+        tr.innerHTML = `
+          <td class="p-3 font-bold text-slate-800">${prod.name}</td>
+          <td class="p-3 text-right">Rp ${prod.hpp.toLocaleString('id-ID')}</td>
+          <td class="p-3 text-right">Rp ${prod.packing.toLocaleString('id-ID')}</td>
+          <td class="p-3 text-right font-bold text-amber-600">Rp ${totalHpp.toLocaleString('id-ID')}</td>
+          <td class="p-3 text-right font-bold text-indigo-600">Rp ${prod.price.toLocaleString('id-ID')}</td>
+          <td class="p-3 text-center">
+            <div class="flex items-center justify-center gap-1">
+              <button onclick="editProduct(${index})" class="p-1 text-indigo-600 hover:bg-indigo-50 rounded" title="Edit">
+                <i data-feather="edit" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="deleteProduct(${index})" class="p-1 text-rose-600 hover:bg-rose-50 rounded" title="Hapus">
+                <i data-feather="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </td>
         `;
+        tbody.appendChild(tr);
+      });
+      feather.replace();
+    }
+
+    function handleSaveProduct(e) {
+      e.preventDefault();
+      const editId = document.getElementById('prodEditId').value;
+      const name = document.getElementById('prodName').value.trim();
+      const hpp = parseFloat(document.getElementById('prodHpp').value) || 0;
+      const packing = parseFloat(document.getElementById('prodPacking').value) || 0;
+      const price = parseFloat(document.getElementById('prodPrice').value) || 0;
+
+      if (editId) {
+        const idx = products.findIndex(p => p.id == editId);
+        if (idx !== -1) {
+          products[idx] = { id: Number(editId), name, hpp, packing, price };
+        }
+      } else {
+        products.push({ id: Date.now(), name, hpp, packing, price });
+      }
+
+      saveData();
+      renderProducts();
+      updateTxProductDropdown();
+      resetProductForm();
+    }
+
+    function editProduct(index) {
+      const p = products[index];
+      document.getElementById('prodEditId').value = p.id;
+      document.getElementById('prodName').value = p.name;
+      document.getElementById('prodHpp').value = p.hpp;
+      document.getElementById('prodPacking').value = p.packing;
+      document.getElementById('prodPrice').value = p.price;
+    }
+
+    function deleteProduct(index) {
+      if (confirm(`Hapus produk "${products[index].name}" dari katalog?`)) {
+        products.splice(index, 1);
+        saveData();
+        renderProducts();
+        updateTxProductDropdown();
+      }
+    }
+
+    function resetProductForm() {
+      document.getElementById('formProduct').reset();
+      document.getElementById('prodEditId').value = '';
+    }
+
+    function updateTxProductDropdown() {
+      const select = document.getElementById('txProduct');
+      select.innerHTML = '<option value="">-- Pilih Produk Katalog --</option>';
+      products.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.name;
+        opt.textContent = `${p.name} (HPP: Rp ${(p.hpp + p.packing).toLocaleString('id-ID')})`;
+        select.appendChild(opt);
       });
     }
 
-    function autoCalculateOrderCogs() {
-      const select = document.getElementById('orderItemType');
-      const selectedOption = select.options[select.selectedIndex];
-      const qty = Number(document.getElementById('orderQty').value || 1);
-
-      if (selectedOption && selectedOption.dataset.hpp) {
-        const unitHpp = Number(selectedOption.dataset.hpp);
-        const unitPacking = Number(selectedOption.dataset.packing);
-        const totalCogs = (unitHpp + unitPacking) * qty;
-        document.getElementById('orderCogs').value = totalCogs;
-
-        const price = Number(selectedOption.dataset.price || 0);
-        if (price > 0 && !document.getElementById('orderAmount').value) {
-          document.getElementById('orderAmount').value = price * qty;
-        }
+    // ================= 2. TRANSAKSI LOGIC (Revisi 2 & 3) =================
+    function autoFillProductData() {
+      const selectedName = document.getElementById('txProduct').value;
+      const prod = products.find(p => p.name === selectedName);
+      if (prod) {
+        const qty = parseInt(document.getElementById('txQty').value, 10) || 1;
+        document.getElementById('txRevenue').value = prod.price * qty;
+        document.getElementById('txHppTotal').value = (prod.hpp + prod.packing) * qty;
       }
     }
 
-    function autoCalculateEditOrderCogs() {
-      const select = document.getElementById('editOrderItemType');
-      const selectedOption = select.options[select.selectedIndex];
-      const qty = Number(document.getElementById('editOrderQty').value || 1);
-
-      if (selectedOption && selectedOption.dataset.hpp) {
-        const unitHpp = Number(selectedOption.dataset.hpp);
-        const unitPacking = Number(selectedOption.dataset.packing);
-        document.getElementById('editOrderCogs').value = (unitHpp + unitPacking) * qty;
-      }
+    function calculateTxTotals() {
+      autoFillProductData();
     }
 
-    function handleSaveOrder(e) {
+    function handleSaveTransaction(e) {
       e.preventDefault();
-      const date = document.getElementById('orderDate').value;
-      const platform = document.getElementById('orderPlatform').value;
-      const orderId = document.getElementById('orderId').value;
-      const item = document.getElementById('orderItemType').value || 'Merchandise';
-      const qty = Number(document.getElementById('orderQty').value || 1);
-      const amount = Number(document.getElementById('orderAmount').value || 0);
-      const cogs = Number(document.getElementById('orderCogs').value || 0);
-      const statusOrder = document.getElementById('orderStatusOrder').value;
-      const statusPay = document.getElementById('orderStatusPay').value;
-      const notes = document.getElementById('orderNotes').value;
+      const editId = document.getElementById('txEditId').value;
+      const date = document.getElementById('txDate').value;
+      const channel = document.getElementById('txChannel').value;
+      const orderId = document.getElementById('txOrderId').value.trim();
+      const productName = document.getElementById('txProduct').value;
+      const qty = parseInt(document.getElementById('txQty').value, 10);
+      const revenue = parseFloat(document.getElementById('txRevenue').value) || 0;
+      const hppTotal = parseFloat(document.getElementById('txHppTotal').value) || 0;
+      const orderStatus = document.getElementById('txOrderStatus').value; // Opsi: Transit, Terkirim, Belum dibayar, Dibatalkan, Selesai
+      const paymentStatus = document.getElementById('txPaymentStatus').value;
+      const notes = document.getElementById('txNotes').value.trim();
 
-      const gross = amount - cogs;
-      const net = gross;
+      const profit = revenue - hppTotal;
 
-      const newSales = {
-        id: 'ORD-' + Date.now(),
-        date, orderId, platform, item, qty, amount, cogs, gross, net, statusOrder, statusPay, notes
-      };
-
-      sales.unshift(newSales);
-      saveState();
-
-      document.getElementById('formNewOrder').reset();
-      document.getElementById('orderDate').valueAsDate = new Date();
-      renderPosOrdersTable();
-
-      if (confirm('Orderan berhasil disimpan! Cetak Struk/Nota sekarang?')) {
-        printReceipt(newSales.id);
+      if (editId) {
+        const idx = transactions.findIndex(t => t.id === editId);
+        if (idx !== -1) {
+          transactions[idx] = { id: editId, date, channel, productName, qty, revenue, hppTotal, profit, orderStatus, paymentStatus, notes };
+        }
+      } else {
+        transactions.unshift({ id: orderId || `ORD-${Date.now()}`, date, channel, productName, qty, revenue, hppTotal, profit, orderStatus, paymentStatus, notes });
       }
+
+      saveData();
+      renderDatabaseTable();
+      calculateFinancialReport();
+      resetTxForm();
+      switchTab('data'); // Pindah ke tab Data setelah simpan
     }
 
-    function renderPosOrdersTable() {
-      const tbody = document.getElementById('posOrdersTableBody');
-      const tfoot = document.getElementById('posOrdersTableFoot');
+    function resetTxForm() {
+      document.getElementById('formTransaction').reset();
+      document.getElementById('txEditId').value = '';
+      document.getElementById('txDate').value = new Date().toISOString().split('T')[0];
+    }
+
+    // ================= 3. DATABASE TRANSAKSI (Revisi 4 & 5: Search & Edit & Export Excel) =================
+    function renderDatabaseTable() {
+      const tbody = document.getElementById('databaseTableBody');
       tbody.innerHTML = '';
 
-      let sumQty = 0, sumAmount = 0, sumCogs = 0, sumNet = 0;
+      const startDate = document.getElementById('filterStartDate').value;
+      const endDate = document.getElementById('filterEndDate').value;
+      const keyword = document.getElementById('searchKeyword').value.toLowerCase().trim();
 
-      if (sales.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--text-muted)">Belum ada data transaksi order.</td></tr>`;
-        tfoot.innerHTML = '';
+      let filtered = transactions.filter(t => {
+        const matchDate = (!startDate || t.date >= startDate) && (!endDate || t.date <= endDate);
+        const matchKeyword = !keyword || 
+          t.id.toLowerCase().includes(keyword) || 
+          t.productName.toLowerCase().includes(keyword) || 
+          t.channel.toLowerCase().includes(keyword) ||
+          t.orderStatus.toLowerCase().includes(keyword);
+        return matchDate && matchKeyword;
+      });
+
+      let totalRev = 0, totalHpp = 0, totalProf = 0;
+
+      filtered.forEach(t => {
+        totalRev += t.revenue;
+        totalHpp += t.hppTotal;
+        totalProf += t.profit;
+
+        // Status Badge Style
+        let badgeClass = 'bg-slate-100 text-slate-700';
+        if (t.orderStatus === 'Selesai') badgeClass = 'bg-emerald-100 text-emerald-800';
+        else if (t.orderStatus === 'Transit') badgeClass = 'bg-sky-100 text-sky-800';
+        else if (t.orderStatus === 'Terkirim') badgeClass = 'bg-indigo-100 text-indigo-800';
+        else if (t.orderStatus === 'Belum Dibayar') badgeClass = 'bg-amber-100 text-amber-800';
+        else if (t.orderStatus === 'Dibatalkan') badgeClass = 'bg-rose-100 text-rose-800';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition-colors';
+        tr.innerHTML = `
+          <td class="p-3 font-semibold text-slate-700">${t.date}</td>
+          <td class="p-3"><span class="bg-indigo-50 text-indigo-700 font-bold px-2 py-0.5 rounded">${t.channel}</span></td>
+          <td class="p-3 font-mono font-bold text-slate-900">${t.id}</td>
+          <td class="p-3 font-medium text-slate-800">${t.productName}</td>
+          <td class="p-3 text-center font-bold">${t.qty}</td>
+          <td class="p-3 text-right font-bold text-indigo-600">Rp ${t.revenue.toLocaleString('id-ID')}</td>
+          <td class="p-3 text-right font-bold text-amber-600">Rp ${t.hppTotal.toLocaleString('id-ID')}</td>
+          <td class="p-3 text-right font-bold text-emerald-600">Rp ${t.profit.toLocaleString('id-ID')}</td>
+          <td class="p-3 text-center">
+            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${badgeClass}">${t.orderStatus}</span>
+          </td>
+          <!-- Revisi 5: Fitur Edit Disediakan -->
+          <td class="p-3 text-center">
+            <div class="flex items-center justify-center gap-1">
+              <button onclick="editTransaction('${t.id}')" class="p-1 text-indigo-600 hover:bg-indigo-50 rounded" title="Edit Transaksi">
+                <i data-feather="edit" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="deleteTransaction('${t.id}')" class="p-1 text-rose-600 hover:bg-rose-50 rounded" title="Hapus Transaksi">
+                <i data-feather="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('dbCountText').innerText = `${filtered.length} Order`;
+      document.getElementById('dbRevenueText').innerText = `Rp ${totalRev.toLocaleString('id-ID')}`;
+      document.getElementById('dbHppText').innerText = `Rp ${totalHpp.toLocaleString('id-ID')}`;
+      document.getElementById('dbProfitText').innerText = `Rp ${totalProf.toLocaleString('id-ID')}`;
+
+      feather.replace();
+    }
+
+    // Revisi 5: Edit Transaksi Functionality
+    function editTransaction(id) {
+      const t = transactions.find(tx => tx.id === id);
+      if (!t) return;
+
+      switchTab('transaksi');
+      document.getElementById('txEditId').value = t.id;
+      document.getElementById('txDate').value = t.date;
+      document.getElementById('txChannel').value = t.channel;
+      document.getElementById('txOrderId').value = t.id;
+      document.getElementById('txProduct').value = t.productName;
+      document.getElementById('txQty').value = t.qty;
+      document.getElementById('txRevenue').value = t.revenue;
+      document.getElementById('txHppTotal').value = t.hppTotal;
+      document.getElementById('txOrderStatus').value = t.orderStatus;
+      document.getElementById('txPaymentStatus').value = t.paymentStatus || 'Lunas';
+      document.getElementById('txNotes').value = t.notes || '';
+    }
+
+    function deleteTransaction(id) {
+      if (confirm(`Hapus transaksi ID "${id}" dari database?`)) {
+        transactions = transactions.filter(t => t.id !== id);
+        saveData();
+        renderDatabaseTable();
+        calculateFinancialReport();
+      }
+    }
+
+    // Revisi 5: Fitur Export Excel Berdasarkan Periode
+    function exportDataToExcel() {
+      const startDate = document.getElementById('filterStartDate').value;
+      const endDate = document.getElementById('filterEndDate').value;
+
+      let filtered = transactions.filter(t => {
+        return (!startDate || t.date >= startDate) && (!endDate || t.date <= endDate);
+      });
+
+      if (filtered.length === 0) {
+        alert('Tidak ada data transaksi pada periode tanggal tersebut untuk diexport.');
         return;
       }
 
-      sales.forEach(s => {
-        sumQty += (s.qty || 1);
-        sumAmount += (s.amount || 0);
-        sumCogs += (s.cogs || 0);
-        sumNet += (s.net || 0);
-
-        tbody.innerHTML += `
-          <tr>
-            <td>${s.date}</td>
-            <td><strong>${s.orderId}</strong></td>
-            <td><span class="badge ${s.platform === 'Shopee' ? 'badge-warning' : 'badge-purple'}">${s.platform}</span></td>
-            <td>${s.item}</td>
-            <td><strong>${s.qty || 1}</strong></td>
-            <td>${formatRp(s.amount)}</td>
-            <td>${formatRp(s.cogs)}</td>
-            <td><strong style="color:#34d399">${formatRp(s.net)}</strong></td>
-            <td><span class="badge badge-info">${s.statusOrder}</span></td>
-            <td><span class="badge ${s.statusPay === 'Lunas' ? 'badge-success' : 'badge-warning'}">${s.statusPay}</span></td>
-            <td style="text-align:center;">
-              <div style="display:flex; gap:4px; justify-content:center;">
-                <button class="btn btn-sm btn-secondary" title="Edit" onclick="openEditOrderModal('${s.id}')">✏️ Edit</button>
-                <button class="btn btn-sm btn-primary" title="Print Struk" onclick="printReceipt('${s.id}')">🖨️ Print</button>
-                <button class="btn btn-sm btn-danger" title="Hapus" onclick="deleteSalesOrder('${s.id}')">🗑️ Hapus</button>
-              </div>
-            </td>
-          </tr>
-        `;
+      let csv = 'Tanggal,Channel,Order ID,Nama Produk,Qty,Omzet (Rp),HPP Total (Rp),Laba Bersih (Rp),Status Order,Status Bayar,Catatan\n';
+      filtered.forEach(t => {
+        csv += `"${t.date}","${t.channel}","${t.id}","${t.productName}",${t.qty},${t.revenue},${t.hppTotal},${t.profit},"${t.orderStatus}","${t.paymentStatus || 'Lunas'}","${t.notes || ''}"\n`;
       });
 
-      tfoot.innerHTML = `
-        <tr>
-          <td colspan="4" style="text-align:right;">GRAND TOTAL REKAP:</td>
-          <td>${sumQty}</td>
-          <td>${formatRp(sumAmount)}</td>
-          <td>${formatRp(sumCogs)}</td>
-          <td style="color:#34d399;">${formatRp(sumNet)}</td>
-          <td colspan="3"></td>
-        </tr>
-      `;
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.setAttribute('download', `Database_Transaksi_${startDate}_sd_${endDate}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     }
 
-    function openEditOrderModal(id) {
-      const s = sales.find(item => item.id === id);
-      if (!s) return;
+    // ================= 4. UTANG TOKO LOGIC (Revisi 6: Tombol Edit) =================
+    function renderDebts() {
+      const tbody = document.getElementById('debtTableBody');
+      tbody.innerHTML = '';
+      let remainingTotal = 0;
 
-      document.getElementById('editOrderIdHidden').value = s.id;
-      document.getElementById('editOrderDate').value = s.date;
-      document.getElementById('editOrderPlatform').value = s.platform;
-      document.getElementById('editOrderId').value = s.orderId;
-      document.getElementById('editOrderItemType').value = s.item;
-      document.getElementById('editOrderQty').value = s.qty || 1;
-      document.getElementById('editOrderAmount').value = s.amount;
-      document.getElementById('editOrderCogs').value = s.cogs;
-      document.getElementById('editOrderStatusOrder').value = s.statusOrder;
-      document.getElementById('editOrderStatusPay').value = s.statusPay;
-      document.getElementById('editOrderNotes').value = s.notes || '';
+      debts.forEach((d, index) => {
+        const remaining = d.amount - d.paid;
+        remainingTotal += Math.max(0, remaining);
 
-      document.getElementById('modalEditOrder').classList.add('active');
-    }
+        const isLunas = d.status === 'Lunas' || remaining <= 0;
+        const badgeClass = isLunas ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800';
 
-    function handleSaveEditOrder(e) {
-      e.preventDefault();
-      const id = document.getElementById('editOrderIdHidden').value;
-      const sIndex = sales.findIndex(item => item.id === id);
-      if (sIndex === -1) return;
-
-      const date = document.getElementById('editOrderDate').value;
-      const platform = document.getElementById('editOrderPlatform').value;
-      const orderId = document.getElementById('editOrderId').value;
-      const item = document.getElementById('editOrderItemType').value;
-      const qty = Number(document.getElementById('editOrderQty').value || 1);
-      const amount = Number(document.getElementById('editOrderAmount').value || 0);
-      const cogs = Number(document.getElementById('editOrderCogs').value || 0);
-      const statusOrder = document.getElementById('editOrderStatusOrder').value;
-      const statusPay = document.getElementById('editOrderStatusPay').value;
-      const notes = document.getElementById('editOrderNotes').value;
-
-      const gross = amount - cogs;
-      const net = gross;
-
-      sales[sIndex] = { id, date, orderId, platform, item, qty, amount, cogs, gross, net, statusOrder, statusPay, notes };
-
-      saveState();
-      closeModal('modalEditOrder');
-      renderPosOrdersTable();
-      renderCashflowTables();
-      renderDashboard();
-    }
-
-    // REVISI 1: FIX TOMBOL HAPUS SALES ORDER
-    function deleteSalesOrder(id) {
-      if (confirm('Hapus transaksi order ini secara permanen?')) {
-        sales = sales.filter(item => item.id !== id);
-        saveState();
-        renderPosOrdersTable();
-        renderCashflowTables();
-        renderDashboard();
-      }
-    }
-
-    // --- CASHFLOW & SETTLEMENTS LOGIC ---
-    function renderCashflowTables() {
-      const tbodySales = document.getElementById('cashflowSalesTableBody');
-      const tfootSales = document.getElementById('cashflowSalesTableFoot');
-      tbodySales.innerHTML = '';
-
-      // REVISI 2: SEARCH ID & ITEM FILTER
-      const query = (document.getElementById('cashflowSearchInput')?.value || '').toLowerCase().trim();
-
-      let filteredSales = sales;
-      if (query !== '') {
-        filteredSales = sales.filter(s =>
-          (s.orderId || '').toLowerCase().includes(query) ||
-          (s.item || '').toLowerCase().includes(query) ||
-          (s.platform || '').toLowerCase().includes(query) ||
-          (s.notes || '').toLowerCase().includes(query)
-        );
-      }
-
-      let sumQty = 0, sumAmount = 0, sumCogs = 0, sumGross = 0, sumNet = 0;
-
-      if (filteredSales.length === 0) {
-        tbodySales.innerHTML = `<tr><td colspan="12" style="text-align:center; color:var(--text-muted)">Tidak ditemukan transaksi yang cocok.</td></tr>`;
-        tfootSales.innerHTML = '';
-      } else {
-        filteredSales.forEach(s => {
-          sumQty += (s.qty || 1);
-          sumAmount += s.amount;
-          sumCogs += s.cogs;
-          sumGross += s.gross;
-          sumNet += s.net;
-
-          tbodySales.innerHTML += `
-            <tr>
-              <td>${s.date}</td>
-              <td><strong>${s.orderId}</strong></td>
-              <td><span class="badge ${s.platform === 'Shopee' ? 'badge-warning' : 'badge-purple'}">${s.platform}</span></td>
-              <td>${s.item}</td>
-              <td>${s.qty || 1}</td>
-              <td>${formatRp(s.amount)}</td>
-              <td>${formatRp(s.cogs)}</td>
-              <td>${formatRp(s.gross)}</td>
-              <td><strong style="color:#34d399">${formatRp(s.net)}</strong></td>
-              <td><span class="badge badge-info">${s.statusOrder}</span></td>
-              <td><span class="badge ${s.statusPay === 'Lunas' ? 'badge-success' : 'badge-warning'}">${s.statusPay}</span></td>
-              <!-- REVISI 1: BUTTON EDIT & HAPUS BERFUNGSI -->
-              <td style="text-align:center;">
-                <div style="display:flex; gap:4px; justify-content:center;">
-                  <button class="btn btn-sm btn-secondary" title="Edit Transaksi" onclick="openEditOrderModal('${s.id}')">✏️ Edit</button>
-                  <button class="btn btn-sm btn-primary" title="Print Struk" onclick="printReceipt('${s.id}')">🖨️ Struk</button>
-                  <button class="btn btn-sm btn-danger" title="Hapus Transaksi" onclick="deleteSalesOrder('${s.id}')">🗑️ Hapus</button>
-                </div>
-              </td>
-            </tr>
-          `;
-        });
-
-        tfootSales.innerHTML = `
-          <tr>
-            <td colspan="4" style="text-align:right;">GRAND TOTAL REKAP:</td>
-            <td>${sumQty}</td>
-            <td>${formatRp(sumAmount)}</td>
-            <td>${formatRp(sumCogs)}</td>
-            <td>${formatRp(sumGross)}</td>
-            <td style="color:#34d399;">${formatRp(sumNet)}</td>
-            <td colspan="3"></td>
-          </tr>
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition-colors';
+        tr.innerHTML = `
+          <td class="p-3 font-semibold text-slate-700">${d.date}</td>
+          <td class="p-3 font-bold text-slate-800">${d.name}</td>
+          <td class="p-3 text-right">Rp ${d.amount.toLocaleString('id-ID')}</td>
+          <td class="p-3 text-right font-bold text-indigo-600">Rp ${d.paid.toLocaleString('id-ID')}</td>
+          <td class="p-3 text-right font-bold text-rose-600">Rp ${Math.max(0, remaining).toLocaleString('id-ID')}</td>
+          <td class="p-3 text-center">
+            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${badgeClass}">${isLunas ? 'Lunas' : 'Belum Lunas'}</span>
+          </td>
+          <!-- Revisi 6: Fitur Edit Disediakan -->
+          <td class="p-3 text-center">
+            <div class="flex items-center justify-center gap-1">
+              <button onclick="editDebt(${index})" class="p-1 text-indigo-600 hover:bg-indigo-50 rounded" title="Edit Utang">
+                <i data-feather="edit" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="deleteDebt(${index})" class="p-1 text-rose-600 hover:bg-rose-50 rounded" title="Hapus Utang">
+                <i data-feather="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </td>
         `;
-      }
-
-      // Settlements Table
-      const tbodySet = document.getElementById('settlementsTableBody');
-      const tfootSet = document.getElementById('settlementsTableFoot');
-      tbodySet.innerHTML = '';
-
-      let sumSetAmount = 0;
-      settlements.forEach(st => {
-        sumSetAmount += st.amount;
-        tbodySet.innerHTML += `
-          <tr>
-            <td>${st.date}</td>
-            <td><strong>${st.ref}</strong></td>
-            <td><span class="badge badge-warning">${st.platform}</span></td>
-            <td>${st.bank}</td>
-            <td><strong style="color:#34d399">${formatRp(st.amount)}</strong></td>
-            <td><span class="badge badge-success">${st.status}</span></td>
-            <td>${st.notes || '-'}</td>
-            <td style="text-align:center;">
-              <button class="btn btn-sm btn-secondary" onclick="openEditSettlementModal('${st.id}')">✏️ Edit</button>
-              <button class="btn btn-sm btn-danger" onclick="deleteSettlement('${st.id}')">🗑️ Hapus</button>
-            </td>
-          </tr>
-        `;
+        tbody.appendChild(tr);
       });
 
-      tfootSet.innerHTML = `
-        <tr>
-          <td colspan="4" style="text-align:right;">TOTAL PENCAIRAN SALDO:</td>
-          <td style="color:#34d399;">${formatRp(sumSetAmount)}</td>
-          <td colspan="3"></td>
-        </tr>
-      `;
+      document.getElementById('totalRemainingDebtText').innerText = `Rp ${remainingTotal.toLocaleString('id-ID')}`;
+      feather.replace();
     }
 
-    function openAddSettlementModal() {
-      document.getElementById('settlementIdHidden').value = '';
-      document.getElementById('settlementModalTitle').textContent = 'Tambah Pencairan Saldo Baru';
-      document.getElementById('formSettlement').reset();
-      document.getElementById('settlementDate').valueAsDate = new Date();
-      document.getElementById('modalSettlement').classList.add('active');
-    }
-
-    function openEditSettlementModal(id) {
-      const st = settlements.find(item => item.id === id);
-      if (!st) return;
-
-      document.getElementById('settlementIdHidden').value = st.id;
-      document.getElementById('settlementModalTitle').textContent = 'Edit Data Pencairan Saldo';
-      document.getElementById('settlementDate').value = st.date;
-      document.getElementById('settlementRef').value = st.ref;
-      document.getElementById('settlementPlatform').value = st.platform;
-      document.getElementById('settlementBank').value = st.bank;
-      document.getElementById('settlementAmount').value = st.amount;
-      document.getElementById('settlementStatus').value = st.status;
-      document.getElementById('settlementNotes').value = st.notes || '';
-
-      document.getElementById('modalSettlement').classList.add('active');
-    }
-
-    // REVISI 3: LINK OTOMATIS PENCAIRAN DANA KE SALDO TOKO & REKONSILIASI
-    function handleSaveSettlement(e) {
+    function handleSaveDebt(e) {
       e.preventDefault();
-      const id = document.getElementById('settlementIdHidden').value;
-      const date = document.getElementById('settlementDate').value;
-      const ref = document.getElementById('settlementRef').value;
-      const platform = document.getElementById('settlementPlatform').value;
-      const bank = document.getElementById('settlementBank').value;
-      const amount = Number(document.getElementById('settlementAmount').value || 0);
-      const status = document.getElementById('settlementStatus').value;
-      const notes = document.getElementById('settlementNotes').value;
+      const editId = document.getElementById('debtEditId').value;
+      const name = document.getElementById('debtName').value.trim();
+      const date = document.getElementById('debtDate').value;
+      const amount = parseFloat(document.getElementById('debtAmount').value) || 0;
+      const paid = parseFloat(document.getElementById('debtPaid').value) || 0;
+      const status = document.getElementById('debtStatus').value;
+      const notes = document.getElementById('debtNotes').value.trim();
 
-      if (id) {
-        const idx = settlements.findIndex(s => s.id === id);
-        if (idx !== -1) settlements[idx] = { id, date, ref, platform, bank, amount, status, notes };
-      } else {
-        settlements.unshift({ id: 'SET-' + Date.now(), date, ref, platform, bank, amount, status, notes });
+      const remaining = amount - paid;
 
-        // Auto update Saldo Toko & Add to Saldo History
-        if (platform === 'Shopee') {
-          const prev = saldo.shopeePencairan;
-          saldo.shopeePencairan += amount;
-          saldo.totalSaldo += amount;
-
-          saldoHistory.unshift({
-            id: 'HIS-' + Date.now(),
-            time: new Date().toISOString().replace('T', ' ').substring(0, 16),
-            category: 'Pencairan Shopee (Otomatik)',
-            before: prev,
-            after: saldo.shopeePencairan,
-            notes: `Input Pencairan Ref: ${ref} ke ${bank}`
-          });
-        } else if (platform === 'TikTok') {
-          const prev = saldo.tiktokTertahan;
-          saldo.tiktokTertahan = Math.max(0, saldo.tiktokTertahan - amount);
-          saldo.totalSaldo += amount;
-
-          saldoHistory.unshift({
-            id: 'HIS-' + Date.now(),
-            time: new Date().toISOString().replace('T', ' ').substring(0, 16),
-            category: 'Pencairan TikTok (Otomatik)',
-            before: prev,
-            after: saldo.tiktokTertahan,
-            notes: `Transfer Pencairan TikTok Ref: ${ref}`
-          });
+      if (editId) {
+        const idx = debts.findIndex(d => d.id == editId);
+        if (idx !== -1) {
+          debts[idx] = { id: Number(editId), name, date, amount, paid, remaining, status, notes };
         }
+      } else {
+        debts.push({ id: Date.now(), name, date, amount, paid, remaining, status, notes });
       }
 
-      saveState();
-      closeModal('modalSettlement');
-      renderCashflowTables();
-      renderDashboard();
+      saveData();
+      renderDebts();
+      calculateFinancialReport();
+      resetDebtForm();
     }
 
-    function deleteSettlement(id) {
-      if (confirm('Hapus data pencairan saldo ini?')) {
-        settlements = settlements.filter(s => s.id !== id);
-        saveState();
-        renderCashflowTables();
-        renderDashboard();
+    function editDebt(index) {
+      const d = debts[index];
+      document.getElementById('debtEditId').value = d.id;
+      document.getElementById('debtName').value = d.name;
+      document.getElementById('debtDate').value = d.date;
+      document.getElementById('debtAmount').value = d.amount;
+      document.getElementById('debtPaid').value = d.paid;
+      document.getElementById('debtStatus').value = d.status;
+      document.getElementById('debtNotes').value = d.notes || '';
+    }
+
+    function deleteDebt(index) {
+      if (confirm(`Hapus record utang "${debts[index].name}"?`)) {
+        debts.splice(index, 1);
+        saveData();
+        renderDebts();
+        calculateFinancialReport();
       }
     }
 
-    // --- ANALISA BISNIS & GRAFIK (REVISI 8 LOGIC) ---
-    function renderAnalisaPage() {
-      const totalOmset = sales.reduce((a, s) => a + (s.amount || 0), 0);
-      const totalCogs = sales.reduce((a, s) => a + (s.cogs || 0), 0);
-      const totalExp = expenses.reduce((a, e) => a + (e.amount || 0), 0);
-      const netProfit = totalOmset - totalCogs - totalExp;
+    function resetDebtForm() {
+      document.getElementById('formDebt').reset();
+      document.getElementById('debtEditId').value = '';
+      document.getElementById('debtDate').value = new Date().toISOString().split('T')[0];
+    }
 
-      const netMargin = totalOmset > 0 ? ((netProfit / totalOmset) * 100).toFixed(1) : '0';
-      const opexRatio = totalOmset > 0 ? ((totalExp / totalOmset) * 100).toFixed(1) : '0';
-      const totalOrdersCount = sales.length;
-      const aov = totalOrdersCount > 0 ? Math.round(totalOmset / totalOrdersCount) : 0;
+    // ================= 5. LAPORAN KEUANGAN & SAVING KAS (Revisi 7, 8, 9) =================
+    function calculateFinancialReport() {
+      const startDate = document.getElementById('repStartDate').value;
+      const endDate = document.getElementById('repEndDate').value;
 
-      document.getElementById('statMarginNet').textContent = `${netMargin}%`;
-      document.getElementById('statTotalOrders').textContent = `${totalOrdersCount} Order`;
-      document.getElementById('statAov').textContent = formatRp(aov);
-      document.getElementById('statOpexRatio').textContent = `${opexRatio}%`;
+      document.getElementById('printPeriodeLabel').innerText = `Periode: ${startDate || 'Awal'} s/d ${endDate || 'Akhir'}`;
 
-      // Chart 1: Omset vs Laba Line Chart
-      const datesMap = {};
-      sales.forEach(s => {
-        if (!datesMap[s.date]) datesMap[s.date] = { omset: 0, cogs: 0 };
-        datesMap[s.date].omset += s.amount || 0;
-        datesMap[s.date].cogs += s.cogs || 0;
+      // 1. Filter Transaksi Penjualan Berdasarkan Periode
+      let filteredTx = transactions.filter(t => {
+        return (!startDate || t.date >= startDate) && (!endDate || t.date <= endDate);
       });
 
-      const sortedDates = Object.keys(datesMap).sort();
-      const omsetSeries = sortedDates.map(d => datesMap[d].omset);
-      const labaSeries = sortedDates.map(d => datesMap[d].omset - datesMap[d].cogs);
+      let totalRevenue = 0;
+      let totalHpp = 0;
 
-      if (chartOmsetLabaInstance) chartOmsetLabaInstance.destroy();
-      const ctx1 = document.getElementById('chartOmsetLaba').getContext('2d');
-      chartOmsetLabaInstance = new Chart(ctx1, {
+      filteredTx.forEach(t => {
+        totalRevenue += t.revenue;
+        totalHpp += t.hppTotal;
+      });
+
+      const grossProfit = totalRevenue - totalHpp;
+
+      // 2. Revisi 7: Total Angsuran Piutang / Utang Otomatis Terkalkulasi
+      let filteredDebts = debts.filter(d => {
+        return (!startDate || d.date >= startDate) && (!endDate || d.date <= endDate);
+      });
+
+      let totalDebtPaid = 0;
+      filteredDebts.forEach(d => {
+        totalDebtPaid += d.paid;
+      });
+
+      // 3. Revisi 8: Fitur Saving Kas Otomatis Terkalkulasi dari Sisa Kas / Operasional
+      const savingKas = grossProfit > 0 ? Math.round(grossProfit * 0.10) : 0;
+
+      // Laba Bersih yang siap dibagikan setelah dikurangi Saving Kas
+      const shareableNetProfit = Math.max(0, grossProfit - savingKas);
+
+      const shareA = Math.round(shareableNetProfit * 0.65);
+      const shareB = Math.round(shareableNetProfit * 0.35);
+
+      // Render Text Display
+      document.getElementById('repTotalRevenue').innerText = `Rp ${totalRevenue.toLocaleString('id-ID')}`;
+      document.getElementById('repTotalHpp').innerText = `Rp ${totalHpp.toLocaleString('id-ID')}`;
+      document.getElementById('repGrossProfit').innerText = `Rp ${grossProfit.toLocaleString('id-ID')}`;
+      document.getElementById('repTotalDebtPaid').innerText = `Rp ${totalDebtPaid.toLocaleString('id-ID')}`;
+      document.getElementById('repSavingKas').innerText = `Rp ${savingKas.toLocaleString('id-ID')}`;
+      document.getElementById('repNetProfitShareable').innerText = `Rp ${shareableNetProfit.toLocaleString('id-ID')}`;
+      document.getElementById('repShareA').innerText = `Rp ${shareA.toLocaleString('id-ID')}`;
+      document.getElementById('repShareB').innerText = `Rp ${shareB.toLocaleString('id-ID')}`;
+
+      // Render Summary Table Body
+      const summaryBody = document.getElementById('reportSummaryTableBody');
+      summaryBody.innerHTML = `
+        <tr>
+          <td class="p-2.5 font-bold text-slate-800">Total Omzet Penjualan (Kotor)</td>
+          <td class="p-2.5 text-right font-bold text-indigo-600">Rp ${totalRevenue.toLocaleString('id-ID')}</td>
+          <td class="p-2.5 text-slate-500 text-[11px]">Akumulasi seluruh transaksi terfilter</td>
+        </tr>
+        <tr>
+          <td class="p-2.5 font-bold text-slate-800">Total Modal HPP & Packing</td>
+          <td class="p-2.5 text-right font-bold text-amber-600">Rp ${totalHpp.toLocaleString('id-ID')}</td>
+          <td class="p-2.5 text-slate-500 text-[11px]">Bahan baku & pembungkusan</td>
+        </tr>
+        <tr class="bg-slate-50">
+          <td class="p-2.5 font-bold text-slate-900">Laba Kotor Usaha</td>
+          <td class="p-2.5 text-right font-bold text-emerald-600">Rp ${grossProfit.toLocaleString('id-ID')}</td>
+          <td class="p-2.5 text-slate-500 text-[11px]">Omzet - HPP Total</td>
+        </tr>
+        <tr>
+          <td class="p-2.5 font-bold text-indigo-800">Total Angsuran Piutang / Utang Toko</td>
+          <td class="p-2.5 text-right font-bold text-indigo-700">Rp ${totalDebtPaid.toLocaleString('id-ID')}</td>
+          <td class="p-2.5 text-slate-500 text-[11px]">Otomatis ditarik dari record pembayaran utang</td>
+        </tr>
+        <tr class="bg-emerald-50/50">
+          <td class="p-2.5 font-bold text-emerald-900">Saving Kas Operasional Toko</td>
+          <td class="p-2.5 text-right font-bold text-emerald-700">Rp ${savingKas.toLocaleString('id-ID')}</td>
+          <td class="p-2.5 text-slate-500 text-[11px]">Otomatis disimpan untuk kebutuhan cadangan operasional</td>
+        </tr>
+        <tr class="bg-slate-100 font-bold">
+          <td class="p-2.5 text-slate-900">Laba Bersih Siap Bagi Hasil</td>
+          <td class="p-2.5 text-right text-slate-900">Rp ${shareableNetProfit.toLocaleString('id-ID')}</td>
+          <td class="p-2.5 text-slate-500 text-[11px]">Laba Kotor dikurangi Saving Kas</td>
+        </tr>
+        <tr>
+          <td class="p-2.5 font-semibold text-purple-800">Dividen Partner A (65%)</td>
+          <td class="p-2.5 text-right font-bold text-purple-700">Rp ${shareA.toLocaleString('id-ID')}</td>
+          <td class="p-2.5 text-purple-600 text-[11px]">Bagian keuntungan 65%</td>
+        </tr>
+        <tr>
+          <td class="p-2.5 font-semibold text-purple-800">Dividen Partner B (35%)</td>
+          <td class="p-2.5 text-right font-bold text-purple-700">Rp ${shareB.toLocaleString('id-ID')}</td>
+          <td class="p-2.5 text-purple-600 text-[11px]">Bagian keuntungan 35%</td>
+        </tr>
+      `;
+    }
+
+    // Revisi 9: Unduh Laporan PDF (Cetak / Download PDF)
+    function downloadFinancialPDF() {
+      window.print();
+    }
+
+    // ================= 6. ANALISA LOGIC (Revisi 10, 11, 12) =================
+    // Revisi 12: Chart Rekap Penjualan dengan Filter Periode Tanggal ke Tanggal
+    function renderSalesTrendChart() {
+      const startDate = document.getElementById('chartStartDate').value;
+      const endDate = document.getElementById('chartEndDate').value;
+
+      let filteredTx = transactions.filter(t => {
+        return (!startDate || t.date >= startDate) && (!endDate || t.date <= endDate);
+      });
+
+      // Grouping by Date
+      const salesMap = {};
+      filteredTx.forEach(t => {
+        if (!salesMap[t.date]) {
+          salesMap[t.date] = { revenue: 0, profit: 0 };
+        }
+        salesMap[t.date].revenue += t.revenue;
+        salesMap[t.date].profit += t.profit;
+      });
+
+      const sortedDates = Object.keys(salesMap).sort();
+      const revenueData = sortedDates.map(d => salesMap[d].revenue);
+      const profitData = sortedDates.map(d => salesMap[d].profit);
+
+      const ctx = document.getElementById('salesTrendChart').getContext('2d');
+
+      if (chartInstance) {
+        chartInstance.destroy();
+      }
+
+      chartInstance = new Chart(ctx, {
         type: 'line',
         data: {
-          labels: sortedDates,
+          labels: sortedDates.length > 0 ? sortedDates : ['Tidak Ada Data'],
           datasets: [
-            { label: 'Omset (Rp)', data: omsetSeries, borderColor: '#f472b6', backgroundColor: 'rgba(244,114,182,0.15)', fill: true, tension: 0.3 },
-            { label: 'Laba Kotor (Rp)', data: labaSeries, borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.15)', fill: true, tension: 0.3 }
+            {
+              label: 'Omzet Penjualan (Rp)',
+              data: revenueData.length > 0 ? revenueData : [0],
+              borderColor: '#6366f1',
+              backgroundColor: 'rgba(99, 102, 241, 0.1)',
+              borderWidth: 2,
+              fill: true,
+              tension: 0.3
+            },
+            {
+              label: 'Laba Bersih (Rp)',
+              data: profitData.length > 0 ? profitData : [0],
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.1)',
+              borderWidth: 2,
+              fill: true,
+              tension: 0.3
+            }
           ]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e0e7ff' } } }, scales: { x: { ticks: { color: '#a78bfa' } }, y: { ticks: { color: '#a78bfa' } } } }
-      });
-
-      // Chart 2: Platform Breakdown Doughnut Chart
-      const platformMap = {};
-      sales.forEach(s => {
-        platformMap[s.platform] = (platformMap[s.platform] || 0) + (s.amount || 0);
-      });
-
-      if (chartPlatformShareInstance) chartPlatformShareInstance.destroy();
-      const ctx2 = document.getElementById('chartPlatformShare').getContext('2d');
-      chartPlatformShareInstance = new Chart(ctx2, {
-        type: 'doughnut',
-        data: {
-          labels: Object.keys(platformMap),
-          datasets: [{
-            data: Object.values(platformMap),
-            backgroundColor: ['#a855f7', '#fbbf24', '#f472b6', '#60a5fa']
-          }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e0e7ff' } } } }
-      });
-
-      // Chart 3: Volume Penjualan Produk Bar Chart
-      const productMap = {};
-      sales.forEach(s => {
-        productMap[s.item] = (productMap[s.item] || 0) + (s.qty || 1);
-      });
-
-      if (chartProductVolumeInstance) chartProductVolumeInstance.destroy();
-      const ctx3 = document.getElementById('chartProductVolume').getContext('2d');
-      chartProductVolumeInstance = new Chart(ctx3, {
-        type: 'bar',
-        data: {
-          labels: Object.keys(productMap),
-          datasets: [{
-            label: 'Qty Terjual',
-            data: Object.values(productMap),
-            backgroundColor: 'rgba(168, 85, 247, 0.7)',
-            borderColor: '#a855f7',
-            borderWidth: 1
-          }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e0e7ff' } } }, scales: { x: { ticks: { color: '#a78bfa' } }, y: { ticks: { color: '#a78bfa' } } } }
-      });
-
-      // Chart 4: Expense Breakdown Pie Chart
-      const expMap = {};
-      expenses.forEach(e => {
-        expMap[e.category] = (expMap[e.category] || 0) + (e.amount || 0);
-      });
-
-      if (chartExpenseBreakdownInstance) chartExpenseBreakdownInstance.destroy();
-      const ctx4 = document.getElementById('chartExpenseBreakdown').getContext('2d');
-      chartExpenseBreakdownInstance = new Chart(ctx4, {
-        type: 'pie',
-        data: {
-          labels: Object.keys(expMap).length > 0 ? Object.keys(expMap) : ['Belum Ada Pengeluaran'],
-          datasets: [{
-            data: Object.values(expMap).length > 0 ? Object.values(expMap) : [1],
-            backgroundColor: ['#f87171', '#60a5fa', '#34d399', '#fbbf24', '#c084fc']
-          }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e0e7ff' } } } }
-      });
-    }
-
-    // --- PRODUK & INVENTARIS LOGIC ---
-    function renderProductTables() {
-      const pBody = document.getElementById('masterProductTableBody');
-      pBody.innerHTML = '';
-      products.forEach(p => {
-        pBody.innerHTML += `
-          <tr>
-            <td><strong>${p.name}</strong></td>
-            <td>${formatRp(p.hpp)}</td>
-            <td>${formatRp(p.packing)}</td>
-            <td><strong style="color:#34d399">${formatRp(p.hpp + p.packing)}</strong></td>
-            <td>${formatRp(p.price)}</td>
-            <td>
-              <button class="btn btn-sm btn-secondary" onclick="openEditProductModal('${p.id}')">✏️ Edit</button>
-              <button class="btn btn-sm btn-danger" onclick="deleteMasterProduct('${p.id}')">🗑️ Hapus</button>
-            </td>
-          </tr>
-        `;
-      });
-
-      const sBody = document.getElementById('stockTableBody');
-      sBody.innerHTML = '';
-      stocks.forEach(s => {
-        sBody.innerHTML += `
-          <tr>
-            <td><strong>${s.name}</strong></td>
-            <td><strong style="color:${s.qty <= s.min ? '#ef4444' : '#34d399'}">${s.qty}</strong></td>
-            <td>${s.unit}</td>
-            <td>${s.min}</td>
-            <td>
-              <button class="btn btn-sm btn-secondary" onclick="openEditStockModal('${s.id}')">✏️ Edit</button>
-              <button class="btn btn-sm btn-danger" onclick="deleteStock('${s.id}')">🗑️ Hapus</button>
-            </td>
-          </tr>
-        `;
-      });
-    }
-
-    function openAddProductModal() {
-      document.getElementById('productIdHidden').value = '';
-      document.getElementById('masterProductModalTitle').textContent = 'Tambah Jenis Produk Baru';
-      document.getElementById('formMasterProduct').reset();
-      document.getElementById('modalMasterProduct').classList.add('active');
-    }
-
-    function openEditProductModal(id) {
-      const p = products.find(item => item.id === id);
-      if (!p) return;
-
-      document.getElementById('productIdHidden').value = p.id;
-      document.getElementById('masterProductModalTitle').textContent = 'Edit Master Jenis Produk';
-      document.getElementById('productName').value = p.name;
-      document.getElementById('productHpp').value = p.hpp;
-      document.getElementById('productPacking').value = p.packing;
-      document.getElementById('productPrice').value = p.price;
-
-      document.getElementById('modalMasterProduct').classList.add('active');
-    }
-
-    function handleSaveMasterProduct(e) {
-      e.preventDefault();
-      const id = document.getElementById('productIdHidden').value;
-      const name = document.getElementById('productName').value;
-      const hpp = Number(document.getElementById('productHpp').value || 0);
-      const packing = Number(document.getElementById('productPacking').value || 0);
-      const price = Number(document.getElementById('productPrice').value || 0);
-
-      if (id) {
-        const idx = products.findIndex(p => p.id === id);
-        if (idx !== -1) products[idx] = { id, name, hpp, packing, price };
-      } else {
-        products.push({ id: 'PROD-' + Date.now(), name, hpp, packing, price });
-      }
-
-      saveState();
-      closeModal('modalMasterProduct');
-      renderProductTables();
-    }
-
-    function deleteMasterProduct(id) {
-      if (confirm('Hapus jenis produk ini dari master?')) {
-        products = products.filter(p => p.id !== id);
-        saveState();
-        renderProductTables();
-      }
-    }
-
-    function openAddStockModal() {
-      document.getElementById('stockIdHidden').value = '';
-      document.getElementById('stockModalTitle').textContent = 'Tambah Material Stok Baru';
-      document.getElementById('formStock').reset();
-      document.getElementById('modalStock').classList.add('active');
-    }
-
-    function openEditStockModal(id) {
-      const s = stocks.find(item => item.id === id);
-      if (!s) return;
-
-      document.getElementById('stockIdHidden').value = s.id;
-      document.getElementById('stockModalTitle').textContent = 'Edit Material Stok';
-      document.getElementById('stockName').value = s.name;
-      document.getElementById('stockQty').value = s.qty;
-      document.getElementById('stockUnit').value = s.unit;
-      document.getElementById('stockMin').value = s.min;
-
-      document.getElementById('modalStock').classList.add('active');
-    }
-
-    function handleSaveStock(e) {
-      e.preventDefault();
-      const id = document.getElementById('stockIdHidden').value;
-      const name = document.getElementById('stockName').value;
-      const qty = Number(document.getElementById('stockQty').value || 0);
-      const unit = document.getElementById('stockUnit').value;
-      const min = Number(document.getElementById('stockMin').value || 0);
-
-      if (id) {
-        const idx = stocks.findIndex(s => s.id === id);
-        if (idx !== -1) stocks[idx] = { id, name, qty, unit, min };
-      } else {
-        stocks.push({ id: 'STK-' + Date.now(), name, qty, unit, min });
-      }
-
-      saveState();
-      closeModal('modalStock');
-      renderProductTables();
-    }
-
-    function deleteStock(id) {
-      if (confirm('Hapus material stok ini?')) {
-        stocks = stocks.filter(s => s.id !== id);
-        saveState();
-        renderProductTables();
-      }
-    }
-
-    // --- MODAL & PIUTANG LOGIC (REVISI 4, 5, 6, 7) ---
-    function renderCapitalAndDebtTables() {
-      // REVISI 4: FILTER PENANAM MODAL BERFUNGSI
-      const filterInvestor = document.getElementById('capitalFilterInvestor')?.value || 'ALL';
-      let filteredCapitals = capitals;
-      if (filterInvestor !== 'ALL') {
-        filteredCapitals = capitals.filter(c => c.investor === filterInvestor);
-      }
-
-      const cBody = document.getElementById('capitalTableBody');
-      const cFoot = document.getElementById('capitalTableFoot');
-      cBody.innerHTML = '';
-
-      let sumCap = 0;
-      filteredCapitals.forEach(c => {
-        sumCap += c.amount;
-        cBody.innerHTML += `
-          <tr>
-            <td>${c.date}</td>
-            <td><span class="badge ${c.investor === 'Rama' ? 'badge-purple' : 'badge-pink'}">${c.investor}</span></td>
-            <td><strong style="color:#34d399">${formatRp(c.amount)}</strong></td>
-            <td>${c.notes || '-'}</td>
-            <td>
-              <button class="btn btn-sm btn-secondary" onclick="openEditCapitalModal('${c.id}')">✏️ Edit</button>
-              <button class="btn btn-sm btn-danger" onclick="deleteCapital('${c.id}')">🗑️ Hapus</button>
-            </td>
-          </tr>
-        `;
-      });
-
-      cFoot.innerHTML = `
-        <tr>
-          <td colspan="2" style="text-align:right;">TOTAL SETORAN MODAL:</td>
-          <td style="color:#34d399;">${formatRp(sumCap)}</td>
-          <td colspan="2"></td>
-        </tr>
-      `;
-
-      // REVISI 5: POPULATE FILTER NAMA PIUTANG DROPDOWN
-      const nameFilterSelect = document.getElementById('debtFilterName');
-      const uniqueNames = [...new Set(debts.map(d => d.name || 'Piutang Umum'))];
-      const currentSelectedName = nameFilterSelect?.value || 'ALL';
-
-      let nameOptions = `<option value="ALL">Semua Nama / Pihak</option>`;
-      uniqueNames.forEach(n => {
-        nameOptions += `<option value="${n}" ${currentSelectedName === n ? 'selected' : ''}>${n}</option>`;
-      });
-      if (nameFilterSelect) nameFilterSelect.innerHTML = nameOptions;
-
-      // Filter debts based on selected name
-      let filteredDebts = debts;
-      const selectedName = nameFilterSelect?.value || 'ALL';
-      if (selectedName !== 'ALL') {
-        filteredDebts = debts.filter(d => (d.name || 'Piutang Umum') === selectedName);
-      }
-
-      // Calculate Total Unpaid Debt across all debts
-      let totalInitialDebt = 0;
-      let totalPaidDebt = 0;
-
-      // Group initial debts by name or reference
-      const initialMap = {};
-      debts.forEach(d => {
-        const key = d.name || d.ref;
-        if (!initialMap[key] || d.totalPiutang > initialMap[key]) {
-          initialMap[key] = d.totalPiutang || 0;
-        }
-        totalPaidDebt += (d.amount || 0);
-      });
-
-      for (let k in initialMap) {
-        totalInitialDebt += initialMap[k];
-      }
-
-      const totalUnpaid = Math.max(0, totalInitialDebt - totalPaidDebt);
-      const badgeElem = document.getElementById('debtTotalUnpaidBadge');
-      if (badgeElem) badgeElem.textContent = formatRp(totalUnpaid);
-
-      // Render Piutang Table with Kolom "Nama Piutang"
-      const dBody = document.getElementById('debtTableBody');
-      const dFoot = document.getElementById('debtTableFoot');
-      dBody.innerHTML = '';
-
-      let sumDebtPaid = 0;
-      if (filteredDebts.length === 0) {
-        dBody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--text-muted)">Belum ada data piutang.</td></tr>`;
-        dFoot.innerHTML = '';
-      } else {
-        filteredDebts.forEach(d => {
-          sumDebtPaid += d.amount;
-          const initial = d.totalPiutang || 0;
-          const sisa = Math.max(0, initial - d.amount);
-
-          dBody.innerHTML += `
-            <tr>
-              <td>${d.date}</td>
-              <td><strong>${d.ref}</strong></td>
-              <td><span class="badge badge-purple">${d.name || 'Piutang Umum'}</span></td>
-              <td>${formatRp(initial)}</td>
-              <td><strong style="color:#34d399">${formatRp(d.amount)}</strong></td>
-              <td><strong style="color:${sisa > 0 ? '#f87171' : '#34d399'}">${formatRp(sisa)}</strong></td>
-              <td><span class="badge ${d.status === 'Lunas' ? 'badge-success' : 'badge-warning'}">${d.status}</span></td>
-              <td>${d.notes || '-'}</td>
-              <td style="text-align:center;">
-                <div style="display:flex; gap:4px; justify-content:center;">
-                  <button class="btn btn-sm btn-secondary" onclick="openEditDebtModal('${d.id}')">✏️ Edit</button>
-                  <button class="btn btn-sm btn-primary" onclick="printDebtReceipt('${d.id}')">🖨️ Cetak</button>
-                  <button class="btn btn-sm btn-danger" onclick="deleteDebt('${d.id}')">🗑️ Hapus</button>
-                </div>
-              </td>
-            </tr>
-          `;
-        });
-
-        dFoot.innerHTML = `
-          <tr>
-            <td colspan="4" style="text-align:right;">TOTAL ANGSURAN TERBAYAR:</td>
-            <td style="color:#34d399;">${formatRp(sumDebtPaid)}</td>
-            <td colspan="4"></td>
-          </tr>
-        `;
-      }
-    }
-
-    function openAddCapitalModal() {
-      document.getElementById('capitalIdHidden').value = '';
-      document.getElementById('capitalModalTitle').textContent = 'Tambah Setoran Modal Investor';
-      document.getElementById('formCapital').reset();
-      document.getElementById('capitalDate').valueAsDate = new Date();
-      document.getElementById('modalCapital').classList.add('active');
-    }
-
-    function openEditCapitalModal(id) {
-      const c = capitals.find(item => item.id === id);
-      if (!c) return;
-
-      document.getElementById('capitalIdHidden').value = c.id;
-      document.getElementById('capitalModalTitle').textContent = 'Edit Data Setoran Modal';
-      document.getElementById('capitalDate').value = c.date;
-      document.getElementById('capitalInvestor').value = c.investor;
-      document.getElementById('capitalAmount').value = c.amount;
-      document.getElementById('capitalNotes').value = c.notes || '';
-
-      document.getElementById('modalCapital').classList.add('active');
-    }
-
-    function handleSaveCapital(e) {
-      e.preventDefault();
-      const id = document.getElementById('capitalIdHidden').value;
-      const date = document.getElementById('capitalDate').value;
-      const investor = document.getElementById('capitalInvestor').value;
-      const amount = Number(document.getElementById('capitalAmount').value || 0);
-      const notes = document.getElementById('capitalNotes').value;
-
-      if (id) {
-        const idx = capitals.findIndex(c => c.id === id);
-        if (idx !== -1) capitals[idx] = { id, date, investor, amount, notes };
-      } else {
-        capitals.push({ id: 'CAP-' + Date.now(), date, investor, amount, notes });
-      }
-
-      saveState();
-      closeModal('modalCapital');
-      renderCapitalAndDebtTables();
-    }
-
-    function deleteCapital(id) {
-      if (confirm('Hapus rekam setoran modal ini?')) {
-        capitals = capitals.filter(c => c.id !== id);
-        saveState();
-        renderCapitalAndDebtTables();
-      }
-    }
-
-    // REVISI 6 & 7: AUTO KUITANSI NO & FORM ANGSURAN PIUTANG DIPERBARUI
-    function openAddDebtPaymentModal() {
-      document.getElementById('debtIdHidden').value = '';
-      document.getElementById('debtModalTitle').textContent = 'Tambah Angsuran Piutang Baru';
-      document.getElementById('formDebtPayment').reset();
-      document.getElementById('debtDate').valueAsDate = new Date();
-
-      // Auto Generate Ref / No Kuitansi
-      const nextNum = debts.length + 1;
-      const autoRef = 'KUT-' + String(nextNum).padStart(3, '0');
-      document.getElementById('debtRef').value = autoRef;
-
-      document.getElementById('modalDebtPayment').classList.add('active');
-    }
-
-    function openEditDebtModal(id) {
-      const d = debts.find(item => item.id === id);
-      if (!d) return;
-
-      document.getElementById('debtIdHidden').value = d.id;
-      document.getElementById('debtModalTitle').textContent = 'Edit Data Angsuran Piutang';
-      document.getElementById('debtDate').value = d.date;
-      document.getElementById('debtRef').value = d.ref;
-      document.getElementById('debtName').value = d.name || '';
-      document.getElementById('debtTotalPiutang').value = d.totalPiutang || 0;
-      document.getElementById('debtAmount').value = d.amount;
-      document.getElementById('debtStatus').value = d.status;
-      document.getElementById('debtNotes').value = d.notes || 'Angsuran - 1';
-
-      document.getElementById('modalDebtPayment').classList.add('active');
-    }
-
-    function handleSaveDebtPayment(e) {
-      e.preventDefault();
-      const id = document.getElementById('debtIdHidden').value;
-      const date = document.getElementById('debtDate').value;
-      const ref = document.getElementById('debtRef').value;
-      const name = document.getElementById('debtName').value;
-      const totalPiutang = Number(document.getElementById('debtTotalPiutang').value || 0);
-      const amount = Number(document.getElementById('debtAmount').value || 0);
-      const status = document.getElementById('debtStatus').value;
-      const notes = document.getElementById('debtNotes').value;
-
-      if (id) {
-        const idx = debts.findIndex(d => d.id === id);
-        if (idx !== -1) debts[idx] = { id, date, ref, name, totalPiutang, amount, status, notes };
-      } else {
-        debts.push({ id: 'DEBT-' + Date.now(), date, ref, name, totalPiutang, amount, status, notes });
-      }
-
-      saveState();
-      closeModal('modalDebtPayment');
-      renderCapitalAndDebtTables();
-    }
-
-    function deleteDebt(id) {
-      if (confirm('Hapus data angsuran piutang ini?')) {
-        debts = debts.filter(d => d.id !== id);
-        saveState();
-        renderCapitalAndDebtTables();
-      }
-    }
-
-    // --- EXPENSES LOGIC ---
-    function renderExpensesTable() {
-      const eBody = document.getElementById('expensesTableBody');
-      const eFoot = document.getElementById('expensesTableFoot');
-      eBody.innerHTML = '';
-
-      let sumExp = 0;
-      expenses.forEach(e => {
-        sumExp += e.amount;
-        eBody.innerHTML += `
-          <tr>
-            <td>${e.date}</td>
-            <td><span class="badge badge-info">${e.category}</span></td>
-            <td>${e.desc}</td>
-            <td><strong style="color:#f87171">${formatRp(e.amount)}</strong></td>
-            <td>${e.pj}</td>
-            <td>
-              <button class="btn btn-sm btn-secondary" onclick="openEditExpenseModal('${e.id}')">✏️ Edit</button>
-              <button class="btn btn-sm btn-danger" onclick="deleteExpense('${e.id}')">🗑️ Hapus</button>
-            </td>
-          </tr>
-        `;
-      });
-
-      eFoot.innerHTML = `
-        <tr>
-          <td colspan="3" style="text-align:right;">TOTAL PENGELUARAN OPERASIONAL:</td>
-          <td style="color:#f87171;">${formatRp(sumExp)}</td>
-          <td colspan="2"></td>
-        </tr>
-      `;
-    }
-
-    function openAddExpenseModal() {
-      document.getElementById('expenseIdHidden').value = '';
-      document.getElementById('expenseModalTitle').textContent = 'Tambah Pengeluaran Baru';
-      document.getElementById('formExpense').reset();
-      document.getElementById('expenseDate').valueAsDate = new Date();
-      document.getElementById('modalExpense').classList.add('active');
-    }
-
-    function openEditExpenseModal(id) {
-      const e = expenses.find(item => item.id === id);
-      if (!e) return;
-
-      document.getElementById('expenseIdHidden').value = e.id;
-      document.getElementById('expenseModalTitle').textContent = 'Edit Pengeluaran Operasional';
-      document.getElementById('expenseDate').value = e.date;
-      document.getElementById('expenseCategory').value = e.category;
-      document.getElementById('expenseDesc').value = e.desc;
-      document.getElementById('expenseAmount').value = e.amount;
-      document.getElementById('expensePj').value = e.pj;
-
-      document.getElementById('modalExpense').classList.add('active');
-    }
-
-    function handleSaveExpense(e) {
-      e.preventDefault();
-      const id = document.getElementById('expenseIdHidden').value;
-      const date = document.getElementById('expenseDate').value;
-      const category = document.getElementById('expenseCategory').value;
-      const desc = document.getElementById('expenseDesc').value;
-      const amount = Number(document.getElementById('expenseAmount').value || 0);
-      const pj = document.getElementById('expensePj').value;
-
-      if (id) {
-        const idx = expenses.findIndex(exp => exp.id === id);
-        if (idx !== -1) expenses[idx] = { id, date, category, desc, amount, pj };
-      } else {
-        expenses.push({ id: 'EXP-' + Date.now(), date, category, desc, amount, pj });
-      }
-
-      saveState();
-      closeModal('modalExpense');
-      renderExpensesTable();
-      renderDashboard();
-    }
-
-    function deleteExpense(id) {
-      if (confirm('Hapus catatan pengeluaran ini?')) {
-        expenses = expenses.filter(e => e.id !== id);
-        saveState();
-        renderExpensesTable();
-        renderDashboard();
-      }
-    }
-
-    // --- PRINTING LOGIC ---
-    function printReceipt(orderIdStr) {
-      const s = sales.find(item => item.id === orderIdStr || item.orderId === orderIdStr);
-      if (!s) {
-        alert('Data transaksi tidak ditemukan.');
-        return;
-      }
-
-      const receiptArea = document.getElementById('printableReceiptArea');
-      receiptArea.innerHTML = `
-        <div class="receipt-container">
-          <div class="receipt-header">
-            <h2>BLISSFUL STUDIO</h2>
-            <p style="font-size:11px;">Custom Merchandise & K-Pop Stuff</p>
-            <p style="font-size:10px; margin-top:4px;">Tanggal: ${s.date} | Order ID: ${s.orderId}</p>
-          </div>
-
-          <div class="receipt-row"><span>Platform:</span><span>${s.platform}</span></div>
-          <div class="receipt-row"><span>Status Bayar:</span><span>${s.statusPay}</span></div>
-          <div class="receipt-divider"></div>
-
-          <div class="receipt-row">
-            <span><strong>${s.item}</strong> (x${s.qty || 1})</span>
-            <span>${formatRp(s.amount)}</span>
-          </div>
-
-          <div class="receipt-divider"></div>
-          <div class="receipt-row" style="font-size:14px; font-weight:bold;">
-            <span>TOTAL:</span>
-            <span>${formatRp(s.amount)}</span>
-          </div>
-
-          <div class="receipt-divider"></div>
-          <div class="receipt-footer">
-            <p>Terima kasih telah berbelanja di Blissful Studio!</p>
-            <p style="margin-top:4px; font-weight:bold;">@blissfulstudio.official</p>
-          </div>
-        </div>
-      `;
-
-      document.getElementById('modalPrintReceipt').classList.add('active');
-    }
-
-    function printDebtReceipt(debtId) {
-      const d = debts.find(item => item.id === debtId);
-      if (!d) return;
-
-      const receiptArea = document.getElementById('printableReceiptArea');
-      receiptArea.innerHTML = `
-        <div class="receipt-container">
-          <div class="receipt-header">
-            <h2>KUITANSI ANGSURAN PIUTANG</h2>
-            <p style="font-size:11px;">BLISSFUL STUDIO</p>
-            <p style="font-size:10px; margin-top:4px;">No. Kuitansi: ${d.ref} | Tanggal: ${d.date}</p>
-          </div>
-
-          <div class="receipt-row"><span>Nama Debitur:</span><span>${d.name || '-'}</span></div>
-          <div class="receipt-row"><span>Nominal Piutang Awal:</span><span>${formatRp(d.totalPiutang || 0)}</span></div>
-          <div class="receipt-row"><span>Sudah Diterima Pembayaran:</span><span>${formatRp(d.amount)}</span></div>
-          <div class="receipt-row"><span>Keterangan:</span><span>${d.notes || 'Angsuran Piutang Usaha'}</span></div>
-          <div class="receipt-row"><span>Status:</span><span>${d.status}</span></div>
-
-          <div class="receipt-divider"></div>
-          <div style="display:flex; justify-content:space-between; margin-top:20px; font-size:11px; text-align:center;">
-            <div>
-              <p>Pemberi Piutang</p>
-              <br><br>
-              <p><strong>(Pemberi Piutang)</strong></p>
-            </div>
-            <div>
-              <p>Yang Mengetahui</p>
-              <br><br>
-              <p><strong>(Yang Mengetahui)</strong></p>
-            </div>
-          </div>
-        </div>
-      `;
-
-      document.getElementById('modalPrintReceipt').classList.add('active');
-    }
-
-    // --- DATA MANAGEMENT ---
-    function exportBackupData() {
-      const data = { products, stocks, capitals, debts, expenses, saldo, saldoHistory, settlements, sales };
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data, null, 2));
-      const downloadAnchor = document.createElement('a');
-      downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", `BlissfulStudio_Backup_${new Date().toISOString().substring(0,10)}.json`);
-      document.body.appendChild(downloadAnchor);
-      downloadAnchor.click();
-      downloadAnchor.remove();
-    }
-
-    function importBackupData() {
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'application/json';
-      input.onchange = e => {
-        const file = e.target.files[0];
-        const reader = new FileReader();
-        reader.onload = event => {
-          try {
-            const data = JSON.parse(event.target.result);
-            if (data.sales) sales = data.sales;
-            if (data.saldo) saldo = data.saldo;
-            if (data.products) products = data.products;
-            if (data.stocks) stocks = data.stocks;
-            if (data.capitals) capitals = data.capitals;
-            if (data.debts) debts = data.debts;
-            if (data.expenses) expenses = data.expenses;
-            if (data.settlements) settlements = data.settlements;
-            if (data.saldoHistory) saldoHistory = data.saldoHistory;
-            saveState();
-            alert('Data berhasil di-restore!');
-            location.reload();
-          } catch(err) {
-            alert('File JSON tidak valid.');
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: {
+                font: { family: 'Plus Jakarta Sans', size: 12, weight: 'bold' }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: function(value) {
+                  return 'Rp ' + value.toLocaleString('id-ID');
+                }
+              }
+            }
           }
-        };
-        reader.readAsText(file);
-      };
-      input.click();
+        }
+      });
     }
-
-    function resetAllData() {
-      if (confirm('PERINGATAN: Apakah Anda yakin ingin mereset seluruh data aplikasi ke bawaan pabrik?')) {
-        localStorage.clear();
-        location.reload();
-      }
-    }
-
-    // INITIALIZATION
-    window.onload = function() {
-      document.getElementById('orderDate').valueAsDate = new Date();
-      populateProductDropdowns();
-      renderDashboard();
-    };
   </script>
 </body>
 </html>
