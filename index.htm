@@ -255,28 +255,31 @@
       </div>
       <div class="grid-4">
         <div class="stat-card">
-          <div class="tag tag-green">Saldo Tersedia</div>
-          <div class="stat-label">Pencairan Saldo</div>
+          <div class="tag tag-green">Diproses ke SeaBank</div>
+          <div class="stat-label">Shopee Pencairan</div>
           <div class="stat-value" id="cardShopeePencairan">Rp 641.361</div>
+          <div class="stat-sub">Transfer ***8910 (~5 Hari)</div>
           <button class="btn btn-sm btn-secondary" style="margin-top:10px; width:100%;" onclick="openEditSaldoSingleModal('shopeePencairan')">✏️ Edit Saldo Ini</button>
         </div>
 
         <div class="stat-card">
-          <div class="tag tag-amber">Shopee</div>
+          <div class="tag tag-amber">In Transit / Pengiriman</div>
           <div class="stat-label">Dana Tertahan Shopee</div>
           <div class="stat-value" id="cardShopeeTertahan">Rp 9.752</div>
+          <div class="stat-sub">SPX Hemat / Paket Transit</div>
           <button class="btn btn-sm btn-secondary" style="margin-top:10px; width:100%;" onclick="openEditSaldoSingleModal('shopeeTertahan')">✏️ Edit Saldo Ini</button>
         </div>
 
         <div class="stat-card">
-          <div class="tag tag-purple">Tiktok Shop</div>
+          <div class="tag tag-purple">Menunggu Paket & Selesai</div>
           <div class="stat-label">Dana Tertahan TikTok</div>
           <div class="stat-value" id="cardTiktokTertahan">Rp 145.904</div>
+          <div class="stat-sub">TikTok Shop Escrow</div>
           <button class="btn btn-sm btn-secondary" style="margin-top:10px; width:100%;" onclick="openEditSaldoSingleModal('tiktokTertahan')">✏️ Edit Saldo Ini</button>
         </div>
 
         <div class="stat-card" style="border-color: var(--accent-pink);">
-          <div class="tag tag-pink">Akumulasi Saldo Tertahan</div>
+          <div class="tag tag-pink">Total Akumulasi</div>
           <div class="stat-label">Total Saldo Masuk</div>
           <div class="stat-value" id="cardTotalSaldo">Rp 1.188.712</div>
           <div class="stat-sub">Gabungan Shopee + TikTok</div>
@@ -826,6 +829,10 @@
       </div>
       <form id="formEditSaldoSingle" onsubmit="handleSaveSaldoSingle(event)">
         <input type="hidden" id="editSaldoTargetKey">
+        <div class="form-group">
+          <label class="form-label">Nama Saldo</label>
+          <input type="text" id="editSaldoSingleLabel" class="form-control" readonly style="background:#22174d;">
+        </div>
         <div class="form-group">
           <label class="form-label">Nominal Saldo Baru (Rp)</label>
           <input type="number" id="editSaldoSingleAmount" class="form-control" required>
