@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BlissfulStudio - Sistem POS, Financial & Profit Sharing v4.0</title>
+  <title>BlissfulStudio - Sistem POS, Financial & Profit Sharing v5.1 Pro</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Chart.js Library untuk Grafis & Diagram -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
       --bg-main: #130c2e;
@@ -69,11 +71,11 @@
       align-items: center; gap: 6px; color: #1e1b4b;
     }
     .btn:hover { opacity: 0.9; transform: translateY(-1px); }
-    .btn-primary { background: linear-gradient(135deg, var(--accent-purple), var(--accent-indigo)); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent-yellow), var(--accent-pink)); color: #1e1b4b; font-weight:700; }
     .btn-secondary { background: var(--card-dark-secondary); border: 1px solid var(--border-dark); color: var(--text-muted-light); }
-    .btn-success { background: linear-gradient(135deg, #10b981, #059669); }
-    .btn-warning { background: linear-gradient(135deg, #f59e0b, #d97706); }
-    .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    .btn-success { background: linear-gradient(135deg, #10b981, #059669); color:#fff; }
+    .btn-warning { background: linear-gradient(135deg, #f59e0b, #d97706); color:#fff; }
+    .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color:#fff; }
     .btn-sm { padding: 4px 10px; font-size: 0.75rem; border-radius: 6px; }
 
     /* Main Navigation Bar */
@@ -87,8 +89,8 @@
     }
     .nav-tab:hover { background: var(--card-dark-secondary); color: #fff; }
     .nav-tab.active {
-      background: linear-gradient(135deg, var(--accent-purple), var(--accent-indigo));
-      color: #1e1b4b; border-color: transparent; box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+      color: #ffffff; border-color: transparent; box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35);
     }
 
     /* Card Containers */
@@ -118,7 +120,9 @@
     .tag-green { background: rgba(16, 185, 129, 0.2); color: #34d399; }
     .tag-amber { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
     .tag-purple { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
-    .tag-blue { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+    .tag-pink { background: rgba(244, 114, 182, 0.2); color: #f472b6; }
+    .tag-yellow { background: rgba(253, 224, 71, 0.2); color: #fde047; }
+    .tag-blue { background: rgba(96, 165, 250, 0.2); color: #60a5fa; }
 
     .stat-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
     .stat-value { font-size: 1.4rem; font-weight: 800; color: #fff; letter-spacing: -0.01em; }
@@ -141,33 +145,35 @@
     }
     .badge-success { background: rgba(16, 185, 129, 0.2); color: #34d399; }
     .badge-warning { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-    .badge-info { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+    .badge-info { background: rgba(96, 165, 250, 0.2); color: #60a5fa; }
     .badge-purple { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
+    .badge-pink { background: rgba(244, 114, 182, 0.2); color: #f472b6; }
+    .badge-yellow { background: rgba(253, 224, 71, 0.2); color: #fde047; }
 
     /* Form Inputs */
     .form-group { margin-bottom: 14px; }
     .form-label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted-light); margin-bottom: 6px; }
     .form-control {
       width: 100%; padding: 10px 14px; background: #160e36; border: 1px solid var(--border-dark);
-      border-radius: 8px; color: #1e1b4b; font-size: 0.875rem; font-family: inherit;
+      border-radius: 8px; color: #ffffff; font-size: 0.875rem; font-family: inherit;
     }
-    .form-control:focus { outline: none; border-color: var(--accent-purple); box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.2); }
+    .form-control:focus { outline: none; border-color: var(--accent-purple); box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.25); }
     .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
 
     /* Modals */
     .modal-backdrop {
       position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(10, 5, 26, 0.85); backdrop-filter: blur(4px);
+      background: rgba(10, 5, 26, 0.88); backdrop-filter: blur(5px);
       display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px;
     }
     .modal-backdrop.active { display: flex; }
     .modal-box {
       background: var(--card-dark); border: 1px solid var(--border-dark);
-      border-radius: 16px; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto;
+      border-radius: 16px; width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto;
       box-shadow: 0 20px 40px rgba(0,0,0,0.6); padding: 24px; position: relative;
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1px solid var(--border-dark); padding-bottom: 12px; }
-    .modal-title { font-size: 1.15rem; font-weight: 700; color: #1e1b4b; }
+    .modal-title { font-size: 1.15rem; font-weight: 700; color: #ffffff; }
     .modal-close { background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; }
     .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; border-top: 1px solid var(--border-dark); padding-top: 14px; }
 
@@ -190,6 +196,15 @@
     .tab-content.active { display: block; }
 
     .filter-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: #160e36; padding: 12px; border-radius: 10px; border: 1px solid var(--border-dark); margin-bottom: 16px; }
+
+    /* Footer Styling */
+    .app-footer {
+      margin-top: 40px; padding: 24px 16px; background: var(--card-dark);
+      border-top: 1px solid var(--border-dark); border-radius: 16px;
+      text-align: center; color: var(--text-muted-light); font-size: 0.85rem;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.2);
+    }
+    .footer-content { display: flex; flex-direction: column; gap: 6px; align-items: center; }
   </style>
 </head>
 <body>
@@ -199,7 +214,7 @@
     <div class="brand-logo-area">
       <div class="brand-avatar">✨</div>
       <div class="brand-title">
-        <h1>BlissfulStudio <span style="font-size: 0.75rem; background: var(--accent-pink); padding: 2px 8px; border-radius: 12px;">v4.0 Pro</span></h1>
+        <h1>BlissfulStudio <span style="font-size: 0.75rem; background: linear-gradient(135deg, var(--accent-yellow), var(--accent-pink)); color:#1e1b4b; padding: 2px 8px; border-radius: 12px; font-weight:700;">v5.1 Pro</span></h1>
         <p>Sistem POS, Financial & Profit Sharing (Rama 65% | Rizqi 35%)</p>
       </div>
     </div>
@@ -215,6 +230,7 @@
     <div class="nav-tab active" onclick="switchTab('dashboard')">📊 Dashboard & Bagi Hasil</div>
     <div class="nav-tab" onclick="switchTab('pos')">🛒 POS Kasir & Sales Order</div>
     <div class="nav-tab" onclick="switchTab('cashflow')">📑 Rekap Cashflow & Laporan</div>
+    <div class="nav-tab" onclick="switchTab('analisa')">📈 Analisa Bisnis & Grafik</div>
     <div class="nav-tab" onclick="switchTab('produk')">🏷️ Jenis Produk & Inventaris</div>
     <div class="nav-tab" onclick="switchTab('modal')">🏛️ Modal & Piutang</div>
     <div class="nav-tab" onclick="switchTab('pengeluaran')">💸 Pengeluaran Operasional</div>
@@ -239,31 +255,28 @@
       </div>
       <div class="grid-4">
         <div class="stat-card">
-          <div class="tag tag-green">Diproses ke SeaBank</div>
-          <div class="stat-label">Shopee Pencairan</div>
+          <div class="tag tag-green">Saldo Tersedia</div>
+          <div class="stat-label">Pencairan Saldo</div>
           <div class="stat-value" id="cardShopeePencairan">Rp 641.361</div>
-          <div class="stat-sub">Transfer ***8910 (~5 Hari)</div>
           <button class="btn btn-sm btn-secondary" style="margin-top:10px; width:100%;" onclick="openEditSaldoSingleModal('shopeePencairan')">✏️ Edit Saldo Ini</button>
         </div>
 
         <div class="stat-card">
-          <div class="tag tag-amber">In Transit / Pengiriman</div>
+          <div class="tag tag-amber">Shopee</div>
           <div class="stat-label">Dana Tertahan Shopee</div>
           <div class="stat-value" id="cardShopeeTertahan">Rp 9.752</div>
-          <div class="stat-sub">SPX Hemat / Paket Transit</div>
           <button class="btn btn-sm btn-secondary" style="margin-top:10px; width:100%;" onclick="openEditSaldoSingleModal('shopeeTertahan')">✏️ Edit Saldo Ini</button>
         </div>
 
         <div class="stat-card">
-          <div class="tag tag-purple">Menunggu Paket & Selesai</div>
+          <div class="tag tag-purple">Tiktok Shop</div>
           <div class="stat-label">Dana Tertahan TikTok</div>
           <div class="stat-value" id="cardTiktokTertahan">Rp 145.904</div>
-          <div class="stat-sub">TikTok Shop Escrow</div>
           <button class="btn btn-sm btn-secondary" style="margin-top:10px; width:100%;" onclick="openEditSaldoSingleModal('tiktokTertahan')">✏️ Edit Saldo Ini</button>
         </div>
 
         <div class="stat-card" style="border-color: var(--accent-pink);">
-          <div class="tag tag-blue">Total Akumulasi</div>
+          <div class="tag tag-pink">Akumulasi Saldo Tertahan</div>
           <div class="stat-label">Total Saldo Masuk</div>
           <div class="stat-value" id="cardTotalSaldo">Rp 1.188.712</div>
           <div class="stat-sub">Gabungan Shopee + TikTok</div>
@@ -301,7 +314,7 @@
           <div class="card-title">📈 Ringkasan Financial Studio</div>
         </div>
         <div style="display:flex; flex-direction:column; gap:12px;">
-          <div style="display:flex; justify-shadow:space-between; justify-content:space-between; padding:10px; background:#160e36; border-radius:8px;">
+          <div style="display:flex; justify-content:space-between; padding:10px; background:#160e36; border-radius:8px;">
             <span style="color:var(--text-muted-light)">Total Sales (Omset):</span>
             <strong id="dashOmset" style="color:#fff">Rp 0</strong>
           </div>
@@ -493,6 +506,14 @@
       <div class="card-header">
         <div class="card-title">📄 Tabel A: Rekapitulasi Cashflow Transaksi Sales Order (Penjualan)</div>
       </div>
+
+      <!-- REVISI 2: FITUR SEARCH ID & ORDER -->
+      <div class="filter-bar">
+        <span style="font-weight:700; font-size:0.85rem; color:var(--text-muted-light);">🔍 Cari Order ID / Item / Transaksi:</span>
+        <input type="text" id="cashflowSearchInput" class="form-control" style="width: 300px;" placeholder="Ketik Order ID, Item, Platform..." onkeyup="renderCashflowTables()">
+        <button class="btn btn-sm btn-secondary" onclick="document.getElementById('cashflowSearchInput').value=''; renderCashflowTables();">Clear</button>
+      </div>
+
       <div class="table-responsive">
         <table>
           <thead>
@@ -508,6 +529,7 @@
               <th>Laba Bersih</th>
               <th>Status Order</th>
               <th>Status Bayar</th>
+              <!-- REVISI 1: BUTTON EDIT & HAPUS BERFUNGSI -->
               <th style="text-align:center;">Aksi</th>
             </tr>
           </thead>
@@ -551,7 +573,83 @@
     </div>
   </div>
 
-  <!-- TAB 4: JENIS PRODUK & INVENTARIS -->
+  <!-- TAB 4: ANALISA BISNIS & GRAFIK (REVISI 8) -->
+  <div id="tab-analisa" class="tab-content">
+    <div class="card-panel">
+      <div class="card-header">
+        <div class="card-title">📈 Ringkasan Eksekutif & Profitabilitas</div>
+      </div>
+      <div class="grid-4">
+        <div class="stat-card">
+          <div class="tag tag-pink">Profitability Margin</div>
+          <div class="stat-label">Margin Laba Bersih</div>
+          <div class="stat-value" id="statMarginNet">0%</div>
+          <div class="stat-sub">Persentase Laba Terhadap Omset</div>
+        </div>
+        <div class="stat-card">
+          <div class="tag tag-green">Volume Transaksi</div>
+          <div class="stat-label">Total Orderan Selesai</div>
+          <div class="stat-value" id="statTotalOrders">0 Transaksi</div>
+          <div class="stat-sub">Semua Channel Penjualan</div>
+        </div>
+        <div class="stat-card">
+          <div class="tag tag-purple">Average Order Value</div>
+          <div class="stat-label">Rata-Rata Nilai Order</div>
+          <div class="stat-value" id="statAov">Rp 0</div>
+          <div class="stat-sub">Omset / Total Transaksi</div>
+        </div>
+        <div class="stat-card">
+          <div class="tag tag-amber">Efisiensi Biaya</div>
+          <div class="stat-label">Rasio Beban Operasional</div>
+          <div class="stat-value" id="statOpexRatio">0%</div>
+          <div class="stat-sub">Pengeluaran / Omset</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Graphical Visualizations Grid -->
+    <div class="grid-2">
+      <div class="card-panel">
+        <div class="card-header">
+          <div class="card-title">📊 Tren Omset vs Laba Bersih Studio</div>
+        </div>
+        <div style="height: 280px; position: relative;">
+          <canvas id="chartOmsetLaba"></canvas>
+        </div>
+      </div>
+
+      <div class="card-panel">
+        <div class="card-header">
+          <div class="card-title">🍩 Kontribusi Omset per Platform</div>
+        </div>
+        <div style="height: 280px; position: relative;">
+          <canvas id="chartPlatformShare"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card-panel">
+        <div class="card-header">
+          <div class="card-title">📦 Volume Penjualan per Jenis Produk</div>
+        </div>
+        <div style="height: 280px; position: relative;">
+          <canvas id="chartProductVolume"></canvas>
+        </div>
+      </div>
+
+      <div class="card-panel">
+        <div class="card-header">
+          <div class="card-title">💸 Breakdown Kategori Pengeluaran</div>
+        </div>
+        <div style="height: 280px; position: relative;">
+          <canvas id="chartExpenseBreakdown"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: JENIS PRODUK & INVENTARIS -->
   <div id="tab-produk" class="tab-content">
     <div class="grid-2">
       <!-- Master Jenis Produk -->
@@ -605,7 +703,7 @@
     </div>
   </div>
 
-  <!-- TAB 5: MODAL & PIUTANG -->
+  <!-- TAB 6: MODAL & PIUTANG (REVISI 4, 5, 6, 7) -->
   <div id="tab-modal" class="tab-content">
     <div class="grid-2">
       <!-- Setoran Modal -->
@@ -614,9 +712,10 @@
           <div class="card-title">🏛️ Rekam Setoran Modal Investor / Pemilik</div>
           <button class="btn btn-sm btn-primary" onclick="openAddCapitalModal()">➕ Tambah Setoran Modal</button>
         </div>
+        <!-- REVISI 4: FILTER PENANAM MODAL BERFUNGSI -->
         <div class="filter-bar">
-          <span style="font-size:0.8rem; color:var(--text-muted)">Filter Penanam Modal:</span>
-          <select id="capitalFilterInvestor" class="form-control" style="width:auto;" onchange="renderCapitalTable()">
+          <span style="font-size:0.8rem; color:var(--text-muted-light); font-weight:700;">Filter Penanam Modal:</span>
+          <select id="capitalFilterInvestor" class="form-control" style="width:auto;" onchange="renderCapitalAndDebtTables()">
             <option value="ALL">Semua Pemilik</option>
             <option value="Rama">Rama</option>
             <option value="Rizqi">Rizqi</option>
@@ -641,19 +740,38 @@
         </div>
       </div>
 
-      <!-- Section Piutang (Kelebihan Setoran) -->
+      <!-- Section Piutang (Kelebihan Setoran) - REVISI 5: KETERANGAN TOTAL UNPAID, FILTER NAMA & KOLOM NAMA PIUTANG -->
       <div class="card-panel">
         <div class="card-header">
-          <div class="card-title">💳 Piutang</div>
+          <div class="card-title">💳 Rekapitulasi Piutang & Cicilan Usaha</div>
           <button class="btn btn-sm btn-primary" onclick="openAddDebtPaymentModal()">➕ Tambah Angsuran</button>
         </div>
+
+        <!-- Metric Summary & Filter Piutang -->
+        <div style="background:#160e36; padding:12px; border-radius:10px; border:1px solid var(--accent-pink); margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <div style="font-size:0.75rem; color:var(--text-muted-light);">Total Keseluruhan Piutang Belum Terbayar (Unpaid Sisa):</div>
+            <div id="debtTotalUnpaidBadge" style="font-size:1.3rem; font-weight:800; color:#f87171;">Rp 0</div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span style="font-size:0.8rem; color:var(--text-muted-light); font-weight:700;">Filter Nama Piutang:</span>
+            <select id="debtFilterName" class="form-control" style="width:auto;" onchange="renderCapitalAndDebtTables()">
+              <option value="ALL">Semua Nama / Pihak</option>
+              <!-- Dynamic Populated -->
+            </select>
+          </div>
+        </div>
+
         <div class="table-responsive">
           <table>
             <thead>
               <tr>
                 <th>Tanggal</th>
                 <th>No. Kuitansi</th>
+                <th>Nama Piutang</th>
+                <th>Nominal Piutang</th>
                 <th>Jumlah Angsuran</th>
+                <th>Sisa Piutang</th>
                 <th>Status</th>
                 <th>Keterangan</th>
                 <th style="text-align:center;">Aksi</th>
@@ -669,7 +787,7 @@
     </div>
   </div>
 
-  <!-- TAB 6: PENGELUARAN OPERASIONAL -->
+  <!-- TAB 7: PENGELUARAN OPERASIONAL -->
   <div id="tab-pengeluaran" class="tab-content">
     <div class="card-panel">
       <div class="card-header">
@@ -709,16 +827,12 @@
       <form id="formEditSaldoSingle" onsubmit="handleSaveSaldoSingle(event)">
         <input type="hidden" id="editSaldoTargetKey">
         <div class="form-group">
-          <label class="form-label">Nama Saldo</label>
-          <input type="text" id="editSaldoSingleLabel" class="form-control" readonly style="background:#22174d;">
-        </div>
-        <div class="form-group">
           <label class="form-label">Nominal Saldo Baru (Rp)</label>
           <input type="number" id="editSaldoSingleAmount" class="form-control" required>
         </div>
         <div class="form-group">
           <label class="form-label">Catatan / Alasan Rekonsiliasi Update</label>
-          <input type="text" id="editSaldoSingleNotes" class="form-control" placeholder="Contoh: Penyesuaian pencairan Shopee per tanggal..." required>
+          <input type="text" id="editSaldoSingleNotes" class="form-control" placeholder="Contoh: Penyesuaian pencairan Shopee..." required>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" onclick="closeModal('modalEditSaldoSingle')">Batal</button>
@@ -809,7 +923,7 @@
     </div>
   </div>
 
-  <!-- Modal 3: Add/Edit Settlement -->
+  <!-- Modal 3: Add/Edit Settlement (REVISI 3: LINK OTOMATIS KE SALDO) -->
   <div id="modalSettlement" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-header">
@@ -846,17 +960,17 @@
         <div class="form-group">
           <label class="form-label">Status Pencairan</label>
           <select id="settlementStatus" class="form-control">
-            <option value="Diproses">Diproses Transfer</option>
             <option value="Selesai Masuk Rekening">Selesai Masuk Rekening</option>
+            <option value="Diproses">Diproses Transfer</option>
           </select>
         </div>
         <div class="form-group">
           <label class="form-label">Catatan</label>
-          <input type="text" id="settlementNotes" class="form-control">
+          <input type="text" id="settlementNotes" class="form-control" placeholder="Pencairan otomatis ke rekening...">
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" onclick="closeModal('modalSettlement')">Batal</button>
-          <button type="submit" class="btn btn-primary">💾 Simpan Data Pencairan</button>
+          <button type="submit" class="btn btn-primary">💾 Simpan & Update Saldo Toko</button>
         </div>
       </form>
     </div>
@@ -968,7 +1082,7 @@
     </div>
   </div>
 
-  <!-- Modal 7: Add/Edit Angsuran Piutang -->
+  <!-- Modal 7: Add/Edit Angsuran Piutang (REVISI 6 & 7: AUTO KUITANSI, NOMINAL AWAL, DROPDOWN CATATAN) -->
   <div id="modalDebtPayment" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-header">
@@ -977,29 +1091,55 @@
       </div>
       <form id="formDebtPayment" onsubmit="handleSaveDebtPayment(event)">
         <input type="hidden" id="debtIdHidden">
-        <div class="form-group">
-          <label class="form-label">Tanggal Angsuran</label>
-          <input type="date" id="debtDate" class="form-control" required>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Tanggal Angsuran</label>
+            <input type="date" id="debtDate" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">No. Kuitansi / Ref (Otomatis)</label>
+            <input type="text" id="debtRef" class="form-control" required readonly style="background:#22174d; color:#fde047; font-weight:700;">
+          </div>
         </div>
+
         <div class="form-group">
-          <label class="form-label">No. Kuitansi / Ref</label>
-          <input type="text" id="debtRef" class="form-control" placeholder="Contoh: KUT-001" required>
+          <label class="form-label">Nama Piutang / Debitur (Penerima)</label>
+          <input type="text" id="debtName" class="form-control" placeholder="Contoh: Piutang Cetakan X / Nama Klien" required>
         </div>
-        <div class="form-group">
-          <label class="form-label">Jumlah Angsuran (Rp)</label>
-          <input type="number" id="debtAmount" class="form-control" required>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Total Nominal Piutang Awal (Rp)</label>
+            <input type="number" id="debtTotalPiutang" class="form-control" placeholder="Contoh: 500000" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Jumlah Angsuran Ini (Rp)</label>
+            <input type="number" id="debtAmount" class="form-control" placeholder="Contoh: 150000" required>
+          </div>
         </div>
-        <div class="form-group">
-          <label class="form-label">Status Pembayaran</label>
-          <select id="debtStatus" class="form-control">
-            <option value="Lunas">Lunas</option>
-            <option value="Sebagian">Sebagian</option>
-          </select>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Keterangan / Catatan Angsuran</label>
+            <select id="debtNotes" class="form-control">
+              <option value="Angsuran - 1">Angsuran - 1</option>
+              <option value="Angsuran - 2">Angsuran - 2</option>
+              <option value="Angsuran - 3">Angsuran - 3</option>
+              <option value="Angsuran - 4">Angsuran - 4</option>
+              <option value="Angsuran - 5">Angsuran - 5</option>
+              <option value="Angsuran - 6">Angsuran - 6</option>
+              <option value="Pelunasan Akhir">Pelunasan Akhir</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status Pembayaran</label>
+            <select id="debtStatus" class="form-control">
+              <option value="Sebagian">Sebagian</option>
+              <option value="Lunas">Lunas</option>
+            </select>
+          </div>
         </div>
-        <div class="form-group">
-          <label class="form-label">Keterangan / Catatan</label>
-          <input type="text" id="debtNotes" class="form-control" placeholder="Contoh: Pembayaran Cicilan Ke-1">
-        </div>
+
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" onclick="closeModal('modalDebtPayment')">Batal</button>
           <button type="submit" class="btn btn-primary">💾 Simpan Data Piutang</button>
@@ -1072,8 +1212,16 @@
     </div>
   </div>
 
+  <!-- REVISI FOOTER UTAMA APLIKASI -->
+  <footer class="app-footer">
+    <div class="footer-content">
+      <p>© 2026 <strong>BlissfulStudio</strong> • System POS, Financial & Profit Sharing Management</p>
+      <p style="font-size: 0.75rem; color: var(--text-muted);">Partner Profit Share: Rama (65%) & Rizqi (35%) • Versi 5.1 Pro</p>
+    </div>
+  </footer>
+
   <script>
-    // INITIAL APP STATE
+    // INITIAL APP STATE & DATA
     const DEFAULT_PRODUCTS = [
       { id: 'PROD-001', name: 'Poster A5', hpp: 10000, packing: 1675, price: 15000 },
       { id: 'PROD-002', name: 'Poster A6', hpp: 5000, packing: 1000, price: 8000 },
@@ -1094,8 +1242,8 @@
     ];
 
     const DEFAULT_DEBTS = [
-      { id: 'DEBT-001', date: '2026-11-15', ref: 'KUT-001', amount: 150000, status: 'Lunas', notes: 'Angsuran Ke-1 Pembayaran Kelebihan Modal' },
-      { id: 'DEBT-002', date: '2026-12-01', ref: 'KUT-002', amount: 100000, status: 'Lunas', notes: 'Angsuran Ke-2 Pembayaran Kelebihan Modal' }
+      { id: 'DEBT-001', date: '2026-11-15', ref: 'KUT-001', name: 'Kelebihan Modal Vendor', totalPiutang: 500000, amount: 150000, status: 'Sebagian', notes: 'Angsuran - 1' },
+      { id: 'DEBT-002', date: '2026-12-01', ref: 'KUT-002', name: 'Kelebihan Modal Vendor', totalPiutang: 500000, amount: 150000, status: 'Sebagian', notes: 'Angsuran - 2' }
     ];
 
     const DEFAULT_EXPENSES = [
@@ -1116,7 +1264,7 @@
     ];
 
     const DEFAULT_SETTLEMENTS = [
-      { id: 'SET-001', date: '2026-11-30', ref: 'SHP-WD-001', platform: 'Shopee', bank: 'SeaBank (***8910)', amount: 641361, status: 'Diproses', notes: 'Pencairan Dana Otomatis' }
+      { id: 'SET-001', date: '2026-11-30', ref: 'SHP-WD-001', platform: 'Shopee', bank: 'SeaBank (***8910)', amount: 641361, status: 'Selesai Masuk Rekening', notes: 'Pencairan Dana Otomatis' }
     ];
 
     const DEFAULT_SALES = [
@@ -1136,6 +1284,12 @@
     let saldoHistory = JSON.parse(localStorage.getItem('blissful_saldo_history')) || DEFAULT_SALDO_HISTORY;
     let settlements = JSON.parse(localStorage.getItem('blissful_settlements')) || DEFAULT_SETTLEMENTS;
     let sales = JSON.parse(localStorage.getItem('blissful_sales')) || DEFAULT_SALES;
+
+    // Chart Instances Holder
+    let chartOmsetLabaInstance = null;
+    let chartPlatformShareInstance = null;
+    let chartProductVolumeInstance = null;
+    let chartExpenseBreakdownInstance = null;
 
     function saveState() {
       localStorage.setItem('blissful_products', JSON.stringify(products));
@@ -1168,6 +1322,7 @@
       if (tabKey === 'dashboard') renderDashboard();
       if (tabKey === 'pos') { populateProductDropdowns(); renderPosOrdersTable(); }
       if (tabKey === 'cashflow') renderCashflowTables();
+      if (tabKey === 'analisa') renderAnalisaPage();
       if (tabKey === 'produk') renderProductTables();
       if (tabKey === 'modal') renderCapitalAndDebtTables();
       if (tabKey === 'pengeluaran') renderExpensesTable();
@@ -1257,12 +1412,10 @@
       const prevAmount = saldo[targetKey] || 0;
       saldo[targetKey] = newAmount;
 
-      // Auto update total balance if specific card changed
       if (targetKey !== 'totalSaldo') {
         saldo.totalSaldo = (saldo.shopeePencairan || 0) + (saldo.shopeeTertahan || 0) + (saldo.tiktokTertahan || 0);
       }
 
-      // Log to Saldo History
       const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 16);
       let catLabel = document.getElementById('editSaldoSingleLabel').value;
       saldoHistory.unshift({
@@ -1300,7 +1453,6 @@
       selectNew.innerHTML = options;
       selectEdit.innerHTML = options;
 
-      // Render Quick HPP Table
       const qBody = document.getElementById('quickHppTableBody');
       qBody.innerHTML = '';
       products.forEach(p => {
@@ -1359,7 +1511,7 @@
       const notes = document.getElementById('orderNotes').value;
 
       const gross = amount - cogs;
-      const net = gross; // Net profit calculation before general expenses
+      const net = gross;
 
       const newSales = {
         id: 'ORD-' + Date.now(),
@@ -1476,66 +1628,90 @@
       saveState();
       closeModal('modalEditOrder');
       renderPosOrdersTable();
+      renderCashflowTables();
       renderDashboard();
     }
 
+    // REVISI 1: FIX TOMBOL HAPUS SALES ORDER
     function deleteSalesOrder(id) {
       if (confirm('Hapus transaksi order ini secara permanen?')) {
         sales = sales.filter(item => item.id !== id);
         saveState();
         renderPosOrdersTable();
+        renderCashflowTables();
         renderDashboard();
       }
     }
 
     // --- CASHFLOW & SETTLEMENTS LOGIC ---
     function renderCashflowTables() {
-      // Sales Cashflow Table
       const tbodySales = document.getElementById('cashflowSalesTableBody');
       const tfootSales = document.getElementById('cashflowSalesTableFoot');
       tbodySales.innerHTML = '';
 
+      // REVISI 2: SEARCH ID & ITEM FILTER
+      const query = (document.getElementById('cashflowSearchInput')?.value || '').toLowerCase().trim();
+
+      let filteredSales = sales;
+      if (query !== '') {
+        filteredSales = sales.filter(s =>
+          (s.orderId || '').toLowerCase().includes(query) ||
+          (s.item || '').toLowerCase().includes(query) ||
+          (s.platform || '').toLowerCase().includes(query) ||
+          (s.notes || '').toLowerCase().includes(query)
+        );
+      }
+
       let sumQty = 0, sumAmount = 0, sumCogs = 0, sumGross = 0, sumNet = 0;
 
-      sales.forEach(s => {
-        sumQty += (s.qty || 1);
-        sumAmount += s.amount;
-        sumCogs += s.cogs;
-        sumGross += s.gross;
-        sumNet += s.net;
+      if (filteredSales.length === 0) {
+        tbodySales.innerHTML = `<tr><td colspan="12" style="text-align:center; color:var(--text-muted)">Tidak ditemukan transaksi yang cocok.</td></tr>`;
+        tfootSales.innerHTML = '';
+      } else {
+        filteredSales.forEach(s => {
+          sumQty += (s.qty || 1);
+          sumAmount += s.amount;
+          sumCogs += s.cogs;
+          sumGross += s.gross;
+          sumNet += s.net;
 
-        tbodySales.innerHTML += `
+          tbodySales.innerHTML += `
+            <tr>
+              <td>${s.date}</td>
+              <td><strong>${s.orderId}</strong></td>
+              <td><span class="badge ${s.platform === 'Shopee' ? 'badge-warning' : 'badge-purple'}">${s.platform}</span></td>
+              <td>${s.item}</td>
+              <td>${s.qty || 1}</td>
+              <td>${formatRp(s.amount)}</td>
+              <td>${formatRp(s.cogs)}</td>
+              <td>${formatRp(s.gross)}</td>
+              <td><strong style="color:#34d399">${formatRp(s.net)}</strong></td>
+              <td><span class="badge badge-info">${s.statusOrder}</span></td>
+              <td><span class="badge ${s.statusPay === 'Lunas' ? 'badge-success' : 'badge-warning'}">${s.statusPay}</span></td>
+              <!-- REVISI 1: BUTTON EDIT & HAPUS BERFUNGSI -->
+              <td style="text-align:center;">
+                <div style="display:flex; gap:4px; justify-content:center;">
+                  <button class="btn btn-sm btn-secondary" title="Edit Transaksi" onclick="openEditOrderModal('${s.id}')">✏️ Edit</button>
+                  <button class="btn btn-sm btn-primary" title="Print Struk" onclick="printReceipt('${s.id}')">🖨️ Struk</button>
+                  <button class="btn btn-sm btn-danger" title="Hapus Transaksi" onclick="deleteSalesOrder('${s.id}')">🗑️ Hapus</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        });
+
+        tfootSales.innerHTML = `
           <tr>
-            <td>${s.date}</td>
-            <td><strong>${s.orderId}</strong></td>
-            <td><span class="badge ${s.platform === 'Shopee' ? 'badge-warning' : 'badge-purple'}">${s.platform}</span></td>
-            <td>${s.item}</td>
-            <td>${s.qty || 1}</td>
-            <td>${formatRp(s.amount)}</td>
-            <td>${formatRp(s.cogs)}</td>
-            <td>${formatRp(s.gross)}</td>
-            <td><strong style="color:#34d399">${formatRp(s.net)}</strong></td>
-            <td><span class="badge badge-info">${s.statusOrder}</span></td>
-            <td><span class="badge ${s.statusPay === 'Lunas' ? 'badge-success' : 'badge-warning'}">${s.statusPay}</span></td>
-            <td style="text-align:center;">
-              <button class="btn btn-sm btn-primary" onclick="printReceipt('${s.id}')">🖨️ Struk</button>
-              <button class="btn btn-sm btn-danger" onclick="deleteSalesOrder('${s.id}')">🗑️ Hapus</button>
-            </td>
+            <td colspan="4" style="text-align:right;">GRAND TOTAL REKAP:</td>
+            <td>${sumQty}</td>
+            <td>${formatRp(sumAmount)}</td>
+            <td>${formatRp(sumCogs)}</td>
+            <td>${formatRp(sumGross)}</td>
+            <td style="color:#34d399;">${formatRp(sumNet)}</td>
+            <td colspan="3"></td>
           </tr>
         `;
-      });
-
-      tfootSales.innerHTML = `
-        <tr>
-          <td colspan="4" style="text-align:right;">GRAND TOTAL SALES:</td>
-          <td>${sumQty}</td>
-          <td>${formatRp(sumAmount)}</td>
-          <td>${formatRp(sumCogs)}</td>
-          <td>${formatRp(sumGross)}</td>
-          <td style="color:#34d399;">${formatRp(sumNet)}</td>
-          <td colspan="3"></td>
-        </tr>
-      `;
+      }
 
       // Settlements Table
       const tbodySet = document.getElementById('settlementsTableBody');
@@ -1596,6 +1772,7 @@
       document.getElementById('modalSettlement').classList.add('active');
     }
 
+    // REVISI 3: LINK OTOMATIS PENCAIRAN DANA KE SALDO TOKO & REKONSILIASI
     function handleSaveSettlement(e) {
       e.preventDefault();
       const id = document.getElementById('settlementIdHidden').value;
@@ -1612,11 +1789,41 @@
         if (idx !== -1) settlements[idx] = { id, date, ref, platform, bank, amount, status, notes };
       } else {
         settlements.unshift({ id: 'SET-' + Date.now(), date, ref, platform, bank, amount, status, notes });
+
+        // Auto update Saldo Toko & Add to Saldo History
+        if (platform === 'Shopee') {
+          const prev = saldo.shopeePencairan;
+          saldo.shopeePencairan += amount;
+          saldo.totalSaldo += amount;
+
+          saldoHistory.unshift({
+            id: 'HIS-' + Date.now(),
+            time: new Date().toISOString().replace('T', ' ').substring(0, 16),
+            category: 'Pencairan Shopee (Otomatik)',
+            before: prev,
+            after: saldo.shopeePencairan,
+            notes: `Input Pencairan Ref: ${ref} ke ${bank}`
+          });
+        } else if (platform === 'TikTok') {
+          const prev = saldo.tiktokTertahan;
+          saldo.tiktokTertahan = Math.max(0, saldo.tiktokTertahan - amount);
+          saldo.totalSaldo += amount;
+
+          saldoHistory.unshift({
+            id: 'HIS-' + Date.now(),
+            time: new Date().toISOString().replace('T', ' ').substring(0, 16),
+            category: 'Pencairan TikTok (Otomatik)',
+            before: prev,
+            after: saldo.tiktokTertahan,
+            notes: `Transfer Pencairan TikTok Ref: ${ref}`
+          });
+        }
       }
 
       saveState();
       closeModal('modalSettlement');
       renderCashflowTables();
+      renderDashboard();
     }
 
     function deleteSettlement(id) {
@@ -1624,7 +1831,115 @@
         settlements = settlements.filter(s => s.id !== id);
         saveState();
         renderCashflowTables();
+        renderDashboard();
       }
+    }
+
+    // --- ANALISA BISNIS & GRAFIK (REVISI 8 LOGIC) ---
+    function renderAnalisaPage() {
+      const totalOmset = sales.reduce((a, s) => a + (s.amount || 0), 0);
+      const totalCogs = sales.reduce((a, s) => a + (s.cogs || 0), 0);
+      const totalExp = expenses.reduce((a, e) => a + (e.amount || 0), 0);
+      const netProfit = totalOmset - totalCogs - totalExp;
+
+      const netMargin = totalOmset > 0 ? ((netProfit / totalOmset) * 100).toFixed(1) : '0';
+      const opexRatio = totalOmset > 0 ? ((totalExp / totalOmset) * 100).toFixed(1) : '0';
+      const totalOrdersCount = sales.length;
+      const aov = totalOrdersCount > 0 ? Math.round(totalOmset / totalOrdersCount) : 0;
+
+      document.getElementById('statMarginNet').textContent = `${netMargin}%`;
+      document.getElementById('statTotalOrders').textContent = `${totalOrdersCount} Order`;
+      document.getElementById('statAov').textContent = formatRp(aov);
+      document.getElementById('statOpexRatio').textContent = `${opexRatio}%`;
+
+      // Chart 1: Omset vs Laba Line Chart
+      const datesMap = {};
+      sales.forEach(s => {
+        if (!datesMap[s.date]) datesMap[s.date] = { omset: 0, cogs: 0 };
+        datesMap[s.date].omset += s.amount || 0;
+        datesMap[s.date].cogs += s.cogs || 0;
+      });
+
+      const sortedDates = Object.keys(datesMap).sort();
+      const omsetSeries = sortedDates.map(d => datesMap[d].omset);
+      const labaSeries = sortedDates.map(d => datesMap[d].omset - datesMap[d].cogs);
+
+      if (chartOmsetLabaInstance) chartOmsetLabaInstance.destroy();
+      const ctx1 = document.getElementById('chartOmsetLaba').getContext('2d');
+      chartOmsetLabaInstance = new Chart(ctx1, {
+        type: 'line',
+        data: {
+          labels: sortedDates,
+          datasets: [
+            { label: 'Omset (Rp)', data: omsetSeries, borderColor: '#f472b6', backgroundColor: 'rgba(244,114,182,0.15)', fill: true, tension: 0.3 },
+            { label: 'Laba Kotor (Rp)', data: labaSeries, borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.15)', fill: true, tension: 0.3 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e0e7ff' } } }, scales: { x: { ticks: { color: '#a78bfa' } }, y: { ticks: { color: '#a78bfa' } } } }
+      });
+
+      // Chart 2: Platform Breakdown Doughnut Chart
+      const platformMap = {};
+      sales.forEach(s => {
+        platformMap[s.platform] = (platformMap[s.platform] || 0) + (s.amount || 0);
+      });
+
+      if (chartPlatformShareInstance) chartPlatformShareInstance.destroy();
+      const ctx2 = document.getElementById('chartPlatformShare').getContext('2d');
+      chartPlatformShareInstance = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(platformMap),
+          datasets: [{
+            data: Object.values(platformMap),
+            backgroundColor: ['#a855f7', '#fbbf24', '#f472b6', '#60a5fa']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e0e7ff' } } } }
+      });
+
+      // Chart 3: Volume Penjualan Produk Bar Chart
+      const productMap = {};
+      sales.forEach(s => {
+        productMap[s.item] = (productMap[s.item] || 0) + (s.qty || 1);
+      });
+
+      if (chartProductVolumeInstance) chartProductVolumeInstance.destroy();
+      const ctx3 = document.getElementById('chartProductVolume').getContext('2d');
+      chartProductVolumeInstance = new Chart(ctx3, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(productMap),
+          datasets: [{
+            label: 'Qty Terjual',
+            data: Object.values(productMap),
+            backgroundColor: 'rgba(168, 85, 247, 0.7)',
+            borderColor: '#a855f7',
+            borderWidth: 1
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e0e7ff' } } }, scales: { x: { ticks: { color: '#a78bfa' } }, y: { ticks: { color: '#a78bfa' } } } }
+      });
+
+      // Chart 4: Expense Breakdown Pie Chart
+      const expMap = {};
+      expenses.forEach(e => {
+        expMap[e.category] = (expMap[e.category] || 0) + (e.amount || 0);
+      });
+
+      if (chartExpenseBreakdownInstance) chartExpenseBreakdownInstance.destroy();
+      const ctx4 = document.getElementById('chartExpenseBreakdown').getContext('2d');
+      chartExpenseBreakdownInstance = new Chart(ctx4, {
+        type: 'pie',
+        data: {
+          labels: Object.keys(expMap).length > 0 ? Object.keys(expMap) : ['Belum Ada Pengeluaran'],
+          datasets: [{
+            data: Object.values(expMap).length > 0 ? Object.values(expMap) : [1],
+            backgroundColor: ['#f87171', '#60a5fa', '#34d399', '#fbbf24', '#c084fc']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e0e7ff' } } } }
+      });
     }
 
     // --- PRODUK & INVENTARIS LOGIC ---
@@ -1763,9 +2078,10 @@
       }
     }
 
-    // --- MODAL & PIUTANG LOGIC ---
+    // --- MODAL & PIUTANG LOGIC (REVISI 4, 5, 6, 7) ---
     function renderCapitalAndDebtTables() {
-      const filterInvestor = document.getElementById('capitalFilterInvestor').value;
+      // REVISI 4: FILTER PENANAM MODAL BERFUNGSI
+      const filterInvestor = document.getElementById('capitalFilterInvestor')?.value || 'ALL';
       let filteredCapitals = capitals;
       if (filterInvestor !== 'ALL') {
         filteredCapitals = capitals.filter(c => c.investor === filterInvestor);
@@ -1781,7 +2097,7 @@
         cBody.innerHTML += `
           <tr>
             <td>${c.date}</td>
-            <td><span class="badge ${c.investor === 'Rama' ? 'badge-purple' : 'badge-info'}">${c.investor}</span></td>
+            <td><span class="badge ${c.investor === 'Rama' ? 'badge-purple' : 'badge-pink'}">${c.investor}</span></td>
             <td><strong style="color:#34d399">${formatRp(c.amount)}</strong></td>
             <td>${c.notes || '-'}</td>
             <td>
@@ -1800,39 +2116,90 @@
         </tr>
       `;
 
-      // Piutang Table
+      // REVISI 5: POPULATE FILTER NAMA PIUTANG DROPDOWN
+      const nameFilterSelect = document.getElementById('debtFilterName');
+      const uniqueNames = [...new Set(debts.map(d => d.name || 'Piutang Umum'))];
+      const currentSelectedName = nameFilterSelect?.value || 'ALL';
+
+      let nameOptions = `<option value="ALL">Semua Nama / Pihak</option>`;
+      uniqueNames.forEach(n => {
+        nameOptions += `<option value="${n}" ${currentSelectedName === n ? 'selected' : ''}>${n}</option>`;
+      });
+      if (nameFilterSelect) nameFilterSelect.innerHTML = nameOptions;
+
+      // Filter debts based on selected name
+      let filteredDebts = debts;
+      const selectedName = nameFilterSelect?.value || 'ALL';
+      if (selectedName !== 'ALL') {
+        filteredDebts = debts.filter(d => (d.name || 'Piutang Umum') === selectedName);
+      }
+
+      // Calculate Total Unpaid Debt across all debts
+      let totalInitialDebt = 0;
+      let totalPaidDebt = 0;
+
+      // Group initial debts by name or reference
+      const initialMap = {};
+      debts.forEach(d => {
+        const key = d.name || d.ref;
+        if (!initialMap[key] || d.totalPiutang > initialMap[key]) {
+          initialMap[key] = d.totalPiutang || 0;
+        }
+        totalPaidDebt += (d.amount || 0);
+      });
+
+      for (let k in initialMap) {
+        totalInitialDebt += initialMap[k];
+      }
+
+      const totalUnpaid = Math.max(0, totalInitialDebt - totalPaidDebt);
+      const badgeElem = document.getElementById('debtTotalUnpaidBadge');
+      if (badgeElem) badgeElem.textContent = formatRp(totalUnpaid);
+
+      // Render Piutang Table with Kolom "Nama Piutang"
       const dBody = document.getElementById('debtTableBody');
       const dFoot = document.getElementById('debtTableFoot');
       dBody.innerHTML = '';
 
-      let sumDebt = 0;
-      debts.forEach(d => {
-        sumDebt += d.amount;
-        dBody.innerHTML += `
+      let sumDebtPaid = 0;
+      if (filteredDebts.length === 0) {
+        dBody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--text-muted)">Belum ada data piutang.</td></tr>`;
+        dFoot.innerHTML = '';
+      } else {
+        filteredDebts.forEach(d => {
+          sumDebtPaid += d.amount;
+          const initial = d.totalPiutang || 0;
+          const sisa = Math.max(0, initial - d.amount);
+
+          dBody.innerHTML += `
+            <tr>
+              <td>${d.date}</td>
+              <td><strong>${d.ref}</strong></td>
+              <td><span class="badge badge-purple">${d.name || 'Piutang Umum'}</span></td>
+              <td>${formatRp(initial)}</td>
+              <td><strong style="color:#34d399">${formatRp(d.amount)}</strong></td>
+              <td><strong style="color:${sisa > 0 ? '#f87171' : '#34d399'}">${formatRp(sisa)}</strong></td>
+              <td><span class="badge ${d.status === 'Lunas' ? 'badge-success' : 'badge-warning'}">${d.status}</span></td>
+              <td>${d.notes || '-'}</td>
+              <td style="text-align:center;">
+                <div style="display:flex; gap:4px; justify-content:center;">
+                  <button class="btn btn-sm btn-secondary" onclick="openEditDebtModal('${d.id}')">✏️ Edit</button>
+                  <button class="btn btn-sm btn-primary" onclick="printDebtReceipt('${d.id}')">🖨️ Cetak</button>
+                  <button class="btn btn-sm btn-danger" onclick="deleteDebt('${d.id}')">🗑️ Hapus</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        });
+
+        dFoot.innerHTML = `
           <tr>
-            <td>${d.date}</td>
-            <td><strong>${d.ref}</strong></td>
-            <td><strong style="color:#34d399">${formatRp(d.amount)}</strong></td>
-            <td><span class="badge badge-success">${d.status}</span></td>
-            <td>${d.notes || '-'}</td>
-            <td style="text-align:center;">
-              <div style="display:flex; gap:4px; justify-content:center;">
-                <button class="btn btn-sm btn-secondary" onclick="openEditDebtModal('${d.id}')">✏️ Edit</button>
-                <button class="btn btn-sm btn-primary" onclick="printDebtReceipt('${d.id}')">🖨️ Cetak</button>
-                <button class="btn btn-sm btn-danger" onclick="deleteDebt('${d.id}')">🗑️ Hapus</button>
-              </div>
-            </td>
+            <td colspan="4" style="text-align:right;">TOTAL ANGSURAN TERBAYAR:</td>
+            <td style="color:#34d399;">${formatRp(sumDebtPaid)}</td>
+            <td colspan="4"></td>
           </tr>
         `;
-      });
-
-      dFoot.innerHTML = `
-        <tr>
-          <td colspan="2" style="text-align:right;">TOTAL ANGSURAN TERBAYAR:</td>
-          <td style="color:#34d399;">${formatRp(sumDebt)}</td>
-          <td colspan="3"></td>
-        </tr>
-      `;
+      }
     }
 
     function openAddCapitalModal() {
@@ -1885,11 +2252,18 @@
       }
     }
 
+    // REVISI 6 & 7: AUTO KUITANSI NO & FORM ANGSURAN PIUTANG DIPERBARUI
     function openAddDebtPaymentModal() {
       document.getElementById('debtIdHidden').value = '';
       document.getElementById('debtModalTitle').textContent = 'Tambah Angsuran Piutang Baru';
       document.getElementById('formDebtPayment').reset();
       document.getElementById('debtDate').valueAsDate = new Date();
+
+      // Auto Generate Ref / No Kuitansi
+      const nextNum = debts.length + 1;
+      const autoRef = 'KUT-' + String(nextNum).padStart(3, '0');
+      document.getElementById('debtRef').value = autoRef;
+
       document.getElementById('modalDebtPayment').classList.add('active');
     }
 
@@ -1901,9 +2275,11 @@
       document.getElementById('debtModalTitle').textContent = 'Edit Data Angsuran Piutang';
       document.getElementById('debtDate').value = d.date;
       document.getElementById('debtRef').value = d.ref;
+      document.getElementById('debtName').value = d.name || '';
+      document.getElementById('debtTotalPiutang').value = d.totalPiutang || 0;
       document.getElementById('debtAmount').value = d.amount;
       document.getElementById('debtStatus').value = d.status;
-      document.getElementById('debtNotes').value = d.notes || '';
+      document.getElementById('debtNotes').value = d.notes || 'Angsuran - 1';
 
       document.getElementById('modalDebtPayment').classList.add('active');
     }
@@ -1913,15 +2289,17 @@
       const id = document.getElementById('debtIdHidden').value;
       const date = document.getElementById('debtDate').value;
       const ref = document.getElementById('debtRef').value;
+      const name = document.getElementById('debtName').value;
+      const totalPiutang = Number(document.getElementById('debtTotalPiutang').value || 0);
       const amount = Number(document.getElementById('debtAmount').value || 0);
       const status = document.getElementById('debtStatus').value;
       const notes = document.getElementById('debtNotes').value;
 
       if (id) {
         const idx = debts.findIndex(d => d.id === id);
-        if (idx !== -1) debts[idx] = { id, date, ref, amount, status, notes };
+        if (idx !== -1) debts[idx] = { id, date, ref, name, totalPiutang, amount, status, notes };
       } else {
-        debts.push({ id: 'DEBT-' + Date.now(), date, ref, amount, status, notes });
+        debts.push({ id: 'DEBT-' + Date.now(), date, ref, name, totalPiutang, amount, status, notes });
       }
 
       saveState();
@@ -2080,6 +2458,8 @@
             <p style="font-size:10px; margin-top:4px;">No. Kuitansi: ${d.ref} | Tanggal: ${d.date}</p>
           </div>
 
+          <div class="receipt-row"><span>Nama Debitur:</span><span>${d.name || '-'}</span></div>
+          <div class="receipt-row"><span>Nominal Piutang Awal:</span><span>${formatRp(d.totalPiutang || 0)}</span></div>
           <div class="receipt-row"><span>Sudah Diterima Pembayaran:</span><span>${formatRp(d.amount)}</span></div>
           <div class="receipt-row"><span>Keterangan:</span><span>${d.notes || 'Angsuran Piutang Usaha'}</span></div>
           <div class="receipt-row"><span>Status:</span><span>${d.status}</span></div>
