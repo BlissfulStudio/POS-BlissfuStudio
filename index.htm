@@ -3,1208 +3,1622 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BlissfulStudio - POS & Financial Management System</title>
-  <!-- Tailwind CSS -->
+  <title>BlissfulStudio - POS & Cash Flow System</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Feather Icons -->
   <script src="https://unpkg.com/feather-icons"></script>
-  <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+      background: linear-gradient(135deg, #F9EEF7 0%, #F5E6F3 50%, #ECE3F5 100%);
       min-height: 100vh;
+      padding-bottom: 70px;
+    }
+    @media (min-width: 768px) {
+      body { padding-bottom: 0; }
     }
     .brand-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      background: #FFFFFF;
+      border: 2px solid #F3C3E0;
+      box-shadow: 0 4px 15px rgba(243, 195, 224, 0.2);
     }
-    .nav-btn-active {
-      background-color: #6366f1 !important;
-      color: #ffffff !important;
+    .kpi-card {
+      background: #FFFFFF;
+      border: 2px solid #F7C8E0;
+      box-shadow: 0 4px 15px rgba(228, 184, 219, 0.15);
+    }
+    .nav-btn-dt.active {
+      background-color: #8E6BB8;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(142, 107, 184, 0.3);
+    }
+    .bottom-nav-btn.active {
+      color: #8E6BB8;
+      font-weight: 800;
+    }
+    .subnav-btn.active {
+      background-color: #8E6BB8;
+      color: #FFFFFF;
       font-weight: 700;
-      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
     }
     @media print {
-      body * {
-        visibility: hidden;
+      body * { visibility: hidden !important; }
+      #receiptModal, #receiptModal * { visibility: visible !important; }
+      #receiptModal {
+        position: fixed !important;
+        inset: 0 !important;
+        background: #ffffff !important;
+        display: flex !important;
+        align-items: flex-start !important;
+        justify-content: center !important;
+        padding: 16px !important;
       }
-      #print-area, #print-area * {
-        visibility: visible;
-      }
-      #print-area {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-      }
-      .no-print {
-        display: none !important;
+      #receiptModal button { display: none !important; }
+      #printableReceiptArea {
+        border: 1px solid #333 !important;
+        background: #fff !important;
+        width: 100% !important;
       }
     }
   </style>
 </head>
-<body class="text-slate-800 pb-12">
+<body class="text-slate-800 flex flex-col min-h-screen">
+  <!-- MODAL BUKTI TRANSAKSI (PRINTABLE) -->
+  <div id="receiptModal" class="fixed inset-0 z-[90] bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white border-2 border-[#8E6BB8] rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b pb-3 border-pink-200">
+        <h3 class="font-extrabold text-base text-[#8E6BB8] flex items-center gap-2">
+          <i data-feather="file-text" class="w-5 h-5 text-pink-500"></i> Bukti Transaksi Order
+        </h3>
+        <button onclick="closeReceiptModal()" class="text-slate-400 hover:text-slate-600"><i data-feather="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="printableReceiptArea" class="bg-pink-50/40 border border-dashed border-purple-300 rounded-xl p-4 text-xs space-y-2 text-slate-700">
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeReceiptModal()" class="w-1/2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Tutup</button>
+        <button onclick="printReceiptContent()" class="w-1/2 bg-gradient-to-r from-[#8E6BB8] to-[#FF8EB4] text-white font-extrabold py-2.5 rounded-xl text-xs shadow-md flex items-center justify-center gap-1.5">
+          <i data-feather="printer" class="w-4 h-4"></i> Cetak / Print Bukti
+        </button>
+      </div>
+    </div>
+  </div>
 
-  <!-- HEADER UTAMA (Revisi 1: Hilangkan tombol Export Excel di Header) -->
-  <header class="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 no-print">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+  <!-- HEADER BRANDING -->
+  <header class="bg-white border-b-4 border-[#8E6BB8] sticky top-0 z-40 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div class="bg-indigo-600 text-white p-2.5 rounded-xl shadow-md">
-          <i data-feather="box" class="w-6 h-6"></i>
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#FEE468] via-[#FF8EB4] to-[#8E6BB8] p-0.5 shadow-md flex items-center justify-center border-2 border-[#8E6BB8]">
+          <svg class="w-6 h-6 text-[#8E6BB8]" viewBox="0 0 100 100" fill="currentColor">
+            <path d="M30 20 C20 20 15 30 15 45 C15 65 30 80 50 80 C70 80 85 65 85 45 C85 30 80 20 70 20 Z" fill="#FEE468" stroke="#8E6BB8" stroke-width="6"/>
+            <circle cx="40" cy="40" r="8" fill="#FF8EB4" />
+            <circle cx="60" cy="55" r="10" fill="#FF8EB4" />
+          </svg>
         </div>
         <div>
-          <h1 class="text-xl font-bold tracking-tight text-slate-900">BlissfulStudio</h1>
-          <p class="text-xs text-slate-500 font-medium">Financial & POS Management System</p>
+          <h1 class="font-extrabold text-base text-[#8E6BB8] tracking-tight leading-none">BlissfulStudio</h1>
+          <p class="text-[10px] text-[#FF8EB4] font-bold mt-0.5">POS & Cash Flow System</p>
         </div>
       </div>
 
-      <!-- NAVIGASI DESKTOP (Revisi 2 & 10: 'Transaksi' bukan 'Kas', 'Analisa' bukan 'Grafik') -->
-      <nav class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
-        <button onclick="switchTab('produk')" id="nav-produk" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
-          <i data-feather="package" class="w-4 h-4"></i> Produk
+      <nav class="hidden md:flex items-center bg-pink-100/70 p-1.5 rounded-2xl border border-pink-200">
+        <button onclick="switchPage('home')" id="nav-home-dt" class="nav-btn-dt active px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+          <i data-feather="plus-circle" class="w-4 h-4"></i> Transaksi
         </button>
-        <button onclick="switchTab('transaksi')" id="nav-transaksi" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
-          <i data-feather="shopping-cart" class="w-4 h-4"></i> Transaksi
+        <button onclick="switchPage('jenis-produk')" id="nav-jenis-produk-dt" class="nav-btn-dt px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 transition flex items-center gap-1.5">
+          <i data-feather="package" class="w-4 h-4"></i> Master HPP
         </button>
-        <button onclick="switchTab('data')" id="nav-data" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
-          <i data-feather="database" class="w-4 h-4"></i> Data
+        <button onclick="switchPage('modal-utang')" id="nav-modal-utang-dt" class="nav-btn-dt px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 transition flex items-center gap-1.5">
+          <i data-feather="dollar-sign" class="w-4 h-4"></i> Modal & Utang
         </button>
-        <button onclick="switchTab('utang')" id="nav-utang" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
-          <i data-feather="credit-card" class="w-4 h-4"></i> Utang Toko
+        <button onclick="switchPage('database')" id="nav-database-dt" class="nav-btn-dt px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 transition flex items-center gap-1.5">
+          <i data-feather="database" class="w-4 h-4"></i> Database
         </button>
-        <button onclick="switchTab('modal')" id="nav-modal" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
-          <i data-feather="pie-chart" class="w-4 h-4"></i> Modal & Laporan
-        </button>
-        <button onclick="switchTab('analisa')" id="nav-analisa" class="nav-btn px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
-          <i data-feather="bar-chart-2" class="w-4 h-4"></i> Analisa
+        <button onclick="switchPage('analisis')" id="nav-analisis-dt" class="nav-btn-dt px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 transition flex items-center gap-1.5">
+          <i data-feather="bar-chart-2" class="w-4 h-4"></i> Analisis
         </button>
       </nav>
     </div>
   </header>
 
-  <!-- MAIN CONTAINER -->
-  <main class="max-w-7xl mx-auto px-4 mt-6">
+  <!-- BOTTOM NAVIGATION BAR FOR MOBILE -->
+  <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t-2 border-purple-200 z-50 py-2 px-3 shadow-2xl flex items-center justify-around">
+    <button onclick="switchPage('home')" id="nav-home-mb" class="bottom-nav-btn active flex flex-col items-center gap-1 text-slate-500 hover:text-[#8E6BB8]">
+      <i data-feather="plus-circle" class="w-5 h-5"></i>
+      <span class="text-[10px] font-bold">Transaksi</span>
+    </button>
+    <button onclick="switchPage('jenis-produk')" id="nav-jenis-produk-mb" class="bottom-nav-btn flex flex-col items-center gap-1 text-slate-500 hover:text-[#8E6BB8]">
+      <i data-feather="package" class="w-5 h-5"></i>
+      <span class="text-[10px] font-bold">HPP</span>
+    </button>
+    <button onclick="switchPage('modal-utang')" id="nav-modal-utang-mb" class="bottom-nav-btn flex flex-col items-center gap-1 text-slate-500 hover:text-[#8E6BB8]">
+      <i data-feather="dollar-sign" class="w-5 h-5"></i>
+      <span class="text-[10px] font-bold">Modal/Utang</span>
+    </button>
+    <button onclick="switchPage('database')" id="nav-database-mb" class="bottom-nav-btn flex flex-col items-center gap-1 text-slate-500 hover:text-[#8E6BB8]">
+      <i data-feather="database" class="w-5 h-5"></i>
+      <span class="text-[10px] font-bold">Database</span>
+    </button>
+    <button onclick="switchPage('analisis')" id="nav-analisis-mb" class="bottom-nav-btn flex flex-col items-center gap-1 text-slate-500 hover:text-[#8E6BB8]">
+      <i data-feather="bar-chart-2" class="w-5 h-5"></i>
+      <span class="text-[10px] font-bold">Analisis</span>
+    </button>
+  </div>
 
-    <!-- ================= TAB 1: PRODUK (MASTER HPP & KATALOG) ================= -->
-    <section id="tab-produk" class="tab-content space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Form Tambah Produk -->
-        <div class="brand-card p-5 rounded-2xl">
-          <h2 class="font-bold text-base text-slate-800 mb-4 flex items-center gap-2">
-            <i data-feather="plus-circle" class="w-5 h-5 text-indigo-600"></i> Form Master HPP & Produk
-          </h2>
-          <form id="formProduct" onsubmit="handleSaveProduct(event)" class="space-y-4">
-            <input type="hidden" id="prodEditId">
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Nama Jenis Cetak / Produk</label>
-              <input type="text" id="prodName" required placeholder="Contoh: Poster A5" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">HPP Cetak / Modal Satuan (Rp)</label>
-              <input type="number" id="prodHpp" required placeholder="Contoh: 1500" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Biaya Packing Satuan (Rp)</label>
-              <input type="number" id="prodPacking" required placeholder="Contoh: 500" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Harga Jual Standard (Rp)</label>
-              <input type="number" id="prodPrice" required placeholder="Contoh: 5000" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
-            </div>
-            <div class="flex gap-2 pt-2">
-              <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 px-4 rounded-lg shadow-sm transition-all flex items-center justify-center gap-1.5">
-                <i data-feather="save" class="w-4 h-4"></i> Simpan Produk
-              </button>
-              <button type="button" onclick="resetProductForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs py-2.5 px-3 rounded-lg transition-all">
-                Batal
-              </button>
-            </div>
-          </form>
+  <main class="max-w-5xl mx-auto px-4 mt-4 mb-12 flex-grow w-full">
+
+    <!-- PAGE 1: HOMEPAGE -->
+    <div id="page-home" class="space-y-6">
+      <div class="brand-card p-6 rounded-3xl text-center shadow-md bg-gradient-to-r from-[#FFF5FA] via-[#F5E6F3] to-[#F0E6FF] border-2 border-[#F3C3E0] relative overflow-hidden">
+        <div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-[#FEE468]/20 blur-xl"></div>
+        <div class="absolute -left-6 -top-6 w-24 h-24 rounded-full bg-[#FF8EB4]/20 blur-xl"></div>
+
+        <div class="inline-flex items-center gap-2 bg-white/90 px-3 py-1 rounded-full border border-pink-200 mb-2 shadow-sm">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#FEE468]"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-[#FF8EB4]"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-[#8E6BB8]"></span>
+          <span class="text-[11px] font-bold text-[#8E6BB8] tracking-wider uppercase">Official Financial System</span>
         </div>
 
-        <!-- Tabel Katalog Produk -->
-        <div class="lg:col-span-2 brand-card p-5 rounded-2xl overflow-hidden">
-          <h2 class="font-bold text-base text-slate-800 mb-4 flex items-center justify-between">
-            <span class="flex items-center gap-2">
-              <i data-feather="list" class="w-5 h-5 text-indigo-600"></i> Katalog Master HPP Produk
+        <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-[#8E6BB8] via-[#FF8EB4] to-[#8E6BB8] bg-clip-text text-transparent">
+          BlissfulStudio
+        </h1>
+        <p class="text-xs md:text-sm font-bold text-slate-600 mt-1">
+          Sistem Pembukuan Kas, POS Order & Revenue Sharing
+        </p>
+      </div>
+
+      <!-- REAL-TIME WALLET & SETTLEMENT BALANCE -->
+      <div class="brand-card p-4 rounded-2xl shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-2 border-pink-200">
+          <div class="flex items-center gap-2">
+            <i data-feather="credit-card" class="w-5 h-5 text-purple-600"></i>
+            <h3 class="font-bold text-sm text-[#8E6BB8]">Status Saldo Toko & Settlement TikTok</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="saldoLastUpdated" class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+              Terakhir diperbarui: 05/12/2026 00:33
             </span>
-            <span id="productCountBadge" class="text-xs bg-indigo-100 text-indigo-700 font-bold px-2.5 py-1 rounded-full">0 Produk</span>
-          </h2>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left border-collapse">
-              <thead>
-                <tr class="bg-indigo-600 text-white font-bold">
-                  <th class="p-3 rounded-l-lg">Jenis Cetak</th>
-                  <th class="p-3 text-right">HPP Cetak</th>
-                  <th class="p-3 text-right">Biaya Packing</th>
-                  <th class="p-3 text-right">Total Modal HPP</th>
-                  <th class="p-3 text-right">Harga Jual</th>
-                  <th class="p-3 text-center rounded-r-lg">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="productTableBody" class="divide-y divide-slate-100">
-                <!-- Dynamic Rows -->
-              </tbody>
-            </table>
+            <button onclick="openEditSaldoModal()" class="flex items-center gap-1.5 text-xs bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-300 font-bold px-3 py-1 rounded-xl shadow-sm transition">
+              <i data-feather="edit-3" class="w-3.5 h-3.5"></i> Edit Saldo
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+          <div class="bg-emerald-50/60 p-4 rounded-2xl border border-emerald-200 flex items-center justify-between border-l-4 border-l-emerald-500">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold shadow-sm">
+                <i data-feather="wallet" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500 font-bold">NOMINAL BISA DITARIK (SALDO TOKO)</p>
+                <h4 id="saldoBisaDitarik" class="text-lg font-extrabold text-emerald-700">Rp 599.389</h4>
+              </div>
+            </div>
+            <button onclick="openEditSaldoModal()" class="text-[10px] bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold px-2 py-1 rounded-md transition flex items-center gap-1">
+              <span>Ready</span> <i data-feather="edit-2" class="w-3 h-3"></i>
+            </button>
+          </div>
+
+          <div class="bg-amber-50/60 p-4 rounded-2xl border border-amber-200 flex items-center justify-between border-l-4 border-l-amber-500">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold shadow-sm">
+                <i data-feather="clock" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500 font-bold">DANA PENDING (UNTUK DIBAYAR)</p>
+                <h4 id="saldoPending" class="text-lg font-extrabold text-amber-700">Rp 361.567</h4>
+              </div>
+            </div>
+            <button onclick="openEditSaldoModal()" class="text-[10px] bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold px-2 py-1 rounded-md transition flex items-center gap-1">
+              <span>Transit</span> <i data-feather="edit-2" class="w-3 h-3"></i>
+            </button>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- ================= TAB 2: TRANSAKSI (Revisi 2 & 3: Menu Transaksi & Status Order) ================= -->
-    <section id="tab-transaksi" class="tab-content space-y-6">
-      <div class="brand-card p-6 rounded-2xl max-w-4xl mx-auto">
-        <div class="border-b border-slate-200 pb-4 mb-5 flex items-center justify-between">
-          <h2 class="font-bold text-lg text-slate-900 flex items-center gap-2">
-            <i data-feather="plus-circle" class="w-5 h-5 text-indigo-600"></i> Form Catat Transaksi Baru
+      <!-- FILTER PERIODE LAPORAN HOMEPAGE -->
+      <div class="brand-card p-4 rounded-2xl shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <i data-feather="calendar" class="w-5 h-5 text-purple-600"></i>
+          <span class="font-bold text-sm text-slate-700">Pilih Periode Ringkasan:</span>
+        </div>
+        <select id="filterBulan" onchange="syncAndRenderApp(this.value)" class="bg-white border-2 border-pink-300 rounded-xl px-3 py-1.5 text-xs font-bold text-purple-800 outline-none">
+          <option value="ALL">Semua Periode (Nov & Des 2026)</option>
+          <option value="11">November 2026 (Penyelesaian Rp 696.000)</option>
+          <option value="12" selected>Desember 2026</option>
+        </select>
+      </div>
+
+      <!-- KARTU KPI -->
+      <section class="grid grid-cols-2 gap-4">
+        <div class="kpi-card p-4 md:p-5 rounded-2xl">
+          <p class="text-[11px] md:text-xs font-extrabold text-slate-500 tracking-wider">TOTAL OMSET</p>
+          <h3 id="kpiOmset" class="text-xl md:text-2xl font-extrabold text-[#8E6BB8] mt-1">Rp 0</h3>
+        </div>
+        <div class="kpi-card p-4 md:p-5 rounded-2xl">
+          <p class="text-[11px] md:text-xs font-extrabold text-slate-500 tracking-wider">TOTAL LABA BERSIH</p>
+          <h3 id="kpiLaba" class="text-xl md:text-2xl font-extrabold text-[#2E7D32] mt-1">Rp 0</h3>
+        </div>
+        <div class="kpi-card p-4 md:p-5 rounded-2xl">
+          <p class="text-[11px] md:text-xs font-extrabold text-slate-500 tracking-wider">RAMA (65%)</p>
+          <h3 id="kpiRama" class="text-xl md:text-2xl font-extrabold text-[#8E6BB8] mt-1">Rp 0</h3>
+        </div>
+        <div class="kpi-card p-4 md:p-5 rounded-2xl">
+          <p class="text-[11px] md:text-xs font-extrabold text-slate-500 tracking-wider">RIZQI (35%)</p>
+          <h3 id="kpiRizqi" class="text-xl md:text-2xl font-extrabold text-[#D81B60] mt-1">Rp 0</h3>
+        </div>
+      </section>
+
+      <!-- FORM INPUT TRANSAKSI -->
+      <section class="brand-card p-5 rounded-2xl shadow-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 border-b pb-3 border-pink-200">
+          <h2 id="formTxTitle" class="font-bold text-base text-[#8E6BB8] flex items-center gap-2">
+            <i data-feather="plus-circle" class="w-5 h-5 text-pink-500"></i> Form Tambah Transaksi Orderan Baru
           </h2>
-          <span class="text-xs bg-slate-100 text-slate-600 font-semibold px-3 py-1 rounded-full">Input Orisinal</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1 bg-pink-50 border border-pink-200 rounded-xl px-2.5 py-1">
+              <i data-feather="search" class="w-3.5 h-3.5 text-purple-600"></i>
+              <input type="text" id="searchOrderIdPos" list="orderIdSuggestions" placeholder="Search Order ID..." onkeydown="if(event.key==='Enter'){event.preventDefault(); searchAndLoadOrderId();}"
+                class="bg-transparent text-xs font-bold text-slate-700 outline-none w-32 sm:w-40">
+              <datalist id="orderIdSuggestions"></datalist>
+              <button type="button" onclick="searchAndLoadOrderId()" class="bg-[#8E6BB8] hover:bg-purple-800 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-lg transition">
+                Cari
+              </button>
+            </div>
+            <button type="button" id="cancelEditTxBtn" onclick="resetTxForm()" class="hidden text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-3 py-1 rounded-lg">Batal Edit</button>
+          </div>
         </div>
 
-        <form id="formTransaction" onsubmit="handleSaveTransaction(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <input type="hidden" id="txEditId">
-
+        <form id="posForm" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <input type="hidden" id="editingTxId" value="">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Transaksi</label>
-            <input type="date" id="txDate" required class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Order</label>
+            <input type="date" id="tglOrder" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8E6BB8] outline-none" required>
           </div>
-
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Marketplace / Channel</label>
-            <select id="txChannel" required class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Marketplace</label>
+            <select id="marketplace" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8E6BB8] outline-none">
               <option value="TikTok/Tokopedia">TikTok / Tokopedia</option>
               <option value="Shopee">Shopee</option>
-              <option value="Threads/Direct">Threads / Direct Order</option>
             </select>
           </div>
-
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Order ID / No. Pesanan</label>
-            <input type="text" id="txOrderId" required placeholder="Contoh: ORD-99201" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Order ID / ID Penerimaan</label>
+            <input type="text" id="orderId" placeholder="Contoh: 587387405..." class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8E6BB8] outline-none" required>
           </div>
-
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Pilih Produk</label>
-            <select id="txProduct" required onchange="autoFillProductData()" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
-              <option value="">-- Pilih Produk Katalog --</option>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Jenis Cetak Produk</label>
+            <select id="jenisCetak" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8E6BB8] outline-none">
             </select>
           </div>
-
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Jumlah (Qty)</label>
-            <input type="number" id="txQty" required min="1" value="1" oninput="calculateTxTotals()" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Penerimaan Saldo Riil / Hasil TikTok (Rp)</label>
+            <input type="number" id="penerimaanSaldo" placeholder="Pendapatan bersih cair per order..." class="w-full bg-amber-50 border-2 border-amber-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 outline-none" required>
           </div>
-
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Total Omzet / Pendapatan (Rp)</label>
-            <input type="number" id="txRevenue" required placeholder="0" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Total Modal (HPP + Packing) (Rp)</label>
-            <input type="number" id="txHppTotal" required placeholder="0" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
-          </div>
-
-          <!-- Revisi 3: Status Order persis 5 opsi (Transit, Terkirim, Belum dibayar, Dibatalkan, Selesai) -->
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Status Order</label>
-            <select id="txOrderStatus" required class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
-              <option value="Transit">Transit</option>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Status Orderan</label>
+            <select id="statusOrderan" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8E6BB8] outline-none">
+              <option value="Selesai">Selesai (Cair)</option>
+              <option value="Sedang Transit">Sedang Transit</option>
               <option value="Terkirim">Terkirim</option>
-              <option value="Belum Dibayar">Belum dibayar</option>
+              <option value="Menunggu Pengiriman">Menunggu Pengiriman</option>
               <option value="Dibatalkan">Dibatalkan</option>
-              <option value="Selesai">Selesai</option>
             </select>
           </div>
-
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">Status Pembayaran</label>
-            <select id="txPaymentStatus" required class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
-              <option value="Lunas">Lunas</option>
-              <option value="Pending">Pending / Belum Lunas</option>
+            <select id="statusPembayaran" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8E6BB8] outline-none">
+              <option value="Sudah dibayar">Sudah dibayar (Cair)</option>
+              <option value="Belum Dibayar">Belum Dibayar (Pending)</option>
             </select>
           </div>
-
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Catatan / DetailTambahan</label>
-            <input type="text" id="txNotes" placeholder="Opsional" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Pelunasan (Opsional)</label>
+            <input type="date" id="tglPelunasan" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-[#8E6BB8] outline-none">
           </div>
-
-          <div class="md:col-span-2 pt-3 flex gap-2">
-            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-3 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
-              <i data-feather="check-circle" class="w-4 h-4"></i> Simpan Transaksi
+          <div class="md:col-span-3 pt-2 flex flex-col sm:flex-row gap-2.5">
+            <button id="submitTxBtn" type="submit" class="flex-1 bg-gradient-to-r from-[#8E6BB8] to-[#FF8EB4] hover:opacity-95 text-white font-extrabold py-3 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+              <i data-feather="check-circle" class="w-5 h-5"></i> SIMPAN TRANSAKSI
             </button>
-            <button type="button" onclick="resetTxForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs py-3 px-4 rounded-xl transition-all">
-              Batal
+            <button type="button" id="printSavedTxBtn" onclick="printLastSavedTx()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-5 py-3 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm">
+              <i data-feather="printer" class="w-4 h-4"></i> Print Transaksi
             </button>
           </div>
         </form>
-      </div>
-    </section>
+      </section>
+    </div>
 
-    <!-- ================= TAB 3: DATA DATABASE (Revisi 4 & 5: Filter Tgl + Search, Fitur Edit & Export Excel) ================= -->
-    <section id="tab-data" class="tab-content space-y-6">
-      <div class="brand-card p-5 rounded-2xl overflow-hidden">
-        
-        <!-- Header Controls (Revisi 4: periode tgl ke tgl + tombol search/cari, hilangkan periode bulan) -->
-        <!-- (Revisi 5: Tambahkan tombol Export Excel & fitur edit pada data transaksi) -->
-        <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+    <!-- PAGE 2: JENIS PRODUK -->
+    <div id="page-jenis-produk" class="hidden space-y-6">
+      <section class="brand-card p-5 rounded-2xl shadow-md">
+        <div class="flex items-center justify-between mb-4 border-b pb-2 border-pink-200">
+          <h2 id="formCatTitle" class="font-bold text-base text-[#8E6BB8] flex items-center gap-2">
+            <i data-feather="plus-square" class="w-5 h-5 text-pink-500"></i> Form Tambah / Edit Jenis Cetak Produk (Master HPP)
+          </h2>
+          <button id="cancelEditCatBtn" onclick="resetCatForm()" class="hidden text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-3 py-1 rounded-lg">Batal Edit</button>
+        </div>
+
+        <form id="catalogForm" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <input type="hidden" id="editingCatIndex" value="-1">
           <div>
-            <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
-              <i data-feather="database" class="w-5 h-5 text-indigo-600"></i> Database Rincian Transaksi
-            </h2>
-            <p class="text-xs text-slate-500">Rekapitulasi riwayat order lengkap berdasarkan filter tanggal</p>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nama Jenis Cetak Produk</label>
+            <input type="text" id="catName" placeholder="Misal: Poster A5 / Hand Banner" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm outline-none" required>
           </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <!-- Filter Tanggal Mulai & Selesai -->
-            <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200 text-xs">
-              <span class="text-slate-500 font-medium px-1">Periode:</span>
-              <input type="date" id="filterStartDate" class="bg-white border border-slate-300 rounded-lg px-2 py-1 outline-none text-xs">
-              <span class="text-slate-400">s/d</span>
-              <input type="date" id="filterEndDate" class="bg-white border border-slate-300 rounded-lg px-2 py-1 outline-none text-xs">
-              
-              <!-- Revisi 4: Tombol Search / Cari Filter Periode Tanggal -->
-              <button onclick="renderDatabaseTable()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1 rounded-lg transition-all flex items-center gap-1">
-                <i data-feather="search" class="w-3.5 h-3.5"></i> Cari
-              </button>
-            </div>
-
-            <!-- Search Keyword Input -->
-            <div class="relative min-w-[180px]">
-              <input type="text" id="searchKeyword" oninput="renderDatabaseTable()" placeholder="Cari ID / Produk / Status..." class="w-full text-xs p-2 pl-7 bg-white border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500">
-              <i data-feather="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2 top-2.5"></i>
-            </div>
-
-            <!-- Revisi 5: Tombol Export Excel Berdasarkan Periode -->
-            <button onclick="exportDataToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-sm transition-all flex items-center gap-1.5">
-              <i data-feather="download" class="w-4 h-4"></i> Export Excel
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">HPP Cetak Satuan (Rp)</label>
+            <input type="number" id="catHpp" placeholder="Biaya bahan/cetak per pcs..." class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm outline-none" required>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Biaya Packing Satuan (Rp)</label>
+            <input type="number" id="catPack" placeholder="Plastik/dus per pcs..." class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm outline-none" required>
+          </div>
+          <div class="md:col-span-3 pt-2">
+            <button id="submitCatBtn" type="submit" class="w-full bg-[#8E6BB8] hover:bg-purple-800 text-white font-bold py-3 px-6 rounded-xl shadow-md transition">
+              💾 SIMPAN MASTER HPP PRODUK
             </button>
           </div>
-        </div>
+        </form>
+      </section>
 
-        <!-- Metric Summary Bar -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 my-4 bg-slate-50 p-3 rounded-xl border border-slate-100">
-          <div>
-            <div class="text-[10px] uppercase font-bold text-slate-400">Total Transaksi</div>
-            <div id="dbCountText" class="text-sm font-bold text-slate-800">0 Order</div>
-          </div>
-          <div>
-            <div class="text-[10px] uppercase font-bold text-slate-400">Total Omzet</div>
-            <div id="dbRevenueText" class="text-sm font-bold text-indigo-600">Rp 0</div>
-          </div>
-          <div>
-            <div class="text-[10px] uppercase font-bold text-slate-400">Total HPP Modal</div>
-            <div id="dbHppText" class="text-sm font-bold text-amber-600">Rp 0</div>
-          </div>
-          <div>
-            <div class="text-[10px] uppercase font-bold text-slate-400">Total Laba Bersih</div>
-            <div id="dbProfitText" class="text-sm font-bold text-emerald-600">Rp 0</div>
-          </div>
-        </div>
-
-        <!-- Tabel Database Transaksi (Revisi 5: Ada Kolom Edit) -->
+      <section class="brand-card p-5 rounded-2xl shadow-md overflow-hidden">
+        <h2 class="font-bold text-base text-[#8E6BB8] mb-3">Daftar Jenis Produk & COGS Modal Terdaftar</h2>
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left border-collapse">
             <thead>
-              <tr class="bg-indigo-600 text-white font-bold">
-                <th class="p-3 rounded-l-lg">Tanggal</th>
-                <th class="p-3">Channel</th>
-                <th class="p-3">Order ID</th>
-                <th class="p-3">Produk</th>
-                <th class="p-3 text-center">Qty</th>
-                <th class="p-3 text-right">Omzet</th>
-                <th class="p-3 text-right">HPP Total</th>
-                <th class="p-3 text-right">Laba Bersih</th>
-                <th class="p-3 text-center">Status Order</th>
-                <th class="p-3 text-center rounded-r-lg">Aksi Edit / Hapus</th>
+              <tr class="bg-[#8E6BB8] text-white font-bold">
+                <th class="p-3 rounded-l-lg">Jenis Cetak</th>
+                <th class="p-3 text-right">HPP Cetak (Rp)</th>
+                <th class="p-3 text-right">Biaya Packing (Rp)</th>
+                <th class="p-3 text-right">Total COGS (HPP+Packing)</th>
+                <th class="p-3 text-center rounded-r-lg">Aksi (Edit / Hapus)</th>
               </tr>
             </thead>
-            <tbody id="databaseTableBody" class="divide-y divide-slate-100">
-              <!-- Dynamic Rows -->
+            <tbody id="catalogTableBodyQuick" class="divide-y divide-pink-100 bg-white/60">
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-4 pt-3 border-t-2 border-pink-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-pink-50/80 to-purple-50/80 p-3.5 rounded-xl">
+          <div class="text-xs font-bold text-slate-600">
+            Total Penjualan (Saldo Riil Terfilter):
+          </div>
+          <div id="dbTotalPenjualan" class="text-base sm:text-lg font-extrabold text-[#8E6BB8]">
+            Rp 0
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PAGE 3: DATABASE -->
+    <div id="page-database" class="hidden space-y-6">
+      <div class="brand-card p-2 rounded-2xl flex items-center justify-center gap-2 max-w-md mx-auto shadow-sm">
+        <button onclick="switchSubDb('rincian')" id="sub-db-rincian" class="subnav-btn active w-1/2 py-2 rounded-xl text-xs transition text-center">
+          📊 Data Rincian Transaksi
+        </button>
+        <button onclick="switchSubDb('produk')" id="sub-db-produk" class="subnav-btn w-1/2 py-2 rounded-xl text-xs text-slate-600 transition text-center">
+          🏷️ Data Produk Registered
+        </button>
+      </div>
+
+      <!-- SUB VIEW 1: DATA RINCIAN TRANSAKSI -->
+      <div id="subview-db-rincian" class="brand-card p-5 rounded-2xl shadow-md overflow-hidden">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4 border-b pb-3 border-pink-200">
+          <div>
+            <h2 class="font-bold text-base text-[#8E6BB8] flex items-center gap-2">
+              <i data-feather="database" class="w-5 h-5 text-purple-500"></i> Database Rincian Penjualan & Transaksi
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Catatan orderan riil terupdate dari Excel & TikTok Seller Center</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 bg-pink-50 p-2 rounded-xl border border-pink-200">
+            <div class="flex items-center gap-1.5 bg-white border border-pink-300 rounded-lg px-2.5 py-1">
+              <i data-feather="search" class="w-3.5 h-3.5 text-purple-600"></i>
+              <input type="text" id="searchDbInput" oninput="renderApp()" placeholder="Cari ID / Produk / MP..." class="text-xs font-semibold text-slate-700 outline-none w-36 sm:w-44">
+            </div>
+            <span class="text-xs font-bold text-purple-800 whitespace-nowrap">Periode:</span>
+            <select id="filterBulanDb" onchange="syncAndRenderApp(this.value)" class="bg-white border border-pink-300 rounded-lg px-2.5 py-1 text-xs font-bold text-purple-900 outline-none">
+              <option value="ALL">Semua Periode (Nov & Des 2026)</option>
+              <option value="11">November 2026</option>
+              <option value="12" selected>Desember 2026</option>
+            </select>
+            <span id="txCountBadge" class="text-xs bg-purple-100 text-purple-700 font-extrabold px-2.5 py-1 rounded-full whitespace-nowrap">0 Transaksi</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-[500px]">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="sticky top-0 bg-[#8E6BB8] text-white font-bold z-10">
+              <tr>
+                <th class="p-2.5 rounded-l-lg">Tanggal</th>
+                <th class="p-2.5">MP</th>
+                <th class="p-2.5">Order ID</th>
+                <th class="p-2.5">Produk</th>
+                <th class="p-2.5 text-right">Saldo Riil</th>
+                <th class="p-2.5">Status</th>
+                <th class="p-2.5 text-right">Laba Bersih</th>
+                <th class="p-2.5 text-right">Rama (65%)</th>
+                <th class="p-2.5 text-right">Rizqi (35%)</th>
+                <th class="p-2.5">Waktu Dibuat</th>
+                <th class="p-2.5 text-center rounded-r-lg">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="dbTableBody" class="divide-y divide-pink-100 bg-white/60">
             </tbody>
           </table>
         </div>
       </div>
-    </section>
 
-    <!-- ================= TAB 4: UTANG TOKO (Revisi 6: Tambahkan Fitur Edit di Utang Toko) ================= -->
-    <section id="tab-utang" class="tab-content space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
-        <!-- Form Tambah / Edit Record Utang Toko -->
-        <div class="brand-card p-5 rounded-2xl">
-          <h2 class="font-bold text-base text-slate-900 mb-4 flex items-center gap-2">
-            <i data-feather="file-text" class="w-5 h-5 text-indigo-600"></i> Form Record Utang Toko
+      <!-- SUB VIEW 2: DATA PRODUK REGISTERED -->
+      <div id="subview-db-produk" class="hidden brand-card p-5 rounded-2xl shadow-md overflow-hidden">
+        <h2 class="font-bold text-base text-[#8E6BB8] mb-3 flex items-center gap-2">
+          <i data-feather="layers" class="w-5 h-5 text-pink-500"></i> Database Master HPP & Jenis Produk Registered
+        </h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-[#8E6BB8] text-white font-bold">
+                <th class="p-3 rounded-l-lg">Jenis Cetak</th>
+                <th class="p-3 text-right">HPP Cetak (Rp)</th>
+                <th class="p-3 text-right">Biaya Packing (Rp)</th>
+                <th class="p-3 text-right">Total COGS (Rp)</th>
+                <th class="p-3 text-center rounded-r-lg">Aksi (Edit / Hapus)</th>
+              </tr>
+            </thead>
+            <tbody id="catalogTableBodyFull" class="divide-y divide-pink-100 bg-white/60">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- PAGE 5: MODAL & UTANG TOKO -->
+    <div id="page-modal-utang" class="hidden space-y-6">
+      <div class="brand-card p-5 rounded-2xl shadow-md bg-gradient-to-r from-[#FFF5FA] to-[#F0E6FF] flex flex-col sm:flex-row items-center justify-between gap-3 border-2 border-pink-200">
+        <div>
+          <h2 class="font-extrabold text-lg text-[#8E6BB8] flex items-center gap-2">
+            <i data-feather="dollar-sign" class="w-5 h-5 text-purple-600"></i> Pengelolaan Modal Awal & Utang/Piutang Toko
           </h2>
-          <form id="formDebt" onsubmit="handleSaveDebt(event)" class="space-y-4">
-            <input type="hidden" id="debtEditId">
+          <p class="text-xs text-slate-600 mt-0.5">Pencatatan setor modal owner (Rama & Rizqi) serta skema angsuran utang toko</p>
+        </div>
+        <div class="flex items-center gap-2 bg-pink-100/80 p-1.5 rounded-xl border border-pink-200">
+          <button onclick="switchSubModalUtang('modal')" id="sub-btn-modal" class="subnav-btn active px-4 py-1.5 rounded-xl text-xs font-bold transition">💼 Modal Awal</button>
+          <button onclick="switchSubModalUtang('utang')" id="sub-btn-utang" class="subnav-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 transition">💳 Utang Toko</button>
+        </div>
+      </div>
 
+      <!-- SUB SECTION 1: MODAL AWAL -->
+      <div id="subview-modal" class="space-y-6">
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="kpi-card p-4 rounded-2xl border-l-4 border-l-purple-600">
+            <p class="text-xs font-extrabold text-slate-500 tracking-wider">TOTAL MODAL TOKO</p>
+            <h3 id="kpiTotalModal" class="text-2xl font-extrabold text-[#8E6BB8] mt-1">Rp 0</h3>
+          </div>
+          <div class="kpi-card p-4 rounded-2xl border-l-4 border-l-indigo-500">
+            <p class="text-xs font-extrabold text-slate-500 tracking-wider">MODAL RAMA</p>
+            <h3 id="kpiModalRama" class="text-xl font-extrabold text-indigo-700 mt-1">Rp 0</h3>
+          </div>
+          <div class="kpi-card p-4 rounded-2xl border-l-4 border-l-pink-500">
+            <p class="text-xs font-extrabold text-slate-500 tracking-wider">MODAL RIZQI</p>
+            <h3 id="kpiModalRizqi" class="text-xl font-extrabold text-pink-600 mt-1">Rp 0</h3>
+          </div>
+        </section>
+
+        <section class="brand-card p-5 rounded-2xl shadow-md">
+          <div class="flex items-center justify-between mb-4 border-b pb-3 border-pink-200">
+            <h3 id="formModalTitle" class="font-bold text-base text-[#8E6BB8] flex items-center gap-2">
+              <i data-feather="plus-circle" class="w-5 h-5 text-pink-500"></i> Form Setor & Tambah Modal Toko
+            </h3>
+            <button id="cancelEditModalBtn" onclick="resetModalForm()" class="hidden text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-3 py-1 rounded-lg">Batal Edit</button>
+          </div>
+          <form id="modalForm" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <input type="hidden" id="editingModalId" value="">
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Deskripsi Utang / Vendor</label>
-              <input type="text" id="debtName" required placeholder="Contoh: Utang Bahan Cetak Toko A" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Pemilik Modal</label>
+              <select id="modalOwner" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 outline-none" required>
+                <option value="Rama">Rama</option>
+                <option value="Rizqi">Rizqi</option>
+              </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Piutang / Utang</label>
-              <input type="date" id="debtDate" required class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Jenis Transaksi Modal</label>
+              <select id="modalCategory" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 outline-none" required>
+                <option value="Modal Awal">Modal Awal</option>
+                <option value="Tambah Modal">Tambah Modal</option>
+              </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Total Nominal Utang (Rp)</label>
-              <input type="number" id="debtAmount" required placeholder="Contoh: 1000000" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nominal Modal (Rp)</label>
+              <input type="number" id="modalAmount" placeholder="Contoh: 500000" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm font-bold text-emerald-700 outline-none" required>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Nominal Angsuran Terbayar (Rp)</label>
-              <input type="number" id="debtPaid" required placeholder="0" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Setor</label>
+              <input type="date" id="modalDate" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm outline-none" required>
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Catatan / Keterangan (Opsional)</label>
+              <input type="text" id="modalNote" placeholder="Misal: Modal cetak banner awal / Tambahan kas" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm outline-none">
+            </div>
+            <div class="md:col-span-3 pt-2">
+              <button type="submit" id="submitModalBtn" class="w-full bg-gradient-to-r from-[#8E6BB8] to-[#FF8EB4] hover:opacity-95 text-white font-extrabold py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                <i data-feather="check-circle" class="w-5 h-5"></i> SIMPAN SETORAN MODAL
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="brand-card p-5 rounded-2xl shadow-md overflow-hidden">
+          <h3 class="font-bold text-base text-[#8E6BB8] mb-3">Daftar Record Setor Modal Toko</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-[#8E6BB8] text-white font-bold">
+                  <th class="p-3 rounded-l-lg">Tanggal</th>
+                  <th class="p-3">Pemilik Modal</th>
+                  <th class="p-3">Jenis Modal</th>
+                  <th class="p-3 text-right">Nominal Setor (Rp)</th>
+                  <th class="p-3">Catatan</th>
+                  <th class="p-3 text-center rounded-r-lg">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="modalTableBody" class="divide-y divide-pink-100 bg-white/60"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- SUB SECTION 2: UTANG TOKO -->
+      <div id="subview-utang" class="hidden space-y-6">
+        <section class="brand-card p-6 rounded-3xl bg-gradient-to-br from-rose-600 via-amber-600 to-purple-700 text-white shadow-xl relative overflow-hidden">
+          <div class="absolute -right-10 -top-10 w-40 h-40 bg-white/10 rounded-full blur-2xl"></div>
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span class="inline-block bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wider uppercase mb-1 border border-white/30">
+                💳 HEADLINE REKAP UTANG TOKO
+              </span>
+              <p class="text-xs font-medium text-amber-100">Total Tagihan Sisa Hutang Toko yang Harus Dilunasi</p>
+              <h2 id="headlineSisaHutang" class="text-3xl md:text-4xl font-black tracking-tight mt-1">Rp 0</h2>
+            </div>
+            <div class="grid grid-cols-2 gap-3 bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/20 text-xs">
+              <div>
+                <p class="text-amber-200 text-[10px] font-bold">TOTAL NOMINAL PIUTANG</p>
+                <p id="kpiTotalPiutang" class="text-base font-bold text-white">Rp 0</p>
+              </div>
+              <div>
+                <p class="text-emerald-200 text-[10px] font-bold">SUDAH DIBAYAR</p>
+                <p id="kpiSudahDibayarPiutang" class="text-base font-bold text-emerald-300">Rp 0</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="brand-card p-5 rounded-2xl shadow-md">
+          <div class="flex items-center justify-between mb-4 border-b pb-3 border-pink-200">
+            <h3 id="formUtangTitle" class="font-bold text-base text-[#8E6BB8] flex items-center gap-2">
+              <i data-feather="plus-circle" class="w-5 h-5 text-rose-500"></i> Form Tambah / Edit Catatan Utang Toko
+            </h3>
+            <button id="cancelEditUtangBtn" onclick="resetUtangForm()" class="hidden text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-3 py-1 rounded-lg">Batal Edit</button>
+          </div>
+          <form id="utangForm" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <input type="hidden" id="editingUtangId" value="">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Jenis Piutang / Utang</label>
+              <input type="text" id="utangJenis" placeholder="Misal: Pinjaman Alat / Bahan Cetak" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 outline-none" required>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Status Lunas</label>
-              <select id="debtStatus" required class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Pemberi Piutang (Kreditur)</label>
+              <input type="text" id="utangPemberi" placeholder="Misal: Vendor Cetak / Bank / Partner" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 outline-none" required>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nominal Piutang (Rp)</label>
+              <input type="number" id="utangNominal" placeholder="1000000" class="w-full bg-amber-50 border-2 border-amber-300 rounded-xl px-3 py-2 text-sm font-bold text-amber-800 outline-none" required>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Skema Angsuran</label>
+              <select id="utangAngsuran" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 outline-none" required>
+                <option value="1 Bulan">1 Bulan</option>
+                <option value="2 Bulan">2 Bulan</option>
+                <option value="3 Bulan">3 Bulan</option>
+                <option value="6 Bulan">6 Bulan</option>
+                <option value="Custom/Lainnya">Custom / Lainnya</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nominal Sudah Dibayar (Rp)</label>
+              <input type="number" id="utangDibayar" placeholder="0" value="0" class="w-full bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-2 text-sm font-bold text-emerald-800 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Status Utang</label>
+              <select id="utangStatus" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 outline-none">
                 <option value="Belum Lunas">Belum Lunas</option>
                 <option value="Lunas">Lunas</option>
               </select>
             </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Catatan Keterangan</label>
-              <input type="text" id="debtNotes" placeholder="Opsional" class="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
-            </div>
-
-            <div class="flex gap-2 pt-2">
-              <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 px-4 rounded-lg shadow-sm transition-all flex items-center justify-center gap-1.5">
-                <i data-feather="save" class="w-4 h-4"></i> Simpan Record Utang
-              </button>
-              <button type="button" onclick="resetDebtForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs py-2.5 px-3 rounded-lg transition-all">
-                Batal
+            <div class="md:col-span-3 pt-2">
+              <button type="submit" id="submitUtangBtn" class="w-full bg-gradient-to-r from-rose-500 via-amber-500 to-[#8E6BB8] hover:opacity-95 text-white font-extrabold py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                <i data-feather="check-circle" class="w-5 h-5"></i> SIMPAN RECORD UTANG TOKO
               </button>
             </div>
           </form>
-        </div>
+        </section>
 
-        <!-- Tabel Utang Toko (Revisi 6: Ada Fitur Edit) -->
-        <div class="lg:col-span-2 brand-card p-5 rounded-2xl overflow-hidden">
-          <div class="flex items-center justify-between mb-4 border-b border-slate-200 pb-3">
-            <div>
-              <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
-                <i data-feather="credit-card" class="w-5 h-5 text-indigo-600"></i> Daftar Record Utang Toko
-              </h2>
-              <p class="text-xs text-slate-500">Kelola kewajiban dan progress angsuran utang</p>
-            </div>
-            <div class="text-right">
-              <div class="text-[10px] font-bold text-slate-400 uppercase">Sisa Tagihan Utang</div>
-              <div id="totalRemainingDebtText" class="text-sm font-bold text-rose-600">Rp 0</div>
-            </div>
-          </div>
-
+        <section class="brand-card p-5 rounded-2xl shadow-md overflow-hidden">
+          <h3 class="font-bold text-base text-[#8E6BB8] mb-3">Daftar Rincian Utang Toko & Progress Angsuran</h3>
           <div class="overflow-x-auto">
             <table class="w-full text-xs text-left border-collapse">
               <thead>
-                <tr class="bg-indigo-600 text-white font-bold">
-                  <th class="p-3 rounded-l-lg">Tanggal</th>
-                  <th class="p-3">Deskripsi / Vendor</th>
-                  <th class="p-3 text-right">Total Utang</th>
-                  <th class="p-3 text-right">Angsuran</th>
-                  <th class="p-3 text-right">Sisa Utang</th>
+                <tr class="bg-[#8E6BB8] text-white font-bold">
+                  <th class="p-3 rounded-l-lg">Jenis Piutang</th>
+                  <th class="p-3">Pemberi Piutang</th>
+                  <th class="p-3 text-right">Nominal Piutang</th>
+                  <th class="p-3 text-center">Tenor / Angsuran</th>
+                  <th class="p-3 text-right">Sudah Dibayar</th>
+                  <th class="p-3 text-right text-amber-200">Sisa Hutang</th>
                   <th class="p-3 text-center">Status</th>
-                  <!-- Revisi 6: Tombol Edit Disediakan -->
-                  <th class="p-3 text-center rounded-r-lg">Aksi Edit / Hapus</th>
+                  <th class="p-3 text-center rounded-r-lg">Aksi</th>
                 </tr>
               </thead>
-              <tbody id="debtTableBody" class="divide-y divide-slate-100">
-                <!-- Dynamic Rows -->
-              </tbody>
+              <tbody id="utangTableBody" class="divide-y divide-pink-100 bg-white/60"></tbody>
             </table>
           </div>
-        </div>
-
+        </section>
       </div>
-    </section>
+    </div>
 
-    <!-- ================= TAB 5: MODAL & LAPORAN KEUANGAN (Revisi 7, 8, 9: Otomatisasi & Tombol PDF) ================= -->
-    <section id="tab-modal" class="tab-content space-y-6">
-      <div class="brand-card p-6 rounded-2xl">
-        
-        <!-- Filter Laporan Keuangan berdasarkan Periode -->
-        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-200 pb-4 mb-6">
-          <div>
-            <h2 class="font-bold text-lg text-slate-900 flex items-center gap-2">
-              <i data-feather="pie-chart" class="w-5 h-5 text-indigo-600"></i> Laporan Keuangan & Rekap Bagi Hasil
-            </h2>
-            <p class="text-xs text-slate-500">Kalkulasi otomatis omzet, HPP, angsuran piutang, saving kas, dan dividen</p>
-          </div>
-
-          <div class="flex items-center gap-2 bg-slate-100 p-2 rounded-xl border border-slate-200 text-xs">
-            <span class="font-bold text-slate-600">Periode Laporan:</span>
-            <input type="date" id="repStartDate" onchange="calculateFinancialReport()" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs outline-none">
-            <span class="text-slate-400">s/d</span>
-            <input type="date" id="repEndDate" onchange="calculateFinancialReport()" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs outline-none">
-            <button onclick="calculateFinancialReport()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1 rounded-lg transition-all">
-              Hitung Laporan
-            </button>
-          </div>
+    <!-- PAGE 4: ANALISIS -->
+    <div id="page-analisis" class="hidden space-y-6">
+      <div class="brand-card p-4 rounded-2xl shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <i data-feather="calendar" class="w-5 h-5 text-purple-600"></i>
+          <span class="font-bold text-sm text-slate-700">Pilih Periode Grafik Analisis:</span>
         </div>
-
-        <!-- Grid Ringkasan Laporan Otomatis -->
-        <!-- Revisi 7: Total Angsuran Piutang otomatis terkalkulasi -->
-        <!-- Revisi 8: Saving Kas otomatis terkalkulasi dari sisa pengeluaran/operasional -->
-        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-6">
-          
-          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <div class="text-xs font-bold text-slate-500 uppercase">Total Omzet Penjualan</div>
-            <div id="repTotalRevenue" class="text-lg font-extrabold text-indigo-600 mt-1">Rp 0</div>
-            <div class="text-[10px] text-slate-400 mt-1">Pendapatan Kotor</div>
-          </div>
-
-          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <div class="text-xs font-bold text-slate-500 uppercase">Total HPP / Modal</div>
-            <div id="repTotalHpp" class="text-lg font-extrabold text-amber-600 mt-1">Rp 0</div>
-            <div class="text-[10px] text-slate-400 mt-1">Bahan Cetak & Packing</div>
-          </div>
-
-          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <div class="text-xs font-bold text-slate-500 uppercase">Laba Kotor Usaha</div>
-            <div id="repGrossProfit" class="text-lg font-extrabold text-emerald-600 mt-1">Rp 0</div>
-            <div class="text-[10px] text-slate-400 mt-1">Omzet - Total HPP</div>
-          </div>
-
-          <!-- Revisi 7: Form Total Angsuran Piutang Otomatis -->
-          <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-200">
-            <div class="text-xs font-bold text-indigo-700 uppercase">Total Angsuran Piutang (Otomatis)</div>
-            <div id="repTotalDebtPaid" class="text-lg font-extrabold text-indigo-900 mt-1">Rp 0</div>
-            <div class="text-[10px] text-indigo-500 mt-1">Terhitung dari transaksi angsuran utang toko</div>
-          </div>
-
-          <!-- Revisi 8: Fitur Saving Kas Otomatis -->
-          <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200">
-            <div class="text-xs font-bold text-emerald-700 uppercase">Saving Kas Operasional (Otomatis)</div>
-            <div id="repSavingKas" class="text-lg font-extrabold text-emerald-900 mt-1">Rp 0</div>
-            <div class="text-[10px] text-emerald-600 mt-1">Sisa kas untuk operasional toko</div>
-          </div>
-
-          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <div class="text-xs font-bold text-slate-500 uppercase">Laba Bersih Siap Bagi Hasil</div>
-            <div id="repNetProfitShareable" class="text-lg font-extrabold text-slate-900 mt-1">Rp 0</div>
-            <div class="text-[10px] text-slate-400 mt-1">Setelah dipotong Saving Kas</div>
-          </div>
-
-          <div class="bg-purple-50 p-4 rounded-xl border border-purple-200">
-            <div class="text-xs font-bold text-purple-700 uppercase">Dividen Partner A (65%)</div>
-            <div id="repShareA" class="text-lg font-extrabold text-purple-900 mt-1">Rp 0</div>
-            <div class="text-[10px] text-purple-500 mt-1">Alokasi Keuntungan</div>
-          </div>
-
-          <div class="bg-purple-50 p-4 rounded-xl border border-purple-200">
-            <div class="text-xs font-bold text-purple-700 uppercase">Dividen Partner B (35%)</div>
-            <div id="repShareB" class="text-lg font-extrabold text-purple-900 mt-1">Rp 0</div>
-            <div class="text-[10px] text-purple-500 mt-1">Alokasi Keuntungan</div>
-          </div>
-
-        </div>
-
-        <!-- Tabel Rekapitulasi Laporan Keuangan (Disimpan/Tersedia) -->
-        <!-- Area Print PDF (Revisi 9) -->
-        <div id="print-area" class="border border-slate-200 rounded-xl overflow-hidden p-4 bg-white">
-          <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-3">
-            <div>
-              <h3 class="font-bold text-sm text-slate-900">Rekapitulasi Ringkasan Laporan Keuangan</h3>
-              <p id="printPeriodeLabel" class="text-xs text-slate-500">Periode: Semua Tanggal</p>
-            </div>
-            <div class="text-right">
-              <div class="text-xs font-bold text-slate-800">BlissfulStudio System</div>
-              <div class="text-[10px] text-slate-400">Dicetak otomatis oleh sistem</div>
-            </div>
-          </div>
-
-          <table class="w-full text-xs text-left border-collapse mb-4">
-            <thead>
-              <tr class="bg-indigo-600 text-white font-bold">
-                <th class="p-2.5">Komponen Keuangan</th>
-                <th class="p-2.5 text-right">Nilai Nominal (Rp)</th>
-                <th class="p-2.5">Keterangan Kalkulasi</th>
-              </tr>
-            </thead>
-            <tbody id="reportSummaryTableBody" class="divide-y divide-slate-200">
-              <!-- Dynamic Report Rows -->
-            </tbody>
-          </table>
-
-          <!-- Revisi 9: Tombol Unduh Laporan PDF ditaruh di UJUNG KANAN BAWAH tabel laporan rekap keuangan yang sudah disave -->
-          <div class="flex justify-end pt-3 border-t border-slate-100 no-print">
-            <button onclick="downloadFinancialPDF()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs py-2.5 px-5 rounded-xl shadow-md transition-all flex items-center gap-2">
-              <i data-feather="file-text" class="w-4 h-4"></i> Unduh Laporan Keuangan (PDF)
-            </button>
-          </div>
-        </div>
-
+        <select id="filterBulanAnalisis" onchange="syncAndRenderApp(this.value)" class="bg-white border-2 border-pink-300 rounded-xl px-3 py-1.5 text-xs font-bold text-purple-800 outline-none">
+          <option value="ALL">Semua Periode (Nov & Des 2026)</option>
+          <option value="11">November 2026</option>
+          <option value="12" selected>Desember 2026</option>
+        </select>
       </div>
-    </section>
-
-    <!-- ================= TAB 6: ANALISA (Revisi 10, 11, 12: Nama Menu 'Analisa', Tanpa Bagi Hasil, Grafik Rekap Penjualan + Date Filter) ================= -->
-    <section id="tab-analisa" class="tab-content space-y-6">
-      <div class="brand-card p-6 rounded-2xl">
-        
-        <!-- Header Controls Grafik (Revisi 12: Grafik Rekap Penjualan dengan Filter Periode Tanggal ke Tanggal) -->
-        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-200 pb-4 mb-6">
-          <div>
-            <h2 class="font-bold text-lg text-slate-900 flex items-center gap-2">
-              <i data-feather="bar-chart-2" class="w-5 h-5 text-indigo-600"></i> Analisa Trend & Rekap Penjualan Toko
-            </h2>
-            <p class="text-xs text-slate-500">Visualisasi dinamika omzet penjualan & laba bersih berdasarkan periode tanggal</p>
-          </div>
-
-          <!-- Filter Tanggal Ke Tanggal untuk Grafik -->
-          <div class="flex items-center gap-2 bg-slate-100 p-2 rounded-xl border border-slate-200 text-xs">
-            <span class="font-bold text-slate-600">Periode Grafik:</span>
-            <input type="date" id="chartStartDate" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs outline-none">
-            <span class="text-slate-400">s/d</span>
-            <input type="date" id="chartEndDate" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs outline-none">
-            <button onclick="renderSalesTrendChart()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1 rounded-lg transition-all flex items-center gap-1">
-              <i data-feather="filter" class="w-3.5 h-3.5"></i> Update Grafik
-            </button>
-          </div>
+      
+      <div class="brand-card p-5 rounded-2xl shadow-md flex flex-col md:flex-row items-center justify-between gap-4">
+        <div>
+          <h2 class="font-bold text-base text-[#8E6BB8] flex items-center gap-2">
+            <i data-feather="file-text" class="w-5 h-5 text-emerald-600"></i> Laporan Keuangan Bulanan Excel
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Unduh data pembukuan & rincian transaksi format Excel (.xlsx)</p>
         </div>
-
-        <!-- Revisi 11: Grafik Proporsi Bagi Hasil DIHILANGKAN -->
-        <!-- Revisi 12: Grafik Rekap Penjualan DITAMPILKAN LAGI secara utuh dan responsif -->
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm min-h-[380px]">
-          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-4 flex items-center gap-2">
-            <i data-feather="trending-up" class="w-4 h-4 text-emerald-600"></i> Grafik Rekap Penjualan & Laba Harian
-          </h3>
-          <div class="relative w-full h-[320px]">
-            <canvas id="salesTrendChart"></canvas>
-          </div>
-        </div>
-
+        <button onclick="openExportModal()" class="w-full md:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-5 py-3 rounded-xl text-xs shadow-md transition flex items-center justify-center gap-2">
+          <i data-feather="download" class="w-4 h-4"></i> UNDUH LAPORAN EXCEL (.XLSX)
+        </button>
       </div>
-    </section>
+
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="brand-card p-5 rounded-2xl shadow-md">
+          <h2 class="font-bold text-sm text-[#8E6BB8] mb-3 flex items-center gap-2">
+            <i data-feather="pie-chart" class="w-4 h-4 text-pink-500"></i> Grafik Proporsi Terjual per Jenis Cetak
+          </h2>
+          <div class="h-64 flex items-center justify-center">
+            <canvas id="chartPie"></canvas>
+          </div>
+        </div>
+
+        <div class="brand-card p-5 rounded-2xl shadow-md">
+          <h2 class="font-bold text-sm text-[#8E6BB8] mb-3 flex items-center gap-2">
+            <i data-feather="bar-chart-2" class="w-4 h-4 text-purple-500"></i> Grafik Total Laba Bersih per Produk (Rp)
+          </h2>
+          <div class="h-64 flex items-center justify-center">
+            <canvas id="chartBar"></canvas>
+          </div>
+        </div>
+      </section>
+    </div>
 
   </main>
 
-  <!-- JAVASCRIPT LOGIC (REVISI LENGKAP SOSIALISASI FITUR & PERSISTENSI LOCALSTORAGE) -->
+  <!-- MODAL EDIT SALDO TOKO -->
+  <div id="editSaldoModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="brand-card p-6 rounded-2xl max-w-sm w-full space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b pb-2 border-pink-200">
+        <h3 class="font-bold text-base text-[#8E6BB8] flex items-center gap-2">
+          <i data-feather="edit-3" class="w-5 h-5 text-amber-500"></i> Edit Saldo TikTok Shop
+        </h3>
+        <button onclick="closeEditSaldoModal()" class="text-slate-400 hover:text-slate-600"><i data-feather="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-xs text-slate-600">Perbarui saldo riil toko dan dana pending dari Seller Center. Waktu pembaruan akan dicatat otomatis.</p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nominal Bisa Ditarik / Saldo Toko (Rp)</label>
+          <input type="number" id="inputSaldoDitarik" placeholder="599389" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm font-bold text-emerald-700 outline-none focus:ring-2 focus:ring-emerald-500" required>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Dana Pending / Untuk Dibayar (Rp)</label>
+          <input type="number" id="inputSaldoPending" placeholder="361567" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-sm font-bold text-amber-700 outline-none focus:ring-2 focus:ring-amber-500" required>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeEditSaldoModal()" class="w-1/2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2 rounded-xl text-xs">Batal</button>
+        <button onclick="saveSaldoChanges()" class="w-1/2 bg-[#8E6BB8] hover:bg-purple-800 text-white font-bold py-2 rounded-xl text-xs shadow-md">Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EXPORT EXCEL -->
+  <div id="exportModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="brand-card p-6 rounded-2xl max-w-sm w-full space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b pb-2 border-pink-200">
+        <h3 class="font-bold text-base text-[#8E6BB8]">Unduh Laporan Excel</h3>
+        <button onclick="closeExportModal()" class="text-slate-400 hover:text-slate-600"><i data-feather="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-xs text-slate-600">Pilih periode data transaksi yang ingin kamu unduh ke format Excel (.xlsx):</p>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">Periode Export Laporan:</label>
+        <select id="exportPeriode" class="w-full bg-white border border-pink-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none">
+          <option value="ALL">Semua Periode (Nov & Des 2026)</option>
+          <option value="12">Khusus Laporan Desember 2026</option>
+          <option value="11">Khusus Laporan November 2026</option>
+        </select>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeExportModal()" class="w-1/2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2 rounded-xl text-xs">Batal</button>
+        <button onclick="executeExportExcel()" class="w-1/2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-xl text-xs shadow-md">Unduh .xlsx</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-pink-200 py-4 mt-auto">
+    <div class="max-w-5xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-2 text-xs text-slate-600 font-medium">
+      <p>© BlissfulStudio. All Rights Reserved.</p>
+      <a href="https://www.instagram.com/blissfulstudio.official?dmpr=YWhkbXU3N3R3bWNm" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 text-pink-600 hover:text-pink-700 font-bold transition">
+        <i data-feather="instagram" class="w-4 h-4"></i> @blissfulstudio.official
+      </a>
+    </div>
+  </footer>
+
   <script>
-    // Global State Store
-    let products = JSON.parse(localStorage.getItem('bs_products')) || [
-      { id: 1, name: 'Poster A5', hpp: 1500, packing: 500, price: 5000 },
-      { id: 2, name: 'Photocard Pack', hpp: 2000, packing: 500, price: 7500 },
-      { id: 3, name: 'Sticker Set', hpp: 1000, packing: 300, price: 4000 }
+    let catalog = JSON.parse(localStorage.getItem('blissful_cat')) || [
+      { name: 'Poster A5', hpp: 10000, pack: 1675 },
+      { name: 'Poster A6', hpp: 5000, pack: 1200 },
+      { name: 'Polaroid', hpp: 3500, pack: 800 },
+      { name: 'Sticker', hpp: 2800, pack: 0 },
+      { name: 'Hand Banner', hpp: 4000, pack: 0 },
+      { name: 'Kalender', hpp: 12000, pack: 2000 },
+      { name: 'Lainnya', hpp: 0, pack: 0 }
     ];
 
-    let transactions = JSON.parse(localStorage.getItem('bs_transactions')) || [
-      { id: 'ORD-101', date: '2026-12-01', channel: 'TikTok/Tokopedia', productName: 'Poster A5', qty: 10, revenue: 50000, hppTotal: 20000, profit: 30000, orderStatus: 'Selesai', paymentStatus: 'Lunas', notes: 'Pesan reguler' },
-      { id: 'ORD-102', date: '2026-12-03', channel: 'Shopee', productName: 'Photocard Pack', qty: 5, revenue: 37500, hppTotal: 12500, profit: 25000, orderStatus: 'Transit', paymentStatus: 'Lunas', notes: 'Resi keluar' },
-      { id: 'ORD-103', date: '2026-12-05', channel: 'Threads/Direct', productName: 'Sticker Set', qty: 8, revenue: 32000, hppTotal: 10400, profit: 21600, orderStatus: 'Terkirim', paymentStatus: 'Lunas', notes: 'Pengiriman via ekspedisi' }
+    const initialExcelData = [
+      { "id": "586934987636835667", "tgl": "2026-11-03", "mp": "TikTok/Tokopedia", "orderId": "586934987636835667", "jenis": "Poster A5", "saldo": 14946, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-12", "cogs": 11675, "laba": 3271, "rama": 2126.15, "rizqi": 1144.85 },
+      { "id": "586938585756501129", "tgl": "2026-11-03", "mp": "TikTok/Tokopedia", "orderId": "586938585756501129", "jenis": "Poster A6", "saldo": 7685, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-23", "cogs": 6200, "laba": 1485, "rama": 965.25, "rizqi": 519.75 },
+      { "id": "586945291539219793", "tgl": "2026-11-03", "mp": "TikTok/Tokopedia", "orderId": "586945291539219793", "jenis": "Poster A5", "saldo": 14128, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-14", "cogs": 11675, "laba": 2453, "rama": 1594.45, "rizqi": 858.55 },
+      { "id": "586947987086672911", "tgl": "2026-11-03", "mp": "TikTok/Tokopedia", "orderId": "586947987086672911", "jenis": "Poster A5", "saldo": 13716, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-19", "cogs": 11675, "laba": 2041, "rama": 1326.65, "rizqi": 714.35 },
+      { "id": "586948325428856096", "tgl": "2026-11-03", "mp": "TikTok/Tokopedia", "orderId": "586948325428856096", "jenis": "Polaroid", "saldo": 11620, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-14", "cogs": 4300, "laba": 7320, "rama": 4758.0, "rizqi": 2562.0 },
+      { "id": "586950298168821299", "tgl": "2026-11-03", "mp": "TikTok/Tokopedia", "orderId": "586950298168821299", "jenis": "Poster A5", "saldo": 20580, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-15", "cogs": 11675, "laba": 8905, "rama": 5788.25, "rizqi": 3116.75 },
+      { "id": "586964546638350209", "tgl": "2026-11-04", "mp": "TikTok/Tokopedia", "orderId": "586964546638350209", "jenis": "Poster A5", "saldo": 14646, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-15", "cogs": 11675, "laba": 2971, "rama": 1931.15, "rizqi": 1039.85 },
+      { "id": "586998658483587034", "tgl": "2026-11-05", "mp": "TikTok/Tokopedia", "orderId": "586998658483587034", "jenis": "Poster A5", "saldo": 14646, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-15", "cogs": 11675, "laba": 2971, "rama": 1931.15, "rizqi": 1039.85 },
+      { "id": "587014332627125528", "tgl": "2026-11-06", "mp": "TikTok/Tokopedia", "orderId": "587014332627125528", "jenis": "Poster A6", "saldo": 21854, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-17", "cogs": 12400, "laba": 9454, "rama": 6145.1, "rizqi": 3308.9 },
+      { "id": "587014895551218861", "tgl": "2026-11-06", "mp": "TikTok/Tokopedia", "orderId": "587014895551218861", "jenis": "Poster A5", "saldo": 14128, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-15", "cogs": 11675, "laba": 2453, "rama": 1594.45, "rizqi": 858.55 },
+      { "id": "587018735318828292", "tgl": "2026-11-06", "mp": "TikTok/Tokopedia", "orderId": "587018735318828292", "jenis": "Poster A5", "saldo": 14428, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-16", "cogs": 11675, "laba": 2753, "rama": 1789.45, "rizqi": 963.55 },
+      { "id": "587029104122234837", "tgl": "2026-11-07", "mp": "TikTok/Tokopedia", "orderId": "587029104122234837", "jenis": "Poster A6", "saldo": 8106, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-19", "cogs": 6200, "laba": 1906, "rama": 1238.9, "rizqi": 667.1 },
+      { "id": "587040985385240489", "tgl": "2026-11-07", "mp": "TikTok/Tokopedia", "orderId": "587040985385240489", "jenis": "Poster A5", "saldo": 14128, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-18", "cogs": 11675, "laba": 2453, "rama": 1594.45, "rizqi": 858.55 },
+      { "id": "587087395612034572", "tgl": "2026-11-10", "mp": "TikTok/Tokopedia", "orderId": "587087395612034572", "jenis": "Poster A5", "saldo": 13716, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-12-22", "cogs": 11675, "laba": 2041, "rama": 1326.65, "rizqi": 714.35 },
+      { "id": "587093543770162864", "tgl": "2026-11-10", "mp": "TikTok/Tokopedia", "orderId": "587093543770162864", "jenis": "Poster A5", "saldo": 20580, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-21", "cogs": 11675, "laba": 8905, "rama": 5788.25, "rizqi": 3116.75 },
+      { "id": "587136467768083462", "tgl": "2026-11-12", "mp": "TikTok/Tokopedia", "orderId": "587136467768083462", "jenis": "Sticker", "saldo": 5825, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-23", "cogs": 2800, "laba": 3025, "rama": 1966.25, "rizqi": 1058.75 },
+      { "id": "587138920665286253", "tgl": "2026-11-12", "mp": "TikTok/Tokopedia", "orderId": "587138920665286253", "jenis": "Sticker", "saldo": 5424, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-23", "cogs": 2800, "laba": 2624, "rama": 1705.6, "rizqi": 918.4 },
+      { "id": "587146234891568945", "tgl": "2026-11-12", "mp": "TikTok/Tokopedia", "orderId": "587146234891568945", "jenis": "Poster A5", "saldo": 13610, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-26", "cogs": 11675, "laba": 1935, "rama": 1257.75, "rizqi": 677.25 },
+      { "id": "587151702981969494", "tgl": "2026-11-13", "mp": "TikTok/Tokopedia", "orderId": "587151702981969494", "jenis": "Sticker", "saldo": 6785, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-23", "cogs": 2800, "laba": 3985, "rama": 2590.25, "rizqi": 1394.75 },
+      { "id": "587159292458927507", "tgl": "2026-11-13", "mp": "TikTok/Tokopedia", "orderId": "587159292458927507", "jenis": "Poster A5", "saldo": 13610, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-25", "cogs": 11675, "laba": 1935, "rama": 1257.75, "rizqi": 677.25 },
+      { "id": "587161302666151002", "tgl": "2026-11-13", "mp": "TikTok/Tokopedia", "orderId": "587161302666151002", "jenis": "Poster A6", "saldo": 8185, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-26", "cogs": 6200, "laba": 1985, "rama": 1290.25, "rizqi": 694.75 },
+      { "id": "587161528035477435", "tgl": "2026-11-13", "mp": "TikTok/Tokopedia", "orderId": "587161528035477435", "jenis": "Poster A6", "saldo": 7583, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-24", "cogs": 6200, "laba": 1383, "rama": 898.95, "rizqi": 484.05 },
+      { "id": "587163649201243905", "tgl": "2026-11-13", "mp": "TikTok/Tokopedia", "orderId": "587163649201243905", "jenis": "Polaroid", "saldo": 12520, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-28", "cogs": 4300, "laba": 8220, "rama": 5343.0, "rizqi": 2877.0 },
+      { "id": "587172416819857205", "tgl": "2026-11-14", "mp": "TikTok/Tokopedia", "orderId": "587172416819857205", "jenis": "Poster A5", "saldo": 13610, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-25", "cogs": 11675, "laba": 1935, "rama": 1257.75, "rizqi": 677.25 },
+      { "id": "587177018014205549", "tgl": "2026-11-14", "mp": "TikTok/Tokopedia", "orderId": "587177018014205549", "jenis": "Poster A5", "saldo": 14646, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-24", "cogs": 11675, "laba": 2971, "rama": 1931.15, "rizqi": 1039.85 },
+      { "id": "587184046871184785", "tgl": "2026-11-14", "mp": "TikTok/Tokopedia", "orderId": "587184046871184785", "jenis": "Poster A5", "saldo": 14646, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-26", "cogs": 11675, "laba": 2971, "rama": 1931.15, "rizqi": 1039.85 },
+      { "id": "587186976680609508", "tgl": "2026-11-15", "mp": "TikTok/Tokopedia", "orderId": "587186976680609508", "jenis": "Poster A5", "saldo": 14646, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-29", "cogs": 11675, "laba": 2971, "rama": 1931.15, "rizqi": 1039.85 },
+      { "id": "587190479958541382", "tgl": "2026-11-15", "mp": "TikTok/Tokopedia", "orderId": "587190479958541382", "jenis": "Hand Banner", "saldo": 3390, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-26", "cogs": 4000, "laba": -610, "rama": 0.0, "rizqi": 0.0 },
+      { "id": "587198275544188855", "tgl": "2026-11-15", "mp": "TikTok/Tokopedia", "orderId": "587198275544188855", "jenis": "Poster A5", "saldo": 20580, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-27", "cogs": 11675, "laba": 8905, "rama": 5788.25, "rizqi": 3116.75 },
+      { "id": "587199174538527928", "tgl": "2026-11-15", "mp": "TikTok/Tokopedia", "orderId": "587199174538527928", "jenis": "Hand Banner", "saldo": 2765, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-25", "cogs": 4000, "laba": -1235, "rama": 0.0, "rizqi": 0.0 },
+      { "id": "587208523004282572", "tgl": "2026-11-16", "mp": "TikTok/Tokopedia", "orderId": "587208523004282572", "jenis": "Poster A5", "saldo": 14646, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-26", "cogs": 11675, "laba": 2971, "rama": 1931.15, "rizqi": 1039.85 },
+      { "id": "587213438964238127", "tgl": "2026-11-16", "mp": "TikTok/Tokopedia", "orderId": "587213438964238127", "jenis": "Poster A6", "saldo": 8615, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-12-27", "cogs": 6200, "laba": 2415, "rama": 1569.75, "rizqi": 845.25 },
+      { "id": "587227357743384487", "tgl": "2026-11-17", "mp": "TikTok/Tokopedia", "orderId": "587227357743384487", "jenis": "Poster A6", "saldo": 11530, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-29", "cogs": 6200, "laba": 5330, "rama": 3464.5, "rizqi": 1865.5 },
+      { "id": "587230585402525046", "tgl": "2026-11-17", "mp": "TikTok/Tokopedia", "orderId": "587230585402525046", "jenis": "Poster A6", "saldo": 8615, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-29", "cogs": 6200, "laba": 2415, "rama": 1569.75, "rizqi": 845.25 },
+      { "id": "587246059715134654", "tgl": "2026-11-18", "mp": "TikTok/Tokopedia", "orderId": "587246059715134654", "jenis": "Polaroid", "saldo": 4960, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-11-28", "cogs": 4300, "laba": 660, "rama": 429.0, "rizqi": 231.0 },
+      { "id": "587270878562387446", "tgl": "2026-11-19", "mp": "TikTok/Tokopedia", "orderId": "587270878562387446", "jenis": "Poster A6", "saldo": 7519, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-12-04", "cogs": 6200, "laba": 1319, "rama": 857.35, "rizqi": 461.65 },
+      { "id": "587276531031246350", "tgl": "2026-11-19", "mp": "TikTok/Tokopedia", "orderId": "587276531031246350", "jenis": "Poster A6", "saldo": 21881, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-12-02", "cogs": 12400, "laba": 9481, "rama": 6162.65, "rizqi": 3318.35 },
+      { "id": "587282140339406676", "tgl": "2026-11-20", "mp": "TikTok/Tokopedia", "orderId": "587282140339406676", "jenis": "Poster A6", "saldo": 7685, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-12-04", "cogs": 6200, "laba": 1485, "rama": 965.25, "rizqi": 519.75 },
+      { "id": "587292072496301337", "tgl": "2026-11-20", "mp": "TikTok/Tokopedia", "orderId": "587292072496301337", "jenis": "Polaroid", "saldo": 19320, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-12-02", "cogs": 4300, "laba": 15020, "rama": 9763.0, "rizqi": 5257.0 },
+      { "id": "587299554505885594", "tgl": "2026-11-21", "mp": "TikTok/Tokopedia", "orderId": "587299554505885594", "jenis": "Poster A5", "saldo": 21570, "stOrd": "Sedang Transit", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 11675, "laba": 9895, "rama": 6431.75, "rizqi": 3463.25 },
+      { "id": "587307714150631015", "tgl": "2026-11-21", "mp": "TikTok/Tokopedia", "orderId": "587307714150631015", "jenis": "Poster A5", "saldo": 14646, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-12-01", "cogs": 11675, "laba": 2971, "rama": 1931.15, "rizqi": 1039.85 },
+      { "id": "587313418604087229", "tgl": "2026-11-22", "mp": "TikTok/Tokopedia", "orderId": "587313418604087229", "jenis": "Poster A5", "saldo": 12574, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-12-03", "cogs": 11675, "laba": 899, "rama": 584.35, "rizqi": 314.65 },
+      { "id": "587318157890258344", "tgl": "2026-11-22", "mp": "TikTok/Tokopedia", "orderId": "587318157890258344", "jenis": "Polaroid", "saldo": 0, "stOrd": "Dibatalkan", "stByr": "Lunas", "tglLunas": "", "cogs": 0, "laba": 0, "rama": 0.0, "rizqi": 0.0 },
+      { "id": "587329158793692514", "tgl": "2026-11-22", "mp": "TikTok/Tokopedia", "orderId": "587329158793692514", "jenis": "Polaroid", "saldo": 12520, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-12-03", "cogs": 4300, "laba": 8220, "rama": 5343.0, "rizqi": 2877.0 },
+      { "id": "587330281645377349", "tgl": "2026-11-22", "mp": "TikTok/Tokopedia", "orderId": "587330281645377349", "jenis": "Polaroid", "saldo": 5960, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-12-03", "cogs": 4300, "laba": 1660, "rama": 1079.0, "rizqi": 581.0 },
+      { "id": "587346224798467802", "tgl": "2026-11-23", "mp": "TikTok/Tokopedia", "orderId": "587346224798467802", "jenis": "Poster A5", "saldo": 13610, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-12-04", "cogs": 11675, "laba": 1935, "rama": 1257.75, "rizqi": 677.25 },
+      { "id": "587348545510278326", "tgl": "2026-11-23", "mp": "TikTok/Tokopedia", "orderId": "587348545510278326", "jenis": "Poster A5", "saldo": 14646, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-12-05", "cogs": 11675, "laba": 2971, "rama": 1931.15, "rizqi": 1039.85 },
+      { "id": "587356109141149091", "tgl": "2026-11-24", "mp": "TikTok/Tokopedia", "orderId": "587356109141149091", "jenis": "Poster A5", "saldo": 0, "stOrd": "Dibatalkan", "stByr": "Lunas", "tglLunas": "", "cogs": 0, "laba": 0, "rama": 0.0, "rizqi": 0.0 },
+      { "id": "587358300018542256", "tgl": "2026-11-24", "mp": "TikTok/Tokopedia", "orderId": "587358300018542256", "jenis": "Poster A5", "saldo": 12574, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-12-05", "cogs": 11675, "laba": 899, "rama": 584.35, "rizqi": 314.65 },
+      { "id": "587371126892758738", "tgl": "2026-11-25", "mp": "TikTok/Tokopedia", "orderId": "587371126892758738", "jenis": "Poster A6", "saldo": 11630, "stOrd": "Selesai", "stByr": "Lunas", "tglLunas": "2026-12-05", "cogs": 6200, "laba": 5430, "rama": 3529.5, "rizqi": 1900.5 },
+      { "id": "587372691142444781", "tgl": "2026-11-25", "mp": "TikTok/Tokopedia", "orderId": "587372691142444781", "jenis": "Poster A5", "saldo": 14646, "stOrd": "Terkirim", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 11675, "laba": 2971, "rama": 1931.15, "rizqi": 1039.85 },
+      { "id": "587372941079446561", "tgl": "2026-11-25", "mp": "TikTok/Tokopedia", "orderId": "587372941079446561", "jenis": "Poster A5", "saldo": 17780, "stOrd": "Terkirim", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 11675, "laba": 6105, "rama": 3968.25, "rizqi": 2136.75 },
+      { "id": "587373214761781086", "tgl": "2026-11-25", "mp": "TikTok/Tokopedia", "orderId": "587373214761781086", "jenis": "Polaroid", "saldo": 5460, "stOrd": "Terkirim", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 4300, "laba": 1160, "rama": 754.0, "rizqi": 406.0 },
+      { "id": "587378587861943660", "tgl": "2026-11-25", "mp": "TikTok/Tokopedia", "orderId": "587378587861943660", "jenis": "Polaroid", "saldo": 5460, "stOrd": "Terkirim", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 4300, "laba": 1160, "rama": 754.0, "rizqi": 406.0 },
+      { "id": "587379339055498560", "tgl": "2026-11-25", "mp": "TikTok/Tokopedia", "orderId": "587379339055498560", "jenis": "Poster A5", "saldo": 15636, "stOrd": "Terkirim", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 11675, "laba": 3961, "rama": 2574.65, "rizqi": 1386.35 },
+      { "id": "587379959801676990", "tgl": "2026-11-25", "mp": "TikTok/Tokopedia", "orderId": "587379959801676990", "jenis": "Polaroid", "saldo": 4960, "stOrd": "Terkirim", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 4300, "laba": 660, "rama": 429.0, "rizqi": 231.0 },
+      { "id": "587382362964067457", "tgl": "2026-11-25", "mp": "TikTok/Tokopedia", "orderId": "587382362964067457", "jenis": "Poster A5", "saldo": 14600, "stOrd": "Terkirim", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 11675, "laba": 2925, "rama": 1901.25, "rizqi": 1023.75 },
+      { "id": "587384474367788409", "tgl": "2026-11-25", "mp": "TikTok/Tokopedia", "orderId": "587384474367788409", "jenis": "Poster A5", "saldo": 15636, "stOrd": "Terkirim", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 11675, "laba": 3961, "rama": 2574.65, "rizqi": 1386.35 },
+      { "id": "587387405978011096", "tgl": "2026-11-25", "mp": "TikTok/Tokopedia", "orderId": "587387405978011096", "jenis": "Poster A6", "saldo": 11530, "stOrd": "Terkirim", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 6200, "laba": 5330, "rama": 3464.5, "rizqi": 1865.5 },
+      { "id": "587396377665766913", "tgl": "2026-11-26", "mp": "TikTok/Tokopedia", "orderId": "587396377665766913", "jenis": "Poster A5", "saldo": 14600, "stOrd": "Sedang Transit", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 11675, "laba": 2925, "rama": 1901.25, "rizqi": 1023.75 },
+      { "id": "587413906554651857", "tgl": "2026-11-27", "mp": "TikTok/Tokopedia", "orderId": "587413906554651857", "jenis": "Poster A6", "saldo": 14350, "stOrd": "Terkirim", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 6200, "laba": 8150, "rama": 5297.5, "rizqi": 2852.5 },
+      { "id": "587426676427818475", "tgl": "2026-11-28", "mp": "TikTok/Tokopedia", "orderId": "587426676427818475", "jenis": "Poster A6", "saldo": 11620, "stOrd": "Sedang Transit", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 6200, "laba": 5420, "rama": 3523.0, "rizqi": 1897.0 },
+      { "id": "587434568785757801", "tgl": "2026-11-28", "mp": "TikTok/Tokopedia", "orderId": "587434568785757801", "jenis": "Poster A5", "saldo": 14815, "stOrd": "Sedang Transit", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 11675, "laba": 3140, "rama": 2041.0, "rizqi": 1099.0 },
+      { "id": "587450525012100660", "tgl": "2026-11-29", "mp": "TikTok/Tokopedia", "orderId": "587450525012100660", "jenis": "Poster A5", "saldo": 0, "stOrd": "Dibatalkan", "stByr": "Lunas", "tglLunas": "", "cogs": 0, "laba": 0, "rama": 0.0, "rizqi": 0.0 },
+      { "id": "587453449708012749", "tgl": "2026-11-29", "mp": "TikTok/Tokopedia", "orderId": "587453449708012749", "jenis": "Poster A5", "saldo": 15865, "stOrd": "Terkirim", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 11675, "laba": 4190, "rama": 2723.5, "rizqi": 1466.5 },
+      { "id": "587470065370170569", "tgl": "2026-11-30", "mp": "TikTok/Tokopedia", "orderId": "587470065370170569", "jenis": "Poster A5", "saldo": 14600, "stOrd": "Terkirim", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 11675, "laba": 2925, "rama": 1901.25, "rizqi": 1023.75 },
+      { "id": "587471541529708346", "tgl": "2026-11-30", "mp": "TikTok/Tokopedia", "orderId": "587471541529708346", "jenis": "Poster A5", "saldo": 14600, "stOrd": "Terkirim", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 11675, "laba": 2925, "rama": 1901.25, "rizqi": 1023.75 },
+      { "id": "587487834559383129", "tgl": "2026-11-30", "mp": "TikTok/Tokopedia", "orderId": "587487834559383129", "jenis": "Poster A5", "saldo": 15636, "stOrd": "Terkirim", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 11675, "laba": 3961, "rama": 2574.65, "rizqi": 1386.35 },
+      { "id": "587518527989647142", "tgl": "2026-12-02", "mp": "TikTok/Tokopedia", "orderId": "587518527989647142", "jenis": "Poster A5", "saldo": 15865, "stOrd": "Terkirim", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 11675, "laba": 4190, "rama": 2723.5, "rizqi": 1466.5 },
+      { "id": "587525731197551706", "tgl": "2026-12-02", "mp": "TikTok/Tokopedia", "orderId": "587525731197551706", "jenis": "Poster A6", "saldo": 9077, "stOrd": "Sedang Transit", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 6200, "laba": 2877, "rama": 1870.05, "rizqi": 1006.95 },
+      { "id": "587532515930440976", "tgl": "2026-12-02", "mp": "TikTok/Tokopedia", "orderId": "587532515930440976", "jenis": "Poster A5", "saldo": 15865, "stOrd": "Sedang Transit", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 11675, "laba": 4190, "rama": 2723.5, "rizqi": 1466.5 },
+      { "id": "587540715594417735", "tgl": "2026-12-03", "mp": "TikTok/Tokopedia", "orderId": "587540715594417735", "jenis": "Poster A5", "saldo": 15865, "stOrd": "Sedang Transit", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 11675, "laba": 4190, "rama": 2723.5, "rizqi": 1466.5 },
+      { "id": "587544557336953863", "tgl": "2026-12-03", "mp": "TikTok/Tokopedia", "orderId": "587544557336953863", "jenis": "Poster A5", "saldo": 13765, "stOrd": "Sedang Transit", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 11675, "laba": 2090, "rama": 1358.5, "rizqi": 731.5 },
+      { "id": "587548731248379867", "tgl": "2026-12-03", "mp": "TikTok/Tokopedia", "orderId": "587548731248379867", "jenis": "Poster A6", "saldo": 0, "stOrd": "Dibatalkan", "stByr": "Lunas", "tglLunas": "", "cogs": 0, "laba": 0, "rama": 0.0, "rizqi": 0.0 },
+      { "id": "587549988003481587", "tgl": "2026-12-03", "mp": "TikTok/Tokopedia", "orderId": "587549988003481587", "jenis": "Poster A5", "saldo": 15865, "stOrd": "Sedang Transit", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 11675, "laba": 4190, "rama": 2723.5, "rizqi": 1466.5 },
+      { "id": "587557755667056221", "tgl": "2026-12-04", "mp": "TikTok/Tokopedia", "orderId": "587557755667056221", "jenis": "Poster A6", "saldo": 8402, "stOrd": "Sedang Transit", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 6200, "laba": 2202, "rama": 1431.3, "rizqi": 770.7 },
+      { "id": "587564216155473062", "tgl": "2026-12-04", "mp": "TikTok/Tokopedia", "orderId": "587564216155473062", "jenis": "Poster A5", "saldo": 13765, "stOrd": "Sedang Transit", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 11675, "laba": 2090, "rama": 1358.5, "rizqi": 731.5 },
+      { "id": "587570475944412605", "tgl": "2026-12-04", "mp": "TikTok/Tokopedia", "orderId": "587570475944412605", "jenis": "Poster A5", "saldo": 21570, "stOrd": "Sedang Transit", "stByr": "Belum Dibayar", "tglLunas": "", "cogs": 11675, "laba": 9895, "rama": 6431.75, "rizqi": 3463.25 },
+      { "id": "587577065641116888", "tgl": "2026-12-04", "mp": "TikTok/Tokopedia", "orderId": "587577065641116888", "jenis": "Poster A5", "saldo": 15865, "stOrd": "Menunggu Pengiriman", "stByr": "Lunas", "tglLunas": "", "cogs": 11675, "laba": 4190, "rama": 2723.5, "rizqi": 1466.5 }
     ];
 
-    let debts = JSON.parse(localStorage.getItem('bs_debts')) || [
-      { id: 1, name: 'Utang Kertas Cetak A5', date: '2026-11-20', amount: 500000, paid: 200000, remaining: 300000, status: 'Belum Lunas', notes: 'Vendor Kertas' }
-    ];
+    let transactions = JSON.parse(localStorage.getItem('blissful_tx')) || initialExcelData;
+    let pieChartInstance = null;
+    let barChartInstance = null;
+    let lastSavedTxId = null;
 
-    let activeTab = 'produk';
-    let chartInstance = null;
-
-    // Save Data to LocalStorage
-    function saveData() {
-      localStorage.setItem('bs_products', JSON.stringify(products));
-      localStorage.setItem('bs_transactions', JSON.stringify(transactions));
-      localStorage.setItem('bs_debts', JSON.stringify(debts));
-    }
-
-    // Initialize App
     document.addEventListener('DOMContentLoaded', () => {
       feather.replace();
-      
-      // Set Default Dates
-      const today = new Date().toISOString().split('T')[0];
-      const firstDayOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
-
-      document.getElementById('txDate').value = today;
-      document.getElementById('debtDate').value = today;
-      document.getElementById('filterStartDate').value = firstDayOfMonth;
-      document.getElementById('filterEndDate').value = today;
-      document.getElementById('repStartDate').value = firstDayOfMonth;
-      document.getElementById('repEndDate').value = today;
-      document.getElementById('chartStartDate').value = firstDayOfMonth;
-      document.getElementById('chartEndDate').value = today;
-
-      // Initial Render
-      renderProducts();
-      updateTxProductDropdown();
-      renderDatabaseTable();
-      renderDebts();
-      calculateFinancialReport();
-      switchTab('produk');
+      if(document.getElementById('tglOrder')) document.getElementById('tglOrder').valueAsDate = new Date();
+      if(document.getElementById('modalDate')) document.getElementById('modalDate').valueAsDate = new Date();
+      renderCatalogDropdown();
+      renderWalletData();
+      renderModalAndUtang();
+      renderApp();
     });
 
-    // Switch Navigation Tabs
-    function switchTab(tabId) {
-      activeTab = tabId;
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('nav-btn-active'));
-
-      const selectedTab = document.getElementById(`tab-${tabId}`);
-      const selectedNav = document.getElementById(`nav-${tabId}`);
-
-      if (selectedTab) selectedTab.classList.remove('hidden');
-      if (selectedNav) selectedNav.classList.add('nav-btn-active');
-
-      if (tabId === 'analisa') {
-        setTimeout(() => renderSalesTrendChart(), 100);
+    function syncAndRenderApp(val) {
+      if (document.getElementById('filterBulan')) document.getElementById('filterBulan').value = val;
+      if (document.getElementById('filterBulanDb')) document.getElementById('filterBulanDb').value = val;
+      if (document.getElementById('filterBulanAnalisis')) document.getElementById('filterBulanAnalisis').value = val;
+      renderApp();
+      if (!document.getElementById('page-analisis').classList.contains('hidden')) {
+        renderCharts();
       }
-      if (tabId === 'modal') {
-        calculateFinancialReport();
-      }
-      feather.replace();
     }
 
-    // ================= 1. KATALOG PRODUK LOGIC =================
-    function renderProducts() {
-      const tbody = document.getElementById('productTableBody');
-      tbody.innerHTML = '';
-      document.getElementById('productCountBadge').innerText = `${products.length} Produk`;
+    function switchPage(pageName) {
+      ['home', 'jenis-produk', 'modal-utang', 'database', 'analisis'].forEach(p => {
+        const pageEl = document.getElementById(`page-${p}`);
+        if (pageEl) pageEl.classList.add('hidden');
+        
+        const navDt = document.getElementById(`nav-${p}-dt`);
+        if (navDt) navDt.classList.remove('active');
 
-      products.forEach((prod, index) => {
-        const totalHpp = prod.hpp + prod.packing;
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50 transition-colors';
-        tr.innerHTML = `
-          <td class="p-3 font-bold text-slate-800">${prod.name}</td>
-          <td class="p-3 text-right">Rp ${prod.hpp.toLocaleString('id-ID')}</td>
-          <td class="p-3 text-right">Rp ${prod.packing.toLocaleString('id-ID')}</td>
-          <td class="p-3 text-right font-bold text-amber-600">Rp ${totalHpp.toLocaleString('id-ID')}</td>
-          <td class="p-3 text-right font-bold text-indigo-600">Rp ${prod.price.toLocaleString('id-ID')}</td>
-          <td class="p-3 text-center">
-            <div class="flex items-center justify-center gap-1">
-              <button onclick="editProduct(${index})" class="p-1 text-indigo-600 hover:bg-indigo-50 rounded" title="Edit">
-                <i data-feather="edit" class="w-3.5 h-3.5"></i>
-              </button>
-              <button onclick="deleteProduct(${index})" class="p-1 text-rose-600 hover:bg-rose-50 rounded" title="Hapus">
-                <i data-feather="trash-2" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-          </td>
-        `;
-        tbody.appendChild(tr);
+        const navMb = document.getElementById(`nav-${p}-mb`);
+        if (navMb) navMb.classList.remove('active');
       });
-      feather.replace();
+
+      const activePageEl = document.getElementById(`page-${pageName}`);
+      if (activePageEl) activePageEl.classList.remove('hidden');
+      
+      const activeNavDt = document.getElementById(`nav-${pageName}-dt`);
+      if (activeNavDt) activeNavDt.classList.add('active');
+
+      const activeNavMb = document.getElementById(`nav-${pageName}-mb`);
+      if (activeNavMb) activeNavMb.classList.add('active');
+
+      if (pageName === 'analisis') {
+        renderCharts();
+      } else if (pageName === 'modal-utang') {
+        renderModalAndUtang();
+      }
     }
 
-    function handleSaveProduct(e) {
+    function switchSubModalUtang(subName) {
+      ['modal', 'utang'].forEach(s => {
+        document.getElementById(`subview-${s}`).classList.add('hidden');
+        document.getElementById(`sub-btn-${s}`).classList.remove('active');
+      });
+      document.getElementById(`subview-${subName}`).classList.remove('hidden');
+      document.getElementById(`sub-btn-${subName}`).classList.add('active');
+    }
+
+    function switchSubDb(subName) {
+      ['rincian', 'produk'].forEach(s => {
+        document.getElementById(`subview-db-${s}`).classList.add('hidden');
+        document.getElementById(`sub-db-${s}`).classList.remove('active');
+      });
+      document.getElementById(`subview-db-${subName}`).classList.remove('hidden');
+      document.getElementById(`sub-db-${subName}`).classList.add('active');
+    }
+
+    function renderCatalogDropdown() {
+      const select = document.getElementById('jenisCetak');
+      if (select) select.innerHTML = catalog.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+    }
+
+    document.getElementById('posForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const editId = document.getElementById('prodEditId').value;
-      const name = document.getElementById('prodName').value.trim();
-      const hpp = parseFloat(document.getElementById('prodHpp').value) || 0;
-      const packing = parseFloat(document.getElementById('prodPacking').value) || 0;
-      const price = parseFloat(document.getElementById('prodPrice').value) || 0;
+      
+      const editId = document.getElementById('editingTxId').value;
+      const existingTx = editId ? transactions.find(t => t.id == editId) : null;
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const nowFormatted = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const jenis = document.getElementById('jenisCetak').value;
+      const catItem = catalog.find(c => c.name === jenis) || { hpp: 0, pack: 0 };
+      const saldo = parseFloat(document.getElementById('penerimaanSaldo').value) || 0;
+      const stOrd = document.getElementById('statusOrderan').value;
+      const cogs = catItem.hpp + catItem.pack;
+      const laba = stOrd === 'Dibatalkan' ? 0 : (saldo - cogs);
+
+      const txData = {
+        id: editId ? editId : Date.now().toString(),
+        tgl: document.getElementById('tglOrder').value,
+        mp: document.getElementById('marketplace').value,
+        orderId: document.getElementById('orderId').value,
+        jenis: jenis,
+        saldo: saldo,
+        stOrd: stOrd,
+        stByr: document.getElementById('statusPembayaran').value,
+        tglLunas: document.getElementById('tglPelunasan').value,
+        cogs: cogs,
+        laba: laba,
+        rama: laba * 0.65,
+        rizqi: laba * 0.35,
+        createdAt: existingTx && existingTx.createdAt ? existingTx.createdAt : nowFormatted
+      };
 
       if (editId) {
-        const idx = products.findIndex(p => p.id == editId);
-        if (idx !== -1) {
-          products[idx] = { id: Number(editId), name, hpp, packing, price };
-        }
+        const index = transactions.findIndex(t => t.id == editId);
+        if (index >= 0) transactions[index] = txData;
       } else {
-        products.push({ id: Date.now(), name, hpp, packing, price });
+        transactions.unshift(txData);
       }
 
-      saveData();
-      renderProducts();
-      updateTxProductDropdown();
-      resetProductForm();
-    }
-
-    function editProduct(index) {
-      const p = products[index];
-      document.getElementById('prodEditId').value = p.id;
-      document.getElementById('prodName').value = p.name;
-      document.getElementById('prodHpp').value = p.hpp;
-      document.getElementById('prodPacking').value = p.packing;
-      document.getElementById('prodPrice').value = p.price;
-    }
-
-    function deleteProduct(index) {
-      if (confirm(`Hapus produk "${products[index].name}" dari katalog?`)) {
-        products.splice(index, 1);
-        saveData();
-        renderProducts();
-        updateTxProductDropdown();
-      }
-    }
-
-    function resetProductForm() {
-      document.getElementById('formProduct').reset();
-      document.getElementById('prodEditId').value = '';
-    }
-
-    function updateTxProductDropdown() {
-      const select = document.getElementById('txProduct');
-      select.innerHTML = '<option value="">-- Pilih Produk Katalog --</option>';
-      products.forEach(p => {
-        const opt = document.createElement('option');
-        opt.value = p.name;
-        opt.textContent = `${p.name} (HPP: Rp ${(p.hpp + p.packing).toLocaleString('id-ID')})`;
-        select.appendChild(opt);
-      });
-    }
-
-    // ================= 2. TRANSAKSI LOGIC (Revisi 2 & 3) =================
-    function autoFillProductData() {
-      const selectedName = document.getElementById('txProduct').value;
-      const prod = products.find(p => p.name === selectedName);
-      if (prod) {
-        const qty = parseInt(document.getElementById('txQty').value, 10) || 1;
-        document.getElementById('txRevenue').value = prod.price * qty;
-        document.getElementById('txHppTotal').value = (prod.hpp + prod.packing) * qty;
-      }
-    }
-
-    function calculateTxTotals() {
-      autoFillProductData();
-    }
-
-    function handleSaveTransaction(e) {
-      e.preventDefault();
-      const editId = document.getElementById('txEditId').value;
-      const date = document.getElementById('txDate').value;
-      const channel = document.getElementById('txChannel').value;
-      const orderId = document.getElementById('txOrderId').value.trim();
-      const productName = document.getElementById('txProduct').value;
-      const qty = parseInt(document.getElementById('txQty').value, 10);
-      const revenue = parseFloat(document.getElementById('txRevenue').value) || 0;
-      const hppTotal = parseFloat(document.getElementById('txHppTotal').value) || 0;
-      const orderStatus = document.getElementById('txOrderStatus').value; // Opsi: Transit, Terkirim, Belum dibayar, Dibatalkan, Selesai
-      const paymentStatus = document.getElementById('txPaymentStatus').value;
-      const notes = document.getElementById('txNotes').value.trim();
-
-      const profit = revenue - hppTotal;
-
-      if (editId) {
-        const idx = transactions.findIndex(t => t.id === editId);
-        if (idx !== -1) {
-          transactions[idx] = { id: editId, date, channel, productName, qty, revenue, hppTotal, profit, orderStatus, paymentStatus, notes };
-        }
-      } else {
-        transactions.unshift({ id: orderId || `ORD-${Date.now()}`, date, channel, productName, qty, revenue, hppTotal, profit, orderStatus, paymentStatus, notes });
-      }
-
-      saveData();
-      renderDatabaseTable();
-      calculateFinancialReport();
+      localStorage.setItem('blissful_tx', JSON.stringify(transactions));
+      lastSavedTxId = txData.id;
       resetTxForm();
-      switchTab('data'); // Pindah ke tab Data setelah simpan
+      const printBtn = document.getElementById('printSavedTxBtn');
+      if (printBtn) {
+        printBtn.classList.remove('hidden');
+        printBtn.dataset.txId = txData.id;
+      }
+      renderApp();
+      alert(editId ? '✅ Transaksi Berhasil Diperbarui!' : '✅ Transaksi Baru Berhasil Disimpan!');
+    });
+
+    function editTx(id) {
+      const tx = transactions.find(t => t.id == id);
+      if (!tx) return;
+
+      switchPage('home');
+      document.getElementById('editingTxId').value = tx.id;
+      document.getElementById('tglOrder').value = tx.tgl;
+      document.getElementById('marketplace').value = tx.mp;
+      document.getElementById('orderId').value = tx.orderId;
+      document.getElementById('jenisCetak').value = tx.jenis;
+      document.getElementById('penerimaanSaldo').value = tx.saldo;
+      document.getElementById('statusOrderan').value = tx.stOrd;
+      document.getElementById('statusPembayaran').value = tx.stByr;
+      document.getElementById('tglPelunasan').value = tx.tglLunas || '';
+
+      document.getElementById('formTxTitle').innerHTML = `<i data-feather="edit-3" class="w-5 h-5 text-amber-500"></i> Edit Transaksi (${tx.orderId})`;
+      document.getElementById('submitTxBtn').innerHTML = `<i data-feather="save" class="w-5 h-5"></i> UPDATE TRANSAKSI`;
+      document.getElementById('cancelEditTxBtn').classList.remove('hidden');
+      feather.replace();
     }
 
     function resetTxForm() {
-      document.getElementById('formTransaction').reset();
-      document.getElementById('txEditId').value = '';
-      document.getElementById('txDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('editingTxId').value = '';
+      document.getElementById('orderId').value = '';
+      document.getElementById('penerimaanSaldo').value = '';
+      document.getElementById('tglPelunasan').value = '';
+      document.getElementById('tglOrder').valueAsDate = new Date();
+      document.getElementById('formTxTitle').innerHTML = `<i data-feather="plus-circle" class="w-5 h-5 text-pink-500"></i> Form Tambah Transaksi Orderan Baru`;
+      document.getElementById('submitTxBtn').innerHTML = `<i data-feather="check-circle" class="w-5 h-5"></i> SIMPAN TRANSAKSI`;
+      document.getElementById('cancelEditTxBtn').classList.add('hidden');
+      const printBtn = document.getElementById('printSavedTxBtn');
+      if (printBtn) {
+        printBtn.classList.add('hidden');
+        delete printBtn.dataset.txId;
+      }
+      feather.replace();
     }
 
-    // ================= 3. DATABASE TRANSAKSI (Revisi 4 & 5: Search & Edit & Export Excel) =================
-    function renderDatabaseTable() {
-      const tbody = document.getElementById('databaseTableBody');
-      tbody.innerHTML = '';
+    document.getElementById('catalogForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editIdx = parseInt(document.getElementById('editingCatIndex').value);
+      const name = document.getElementById('catName').value.trim();
+      const hpp = parseFloat(document.getElementById('catHpp').value) || 0;
+      const pack = parseFloat(document.getElementById('catPack').value) || 0;
 
-      const startDate = document.getElementById('filterStartDate').value;
-      const endDate = document.getElementById('filterEndDate').value;
-      const keyword = document.getElementById('searchKeyword').value.toLowerCase().trim();
+      const catData = { name, hpp, pack };
 
-      let filtered = transactions.filter(t => {
-        const matchDate = (!startDate || t.date >= startDate) && (!endDate || t.date <= endDate);
-        const matchKeyword = !keyword || 
-          t.id.toLowerCase().includes(keyword) || 
-          t.productName.toLowerCase().includes(keyword) || 
-          t.channel.toLowerCase().includes(keyword) ||
-          t.orderStatus.toLowerCase().includes(keyword);
-        return matchDate && matchKeyword;
+      if (editIdx >= 0) {
+        catalog[editIdx] = catData;
+      } else {
+        const existIdx = catalog.findIndex(c => c.name.toLowerCase() === name.toLowerCase());
+        if (existIdx >= 0) {
+          catalog[existIdx] = catData;
+        } else {
+          catalog.push(catData);
+        }
+      }
+
+      localStorage.setItem('blissful_cat', JSON.stringify(catalog));
+      resetCatForm();
+      renderCatalogDropdown();
+      renderWalletData();
+      renderApp();
+      alert('✅ Master HPP Produk Berhasil Disimpan!');
+    });
+
+    function editCat(index) {
+      const c = catalog[index];
+      if (!c) return;
+
+      switchPage('jenis-produk');
+      document.getElementById('editingCatIndex').value = index;
+      document.getElementById('catName').value = c.name;
+      document.getElementById('catHpp').value = c.hpp;
+      document.getElementById('catPack').value = c.pack;
+
+      document.getElementById('formCatTitle').innerHTML = `<i data-feather="edit-3" class="w-5 h-5 text-amber-500"></i> Edit Jenis Cetak (${c.name})`;
+      document.getElementById('submitCatBtn').innerHTML = `💾 UPDATE MASTER HPP PRODUK`;
+      document.getElementById('cancelEditCatBtn').classList.remove('hidden');
+      feather.replace();
+    }
+
+    function resetCatForm() {
+      document.getElementById('editingCatIndex').value = "-1";
+      document.getElementById('catName').value = '';
+      document.getElementById('catHpp').value = '';
+      document.getElementById('catPack').value = '';
+      document.getElementById('formCatTitle').innerHTML = `<i data-feather="plus-square" class="w-5 h-5 text-pink-500"></i> Form Tambah / Edit Jenis Cetak Produk (Master HPP)`;
+      document.getElementById('submitCatBtn').innerHTML = `💾 SIMPAN MASTER HPP PRODUK`;
+      document.getElementById('cancelEditCatBtn').classList.add('hidden');
+      feather.replace();
+    }
+
+    function deleteTx(id) {
+      if (confirm('Hapus transaksi ini dari database?')) {
+        transactions = transactions.filter(t => t.id != id);
+        localStorage.setItem('blissful_tx', JSON.stringify(transactions));
+        renderApp();
+      }
+    }
+
+    function deleteCat(index) {
+      const c = catalog[index];
+      if (confirm(`Hapus jenis produk "${c.name}" dari master katalog?`)) {
+        catalog.splice(index, 1);
+        localStorage.setItem('blissful_cat', JSON.stringify(catalog));
+        renderCatalogDropdown();
+        renderWalletData();
+        renderApp();
+      }
+    }
+
+    function renderApp() {
+      const filterBl = document.getElementById('filterBulan').value;
+      const searchDbEl = document.getElementById('searchDbInput');
+      const searchQuery = searchDbEl ? searchDbEl.value.trim().toLowerCase() : '';
+
+      let filteredTx = transactions.filter(t => {
+        const matchMonth = (filterBl === 'ALL') || (t.tgl && (t.tgl.startsWith(`2026-${String(filterBl).padStart(2, '0')}`) || t.tgl.includes(`-${String(filterBl).padStart(2, '0')}-`)));
+        if (!matchMonth) return false;
+        if (!searchQuery) return true;
+        return (
+          String(t.orderId || '').toLowerCase().includes(searchQuery) ||
+          String(t.jenis || '').toLowerCase().includes(searchQuery) ||
+          String(t.mp || '').toLowerCase().includes(searchQuery) ||
+          String(t.tgl || '').toLowerCase().includes(searchQuery) ||
+          String(t.stOrd || '').toLowerCase().includes(searchQuery)
+        );
       });
 
-      let totalRev = 0, totalHpp = 0, totalProf = 0;
+      const orderDatalist = document.getElementById('orderIdSuggestions');
+      if (orderDatalist) {
+        orderDatalist.innerHTML = transactions.slice(0, 100).map(t => `<option value="${t.orderId}">${t.jenis} - ${t.tgl}</option>`).join('');
+      }
 
-      filtered.forEach(t => {
-        totalRev += t.revenue;
-        totalHpp += t.hppTotal;
-        totalProf += t.profit;
+      let totOmset = 0, totLaba = 0, totRama = 0, totRizqi = 0;
+      const dbTbody = document.getElementById('dbTableBody');
+      dbTbody.innerHTML = '';
 
-        // Status Badge Style
-        let badgeClass = 'bg-slate-100 text-slate-700';
-        if (t.orderStatus === 'Selesai') badgeClass = 'bg-emerald-100 text-emerald-800';
-        else if (t.orderStatus === 'Transit') badgeClass = 'bg-sky-100 text-sky-800';
-        else if (t.orderStatus === 'Terkirim') badgeClass = 'bg-indigo-100 text-indigo-800';
-        else if (t.orderStatus === 'Belum Dibayar') badgeClass = 'bg-amber-100 text-amber-800';
-        else if (t.orderStatus === 'Dibatalkan') badgeClass = 'bg-rose-100 text-rose-800';
+      filteredTx.forEach(t => {
+        totOmset += t.saldo;
+        totLaba += t.laba;
+        totRama += t.rama;
+        totRizqi += t.rizqi;
 
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50 transition-colors';
-        tr.innerHTML = `
-          <td class="p-3 font-semibold text-slate-700">${t.date}</td>
-          <td class="p-3"><span class="bg-indigo-50 text-indigo-700 font-bold px-2 py-0.5 rounded">${t.channel}</span></td>
-          <td class="p-3 font-mono font-bold text-slate-900">${t.id}</td>
-          <td class="p-3 font-medium text-slate-800">${t.productName}</td>
-          <td class="p-3 text-center font-bold">${t.qty}</td>
-          <td class="p-3 text-right font-bold text-indigo-600">Rp ${t.revenue.toLocaleString('id-ID')}</td>
-          <td class="p-3 text-right font-bold text-amber-600">Rp ${t.hppTotal.toLocaleString('id-ID')}</td>
-          <td class="p-3 text-right font-bold text-emerald-600">Rp ${t.profit.toLocaleString('id-ID')}</td>
-          <td class="p-3 text-center">
-            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${badgeClass}">${t.orderStatus}</span>
-          </td>
-          <!-- Revisi 5: Fitur Edit Disediakan -->
-          <td class="p-3 text-center">
-            <div class="flex items-center justify-center gap-1">
-              <button onclick="editTransaction('${t.id}')" class="p-1 text-indigo-600 hover:bg-indigo-50 rounded" title="Edit Transaksi">
-                <i data-feather="edit" class="w-3.5 h-3.5"></i>
-              </button>
-              <button onclick="deleteTransaction('${t.id}')" class="p-1 text-rose-600 hover:bg-rose-50 rounded" title="Hapus Transaksi">
-                <i data-feather="trash-2" class="w-3.5 h-3.5"></i>
-              </button>
+        const row = document.createElement('tr');
+        row.className = 'hover:bg-pink-50/50 transition';
+        row.innerHTML = `
+          <td class="p-2.5 font-medium">${t.tgl}</td>
+          <td class="p-2.5">${t.mp}</td>
+          <td class="p-2.5 font-bold text-purple-700">${t.orderId}</td>
+          <td class="p-2.5">${t.jenis}</td>
+          <td class="p-2.5 text-right font-semibold">Rp ${t.saldo.toLocaleString()}</td>
+          <td class="p-2.5"><span class="px-2 py-0.5 text-[10px] rounded-full font-bold ${t.stOrd === 'Selesai' ? 'bg-emerald-100 text-emerald-700' : (t.stOrd === 'Dibatalkan' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700')}">${t.stOrd}</span></td>
+          <td class="p-2.5 text-right font-bold text-emerald-600">Rp ${Math.round(t.laba).toLocaleString()}</td>
+          <td class="p-2.5 text-right font-medium">Rp ${Math.round(t.rama).toLocaleString()}</td>
+          <td class="p-2.5 text-right font-medium">Rp ${Math.round(t.rizqi).toLocaleString()}</td>
+          <td class="p-2.5 text-[11px] text-slate-500 whitespace-nowrap">${t.createdAt || '-'}</td>
+          <td class="p-2.5 text-center">
+            <div class="flex items-center justify-center gap-2">
+              <button onclick="openReceiptModal('${t.id}')" class="text-emerald-700 hover:text-emerald-900 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Print Transaksi</button>
+              <button onclick="editTx('${t.id}')" class="text-amber-600 hover:text-amber-800 font-bold bg-amber-50 px-2 py-0.5 rounded border border-amber-200">Edit</button>
+              <button onclick="deleteTx('${t.id}')" class="text-rose-600 hover:text-rose-800 font-bold bg-rose-50 px-2 py-0.5 rounded border border-rose-200">Hapus</button>
             </div>
           </td>
         `;
-        tbody.appendChild(tr);
+        dbTbody.appendChild(row);
       });
 
-      document.getElementById('dbCountText').innerText = `${filtered.length} Order`;
-      document.getElementById('dbRevenueText').innerText = `Rp ${totalRev.toLocaleString('id-ID')}`;
-      document.getElementById('dbHppText').innerText = `Rp ${totalHpp.toLocaleString('id-ID')}`;
-      document.getElementById('dbProfitText').innerText = `Rp ${totalProf.toLocaleString('id-ID')}`;
+      document.getElementById('kpiOmset').innerText = 'Rp ' + Math.round(totOmset).toLocaleString();
+      document.getElementById('kpiLaba').innerText = 'Rp ' + Math.round(totLaba).toLocaleString();
+      document.getElementById('kpiRama').innerText = 'Rp ' + Math.round(totRama).toLocaleString();
+      document.getElementById('kpiRizqi').innerText = 'Rp ' + Math.round(totRizqi).toLocaleString();
+      document.getElementById('txCountBadge').innerText = filteredTx.length + ' Transaksi';
+      const totalPenjualanEl = document.getElementById('dbTotalPenjualan');
+      if (totalPenjualanEl) {
+        totalPenjualanEl.innerText = 'Rp ' + Math.round(totOmset).toLocaleString('id-ID');
+      }
+
+      ['catalogTableBodyQuick', 'catalogTableBodyFull'].forEach(targetId => {
+        const catTbody = document.getElementById(targetId);
+        if (!catTbody) return;
+        catTbody.innerHTML = '';
+        catalog.forEach((c, idx) => {
+          const cogs = c.hpp + c.pack;
+          const r = document.createElement('tr');
+          r.className = 'hover:bg-pink-50/50 transition';
+          r.innerHTML = `
+            <td class="p-3 font-bold text-slate-800">${c.name}</td>
+            <td class="p-3 text-right">Rp ${c.hpp.toLocaleString()}</td>
+            <td class="p-3 text-right">Rp ${c.pack.toLocaleString()}</td>
+            <td class="p-3 text-right font-bold text-purple-700">Rp ${cogs.toLocaleString()}</td>
+            <td class="p-3 text-center">
+              <div class="flex items-center justify-center gap-2">
+                <button onclick="editCat(${idx})" class="text-amber-600 hover:text-amber-800 font-bold bg-amber-50 px-2 py-0.5 rounded border border-amber-200">Edit</button>
+                <button onclick="deleteCat(${idx})" class="text-rose-600 hover:text-rose-800 font-bold bg-rose-50 px-2 py-0.5 rounded border border-rose-200">Hapus</button>
+              </div>
+            </td>
+          `;
+          catTbody.appendChild(r);
+        });
+      });
 
       feather.replace();
     }
 
-    // Revisi 5: Edit Transaksi Functionality
-    function editTransaction(id) {
-      const t = transactions.find(tx => tx.id === id);
-      if (!t) return;
+    function renderCharts() {
+      const filterEl = document.getElementById('filterBulanAnalisis') || document.getElementById('filterBulan');
+      const filterBl = filterEl ? filterEl.value : 'ALL';
 
-      switchTab('transaksi');
-      document.getElementById('txEditId').value = t.id;
-      document.getElementById('txDate').value = t.date;
-      document.getElementById('txChannel').value = t.channel;
-      document.getElementById('txOrderId').value = t.id;
-      document.getElementById('txProduct').value = t.productName;
-      document.getElementById('txQty').value = t.qty;
-      document.getElementById('txRevenue').value = t.revenue;
-      document.getElementById('txHppTotal').value = t.hppTotal;
-      document.getElementById('txOrderStatus').value = t.orderStatus;
-      document.getElementById('txPaymentStatus').value = t.paymentStatus || 'Lunas';
-      document.getElementById('txNotes').value = t.notes || '';
+      const filteredForChart = transactions.filter(t => {
+        if (filterBl === 'ALL') return true;
+        const monthStr = String(filterBl).padStart(2, '0');
+        return t.tgl && (t.tgl.startsWith(`2026-${monthStr}`) || t.tgl.includes(`-${monthStr}-`));
+      });
+
+      const counts = {};
+      const profits = {};
+
+      filteredForChart.forEach(t => {
+        counts[t.jenis] = (counts[t.jenis] || 0) + 1;
+        profits[t.jenis] = (profits[t.jenis] || 0) + t.laba;
+      });
+
+      const labels = Object.keys(counts);
+      const pieData = Object.values(counts);
+      const barData = labels.map(l => profits[l] || 0);
+
+      if (pieChartInstance) pieChartInstance.destroy();
+      if (barChartInstance) barChartInstance.destroy();
+
+      const ctxPie = document.getElementById('chartPie').getContext('2d');
+      pieChartInstance = new Chart(ctxPie, {
+        type: 'doughnut',
+        data: {
+          labels: labels,
+          datasets: [{
+            data: pieData,
+            backgroundColor: ['#8E6BB8', '#FF8EB4', '#FEE468', '#5EBCEB', '#A8E6CF', '#FFD3B6']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      const ctxBar = document.getElementById('chartBar').getContext('2d');
+      barChartInstance = new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Total Laba (Rp)',
+            data: barData,
+            backgroundColor: '#8E6BB8'
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
     }
 
-    function deleteTransaction(id) {
-      if (confirm(`Hapus transaksi ID "${id}" dari database?`)) {
-        transactions = transactions.filter(t => t.id !== id);
-        saveData();
-        renderDatabaseTable();
-        calculateFinancialReport();
+    function openExportModal() { document.getElementById('exportModal').classList.remove('hidden'); }
+    function closeExportModal() { document.getElementById('exportModal').classList.add('hidden'); }
+
+    function executeExportExcel() {
+      const p = document.getElementById('exportPeriode').value;
+      let list = transactions;
+      if (p !== 'ALL') {
+        list = transactions.filter(t => (new Date(t.tgl).getMonth() + 1) === parseInt(p));
+      }
+
+      const excelData = list.map((t, idx) => ({
+        "No": idx + 1,
+        "Tanggal Order": t.tgl,
+        "Marketplace": t.mp,
+        "Order ID": t.orderId,
+        "Jenis Cetak": t.jenis,
+        "Penerimaan Saldo Riil (Rp)": t.saldo,
+        "Status Orderan": t.stOrd,
+        "Status Pembayaran": t.stByr,
+        "Tanggal Pelunasan": t.tglLunas,
+        "Total COGS Modal (Rp)": t.cogs,
+        "Laba Bersih (Rp)": t.laba,
+        "Hak Rama 65% (Rp)": t.rama,
+        "Hak Rizqi 35% (Rp)": t.rizqi,
+        "Waktu Dibuat": t.createdAt || "-"
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(excelData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Database Transaksi");
+      XLSX.writeFile(wb, `Laporan_BlissfulStudio_Periode_${p}.xlsx`);
+      closeExportModal();
+    }
+  
+    let walletData = JSON.parse(localStorage.getItem('blissful_wallet')) || {
+      ditarik: 599389,
+      pending: 361567,
+      lastUpdated: '05/12/2026 00:33'
+    };
+
+    function renderWalletData() {
+      document.getElementById('saldoBisaDitarik').innerText = 'Rp ' + Math.round(walletData.ditarik).toLocaleString('id-ID');
+      document.getElementById('saldoPending').innerText = 'Rp ' + Math.round(walletData.pending).toLocaleString('id-ID');
+      document.getElementById('saldoLastUpdated').innerText = 'Terakhir diperbarui: ' + walletData.lastUpdated;
+    }
+
+    function openEditSaldoModal() {
+      document.getElementById('inputSaldoDitarik').value = walletData.ditarik;
+      document.getElementById('inputSaldoPending').value = walletData.pending;
+      document.getElementById('editSaldoModal').classList.remove('hidden');
+    }
+
+    function closeEditSaldoModal() {
+      document.getElementById('editSaldoModal').classList.add('hidden');
+    }
+
+    function saveSaldoChanges() {
+      const ditarikVal = parseFloat(document.getElementById('inputSaldoDitarik').value) || 0;
+      const pendingVal = parseFloat(document.getElementById('inputSaldoPending').value) || 0;
+
+      const now = new Date();
+      const day = String(now.getDate()).padStart(2, '0');
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const year = now.getFullYear();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const formattedTimestamp = `${day}/${month}/${year} ${hours}:${minutes}`;
+
+      walletData = {
+        ditarik: ditarikVal,
+        pending: pendingVal,
+        lastUpdated: formattedTimestamp
+      };
+
+      localStorage.setItem('blissful_wallet', JSON.stringify(walletData));
+      renderWalletData();
+      closeEditSaldoModal();
+      alert(`✅ Saldo Toko berhasil diperbarui!\n🕒 Terakhir diperbarui: ${formattedTimestamp}`);
+    }
+
+    let modalData = JSON.parse(localStorage.getItem('blissful_modal')) || [
+      { id: '1', owner: 'Rama', category: 'Modal Awal', amount: 1300000, date: '2026-11-01', note: 'Modal awal operasional & cetak 65%' },
+      { id: '2', owner: 'Rizqi', category: 'Modal Awal', amount: 700000, date: '2026-11-01', note: 'Modal awal operasional & cetak 35%' }
+    ];
+
+    let utangData = JSON.parse(localStorage.getItem('blissful_utang')) || [
+      { id: '1', jenis: 'Modal Bahan Banner Vendor', pemberi: 'Mitra Percetakan', nominal: 1500000, angsuran: '3 Bulan', dibayar: 500000, status: 'Belum Lunas' }
+    ];
+
+    function renderModalAndUtang() {
+      let totModal = 0, ramaModal = 0, rizqiModal = 0;
+      const modalTbody = document.getElementById('modalTableBody');
+      if (modalTbody) {
+        modalTbody.innerHTML = '';
+        modalData.forEach(m => {
+          totModal += m.amount;
+          if (m.owner === 'Rama') ramaModal += m.amount;
+          if (m.owner === 'Rizqi') rizqiModal += m.amount;
+
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-pink-50/50 transition';
+          tr.innerHTML = `
+            <td class="p-3 font-medium">${m.date}</td>
+            <td class="p-3 font-bold ${m.owner === 'Rama' ? 'text-indigo-700' : 'text-pink-600'}">${m.owner}</td>
+            <td class="p-3"><span class="px-2 py-0.5 text-[10px] rounded-full font-bold bg-purple-100 text-purple-700">${m.category}</span></td>
+            <td class="p-3 text-right font-bold text-emerald-700">Rp ${m.amount.toLocaleString('id-ID')}</td>
+            <td class="p-3 text-slate-600">${m.note || '-'}</td>
+            <td class="p-3 text-center">
+              <div class="flex items-center justify-center gap-2">
+                <button onclick="editModal('${m.id}')" class="text-amber-600 hover:text-amber-800 font-bold bg-amber-50 px-2 py-0.5 rounded border border-amber-200">Edit</button>
+                <button onclick="deleteModal('${m.id}')" class="text-rose-600 hover:text-rose-800 font-bold bg-rose-50 px-2 py-0.5 rounded border border-rose-200">Hapus</button>
+              </div>
+            </td>
+          `;
+          modalTbody.appendChild(tr);
+        });
+      }
+
+      if (document.getElementById('kpiTotalModal')) document.getElementById('kpiTotalModal').innerText = 'Rp ' + Math.round(totModal).toLocaleString('id-ID');
+      if (document.getElementById('kpiModalRama')) document.getElementById('kpiModalRama').innerText = 'Rp ' + Math.round(ramaModal).toLocaleString('id-ID');
+      if (document.getElementById('kpiModalRizqi')) document.getElementById('kpiModalRizqi').innerText = 'Rp ' + Math.round(rizqiModal).toLocaleString('id-ID');
+
+      let totPiutang = 0, totSudahDibayar = 0, totSisaHutang = 0;
+      const utangTbody = document.getElementById('utangTableBody');
+      if (utangTbody) {
+        utangTbody.innerHTML = '';
+        utangData.forEach(u => {
+          const sisa = Math.max(0, u.nominal - u.dibayar);
+          totPiutang += u.nominal;
+          totSudahDibayar += u.dibayar;
+          totSisaHutang += sisa;
+
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-pink-50/50 transition';
+          tr.innerHTML = `
+            <td class="p-3 font-bold text-slate-800">${u.jenis}</td>
+            <td class="p-3 text-purple-700 font-semibold">${u.pemberi}</td>
+            <td class="p-3 text-right font-bold">Rp ${u.nominal.toLocaleString('id-ID')}</td>
+            <td class="p-3 text-center font-semibold text-slate-600">${u.angsuran}</td>
+            <td class="p-3 text-right font-semibold text-emerald-600">Rp ${u.dibayar.toLocaleString('id-ID')}</td>
+            <td class="p-3 text-right font-extrabold text-amber-600">Rp ${sisa.toLocaleString('id-ID')}</td>
+            <td class="p-3 text-center"><span class="px-2.5 py-1 text-[10px] rounded-full font-bold ${u.status === 'Lunas' || sisa === 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${sisa === 0 ? 'Lunas' : u.status}</span></td>
+            <td class="p-3 text-center">
+              <div class="flex items-center justify-center gap-2">
+                <button onclick="editUtang('${u.id}')" class="text-amber-600 hover:text-amber-800 font-bold bg-amber-50 px-2 py-0.5 rounded border border-amber-200">Edit</button>
+                <button onclick="deleteUtang('${u.id}')" class="text-rose-600 hover:text-rose-800 font-bold bg-rose-50 px-2 py-0.5 rounded border border-rose-200">Hapus</button>
+              </div>
+            </td>
+          `;
+          utangTbody.appendChild(tr);
+        });
+      }
+
+      if (document.getElementById('headlineSisaHutang')) document.getElementById('headlineSisaHutang').innerText = 'Rp ' + Math.round(totSisaHutang).toLocaleString('id-ID');
+      if (document.getElementById('kpiTotalPiutang')) document.getElementById('kpiTotalPiutang').innerText = 'Rp ' + Math.round(totPiutang).toLocaleString('id-ID');
+      if (document.getElementById('kpiSudahDibayarPiutang')) document.getElementById('kpiSudahDibayarPiutang').innerText = 'Rp ' + Math.round(totSudahDibayar).toLocaleString('id-ID');
+
+      feather.replace();
+    }
+
+    const modalFormEl = document.getElementById('modalForm');
+    if (modalFormEl) {
+      modalFormEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('editingModalId').value;
+        const owner = document.getElementById('modalOwner').value;
+        const category = document.getElementById('modalCategory').value;
+        const amount = parseFloat(document.getElementById('modalAmount').value) || 0;
+        const date = document.getElementById('modalDate').value;
+        const note = document.getElementById('modalNote').value;
+
+        const mItem = { id: editId ? editId : Date.now().toString(), owner, category, amount, date, note };
+
+        if (editId) {
+          const idx = modalData.findIndex(m => m.id == editId);
+          if (idx >= 0) modalData[idx] = mItem;
+        } else {
+          modalData.unshift(mItem);
+        }
+
+        localStorage.setItem('blissful_modal', JSON.stringify(modalData));
+        resetModalForm();
+        renderModalAndUtang();
+        alert(editId ? '✅ Data Modal Berhasil Diperbarui!' : '✅ Setoran Modal Berhasil Disimpan!');
+      });
+    }
+
+    function editModal(id) {
+      const m = modalData.find(item => item.id == id);
+      if (!m) return;
+      switchPage('modal-utang');
+      switchSubModalUtang('modal');
+      document.getElementById('editingModalId').value = m.id;
+      document.getElementById('modalOwner').value = m.owner;
+      document.getElementById('modalCategory').value = m.category;
+      document.getElementById('modalAmount').value = m.amount;
+      document.getElementById('modalDate').value = m.date;
+      document.getElementById('modalNote').value = m.note || '';
+
+      document.getElementById('formModalTitle').innerHTML = `<i data-feather="edit-3" class="w-5 h-5 text-amber-500"></i> Edit Setoran Modal (${m.owner})`;
+      document.getElementById('submitModalBtn').innerHTML = `<i data-feather="save" class="w-5 h-5"></i> UPDATE SETORAN MODAL`;
+      document.getElementById('cancelEditModalBtn').classList.remove('hidden');
+      feather.replace();
+    }
+
+    function resetModalForm() {
+      if (!document.getElementById('modalForm')) return;
+      document.getElementById('editingModalId').value = '';
+      document.getElementById('modalAmount').value = '';
+      document.getElementById('modalNote').value = '';
+      document.getElementById('modalDate').valueAsDate = new Date();
+      document.getElementById('formModalTitle').innerHTML = `<i data-feather="plus-circle" class="w-5 h-5 text-pink-500"></i> Form Setor & Tambah Modal Toko`;
+      document.getElementById('submitModalBtn').innerHTML = `<i data-feather="check-circle" class="w-5 h-5"></i> SIMPAN SETORAN MODAL`;
+      document.getElementById('cancelEditModalBtn').classList.add('hidden');
+      feather.replace();
+    }
+
+    function deleteModal(id) {
+      if (confirm('Hapus record setoran modal ini?')) {
+        modalData = modalData.filter(m => m.id != id);
+        localStorage.setItem('blissful_modal', JSON.stringify(modalData));
+        renderModalAndUtang();
       }
     }
 
-    // Revisi 5: Fitur Export Excel Berdasarkan Periode
-    function exportDataToExcel() {
-      const startDate = document.getElementById('filterStartDate').value;
-      const endDate = document.getElementById('filterEndDate').value;
+    const utangFormEl = document.getElementById('utangForm');
+    if (utangFormEl) {
+      utangFormEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('editingUtangId').value;
+        const jenis = document.getElementById('utangJenis').value.trim();
+        const pemberi = document.getElementById('utangPemberi').value.trim();
+        const nominal = parseFloat(document.getElementById('utangNominal').value) || 0;
+        const angsuran = document.getElementById('utangAngsuran').value;
+        const dibayar = parseFloat(document.getElementById('utangDibayar').value) || 0;
+        const status = document.getElementById('utangStatus').value;
 
-      let filtered = transactions.filter(t => {
-        return (!startDate || t.date >= startDate) && (!endDate || t.date <= endDate);
+        const uItem = { id: editId ? editId : Date.now().toString(), jenis, pemberi, nominal, angsuran, dibayar, status };
+
+        if (editId) {
+          const idx = utangData.findIndex(u => u.id == editId);
+          if (idx >= 0) utangData[idx] = uItem;
+        } else {
+          utangData.unshift(uItem);
+        }
+
+        localStorage.setItem('blissful_utang', JSON.stringify(utangData));
+        resetUtangForm();
+        renderModalAndUtang();
+        alert(editId ? '✅ Record Utang Toko Berhasil Diperbarui!' : '✅ Catatan Utang Toko Berhasil Disimpan!');
       });
+    }
 
-      if (filtered.length === 0) {
-        alert('Tidak ada data transaksi pada periode tanggal tersebut untuk diexport.');
+    function editUtang(id) {
+      const u = utangData.find(item => item.id == id);
+      if (!u) return;
+      switchPage('modal-utang');
+      switchSubModalUtang('utang');
+      document.getElementById('editingUtangId').value = u.id;
+      document.getElementById('utangJenis').value = u.jenis;
+      document.getElementById('utangPemberi').value = u.pemberi;
+      document.getElementById('utangNominal').value = u.nominal;
+      document.getElementById('utangAngsuran').value = u.angsuran;
+      document.getElementById('utangDibayar').value = u.dibayar;
+      document.getElementById('utangStatus').value = u.status;
+
+      document.getElementById('formUtangTitle').innerHTML = `<i data-feather="edit-3" class="w-5 h-5 text-amber-500"></i> Edit Catatan Utang (${u.jenis})`;
+      document.getElementById('submitUtangBtn').innerHTML = `<i data-feather="save" class="w-5 h-5"></i> UPDATE UTANG TOKO`;
+      document.getElementById('cancelEditUtangBtn').classList.remove('hidden');
+      feather.replace();
+    }
+
+    function resetUtangForm() {
+      if (!document.getElementById('utangForm')) return;
+      document.getElementById('editingUtangId').value = '';
+      document.getElementById('utangJenis').value = '';
+      document.getElementById('utangPemberi').value = '';
+      document.getElementById('utangNominal').value = '';
+      document.getElementById('utangDibayar').value = '0';
+      document.getElementById('formUtangTitle').innerHTML = `<i data-feather="plus-circle" class="w-5 h-5 text-rose-500"></i> Form Tambah / Edit Catatan Utang Toko`;
+      document.getElementById('submitUtangBtn').innerHTML = `<i data-feather="check-circle" class="w-5 h-5"></i> SIMPAN RECORD UTANG TOKO`;
+      document.getElementById('cancelEditUtangBtn').classList.add('hidden');
+      feather.replace();
+    }
+
+    function deleteUtang(id) {
+      if (confirm('Hapus catatan utang ini dari database?')) {
+        utangData = utangData.filter(u => u.id != id);
+        localStorage.setItem('blissful_utang', JSON.stringify(utangData));
+        renderModalAndUtang();
+      }
+    }
+
+    function searchAndLoadOrderId() {
+      const inputEl = document.getElementById('searchOrderIdPos');
+      if (!inputEl) return;
+      const query = inputEl.value.trim().toLowerCase();
+      if (!query) {
+        alert('Masukkan Order ID yang ingin dicari.');
         return;
       }
+      const found = transactions.find(t => String(t.orderId || '').toLowerCase() === query)
+        || transactions.find(t => String(t.orderId || '').toLowerCase().includes(query));
 
-      let csv = 'Tanggal,Channel,Order ID,Nama Produk,Qty,Omzet (Rp),HPP Total (Rp),Laba Bersih (Rp),Status Order,Status Bayar,Catatan\n';
-      filtered.forEach(t => {
-        csv += `"${t.date}","${t.channel}","${t.id}","${t.productName}",${t.qty},${t.revenue},${t.hppTotal},${t.profit},"${t.orderStatus}","${t.paymentStatus || 'Lunas'}","${t.notes || ''}"\n`;
-      });
-
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.setAttribute('download', `Database_Transaksi_${startDate}_sd_${endDate}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      if (!found) {
+        alert('❌ Order ID tidak ditemukan di database transaksi.');
+        return;
+      }
+      editTx(found.id);
     }
 
-    // ================= 4. UTANG TOKO LOGIC (Revisi 6: Tombol Edit) =================
-    function renderDebts() {
-      const tbody = document.getElementById('debtTableBody');
-      tbody.innerHTML = '';
-      let remainingTotal = 0;
+    function openReceiptModal(id) {
+      const tx = transactions.find(t => String(t.id) === String(id));
+      if (!tx) {
+        alert('Data transaksi tidak ditemukan.');
+        return;
+      }
+      const area = document.getElementById('printableReceiptArea');
+      if (!area) return;
 
-      debts.forEach((d, index) => {
-        const remaining = d.amount - d.paid;
-        remainingTotal += Math.max(0, remaining);
+      area.innerHTML = `
+        <div class="text-center border-b border-purple-200 pb-2.5 mb-2">
+          <p class="font-extrabold text-sm text-[#8E6BB8]">BLISSFULSTUDIO</p>
+          <p class="text-[11px] text-slate-500">Bukti Pencatatan Transaksi Order</p>
+          <p class="text-[10px] text-slate-400 mt-0.5">Dicatat: ${tx.createdAt || '-'}</p>
+        </div>
+        <div class="flex justify-between"><span class="text-slate-500">Order ID:</span><span class="font-extrabold text-purple-800">${tx.orderId}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Tanggal Order:</span><span class="font-semibold">${tx.tgl}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Marketplace:</span><span class="font-semibold">${tx.mp}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Jenis Produk:</span><span class="font-semibold">${tx.jenis}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Status Order:</span><span class="font-bold">${tx.stOrd}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Status Bayar:</span><span class="font-semibold">${tx.stByr || '-'}</span></div>
+        <div class="border-t border-purple-200 pt-2 mt-2 flex justify-between text-xs">
+          <span class="font-bold text-slate-700">Saldo Riil / Penerimaan:</span>
+          <span class="font-extrabold text-emerald-700">Rp ${Number(tx.saldo || 0).toLocaleString('id-ID')}</span>
+        </div>
+        <div class="flex justify-between text-[11px]">
+          <span class="text-slate-500">Laba Bersih:</span>
+          <span class="font-bold text-slate-700">Rp ${Math.round(tx.laba || 0).toLocaleString('id-ID')}</span>
+        </div>
+      `;
 
-        const isLunas = d.status === 'Lunas' || remaining <= 0;
-        const badgeClass = isLunas ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800';
-
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50 transition-colors';
-        tr.innerHTML = `
-          <td class="p-3 font-semibold text-slate-700">${d.date}</td>
-          <td class="p-3 font-bold text-slate-800">${d.name}</td>
-          <td class="p-3 text-right">Rp ${d.amount.toLocaleString('id-ID')}</td>
-          <td class="p-3 text-right font-bold text-indigo-600">Rp ${d.paid.toLocaleString('id-ID')}</td>
-          <td class="p-3 text-right font-bold text-rose-600">Rp ${Math.max(0, remaining).toLocaleString('id-ID')}</td>
-          <td class="p-3 text-center">
-            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${badgeClass}">${isLunas ? 'Lunas' : 'Belum Lunas'}</span>
-          </td>
-          <!-- Revisi 6: Fitur Edit Disediakan -->
-          <td class="p-3 text-center">
-            <div class="flex items-center justify-center gap-1">
-              <button onclick="editDebt(${index})" class="p-1 text-indigo-600 hover:bg-indigo-50 rounded" title="Edit Utang">
-                <i data-feather="edit" class="w-3.5 h-3.5"></i>
-              </button>
-              <button onclick="deleteDebt(${index})" class="p-1 text-rose-600 hover:bg-rose-50 rounded" title="Hapus Utang">
-                <i data-feather="trash-2" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      document.getElementById('totalRemainingDebtText').innerText = `Rp ${remainingTotal.toLocaleString('id-ID')}`;
+      document.getElementById('receiptModal').classList.remove('hidden');
       feather.replace();
     }
 
-    function handleSaveDebt(e) {
-      e.preventDefault();
-      const editId = document.getElementById('debtEditId').value;
-      const name = document.getElementById('debtName').value.trim();
-      const date = document.getElementById('debtDate').value;
-      const amount = parseFloat(document.getElementById('debtAmount').value) || 0;
-      const paid = parseFloat(document.getElementById('debtPaid').value) || 0;
-      const status = document.getElementById('debtStatus').value;
-      const notes = document.getElementById('debtNotes').value.trim();
+    function closeReceiptModal() {
+      const modal = document.getElementById('receiptModal');
+      if (modal) modal.classList.add('hidden');
+    }
 
-      const remaining = amount - paid;
-
-      if (editId) {
-        const idx = debts.findIndex(d => d.id == editId);
-        if (idx !== -1) {
-          debts[idx] = { id: Number(editId), name, date, amount, paid, remaining, status, notes };
-        }
-      } else {
-        debts.push({ id: Date.now(), name, date, amount, paid, remaining, status, notes });
+    function printLastSavedTx() {
+      const btn = document.getElementById('printSavedTxBtn');
+      const targetId = (btn && btn.dataset.txId) || lastSavedTxId;
+      if (!targetId) {
+        alert('Simpan transaksi terlebih dahulu untuk mencetak bukti.');
+        return;
       }
-
-      saveData();
-      renderDebts();
-      calculateFinancialReport();
-      resetDebtForm();
+      openReceiptModal(targetId);
     }
 
-    function editDebt(index) {
-      const d = debts[index];
-      document.getElementById('debtEditId').value = d.id;
-      document.getElementById('debtName').value = d.name;
-      document.getElementById('debtDate').value = d.date;
-      document.getElementById('debtAmount').value = d.amount;
-      document.getElementById('debtPaid').value = d.paid;
-      document.getElementById('debtStatus').value = d.status;
-      document.getElementById('debtNotes').value = d.notes || '';
-    }
-
-    function deleteDebt(index) {
-      if (confirm(`Hapus record utang "${debts[index].name}"?`)) {
-        debts.splice(index, 1);
-        saveData();
-        renderDebts();
-        calculateFinancialReport();
-      }
-    }
-
-    function resetDebtForm() {
-      document.getElementById('formDebt').reset();
-      document.getElementById('debtEditId').value = '';
-      document.getElementById('debtDate').value = new Date().toISOString().split('T')[0];
-    }
-
-    // ================= 5. LAPORAN KEUANGAN & SAVING KAS (Revisi 7, 8, 9) =================
-    function calculateFinancialReport() {
-      const startDate = document.getElementById('repStartDate').value;
-      const endDate = document.getElementById('repEndDate').value;
-
-      document.getElementById('printPeriodeLabel').innerText = `Periode: ${startDate || 'Awal'} s/d ${endDate || 'Akhir'}`;
-
-      // 1. Filter Transaksi Penjualan Berdasarkan Periode
-      let filteredTx = transactions.filter(t => {
-        return (!startDate || t.date >= startDate) && (!endDate || t.date <= endDate);
-      });
-
-      let totalRevenue = 0;
-      let totalHpp = 0;
-
-      filteredTx.forEach(t => {
-        totalRevenue += t.revenue;
-        totalHpp += t.hppTotal;
-      });
-
-      const grossProfit = totalRevenue - totalHpp;
-
-      // 2. Revisi 7: Total Angsuran Piutang / Utang Otomatis Terkalkulasi
-      let filteredDebts = debts.filter(d => {
-        return (!startDate || d.date >= startDate) && (!endDate || d.date <= endDate);
-      });
-
-      let totalDebtPaid = 0;
-      filteredDebts.forEach(d => {
-        totalDebtPaid += d.paid;
-      });
-
-      // 3. Revisi 8: Fitur Saving Kas Otomatis Terkalkulasi dari Sisa Kas / Operasional
-      const savingKas = grossProfit > 0 ? Math.round(grossProfit * 0.10) : 0;
-
-      // Laba Bersih yang siap dibagikan setelah dikurangi Saving Kas
-      const shareableNetProfit = Math.max(0, grossProfit - savingKas);
-
-      const shareA = Math.round(shareableNetProfit * 0.65);
-      const shareB = Math.round(shareableNetProfit * 0.35);
-
-      // Render Text Display
-      document.getElementById('repTotalRevenue').innerText = `Rp ${totalRevenue.toLocaleString('id-ID')}`;
-      document.getElementById('repTotalHpp').innerText = `Rp ${totalHpp.toLocaleString('id-ID')}`;
-      document.getElementById('repGrossProfit').innerText = `Rp ${grossProfit.toLocaleString('id-ID')}`;
-      document.getElementById('repTotalDebtPaid').innerText = `Rp ${totalDebtPaid.toLocaleString('id-ID')}`;
-      document.getElementById('repSavingKas').innerText = `Rp ${savingKas.toLocaleString('id-ID')}`;
-      document.getElementById('repNetProfitShareable').innerText = `Rp ${shareableNetProfit.toLocaleString('id-ID')}`;
-      document.getElementById('repShareA').innerText = `Rp ${shareA.toLocaleString('id-ID')}`;
-      document.getElementById('repShareB').innerText = `Rp ${shareB.toLocaleString('id-ID')}`;
-
-      // Render Summary Table Body
-      const summaryBody = document.getElementById('reportSummaryTableBody');
-      summaryBody.innerHTML = `
-        <tr>
-          <td class="p-2.5 font-bold text-slate-800">Total Omzet Penjualan (Kotor)</td>
-          <td class="p-2.5 text-right font-bold text-indigo-600">Rp ${totalRevenue.toLocaleString('id-ID')}</td>
-          <td class="p-2.5 text-slate-500 text-[11px]">Akumulasi seluruh transaksi terfilter</td>
-        </tr>
-        <tr>
-          <td class="p-2.5 font-bold text-slate-800">Total Modal HPP & Packing</td>
-          <td class="p-2.5 text-right font-bold text-amber-600">Rp ${totalHpp.toLocaleString('id-ID')}</td>
-          <td class="p-2.5 text-slate-500 text-[11px]">Bahan baku & pembungkusan</td>
-        </tr>
-        <tr class="bg-slate-50">
-          <td class="p-2.5 font-bold text-slate-900">Laba Kotor Usaha</td>
-          <td class="p-2.5 text-right font-bold text-emerald-600">Rp ${grossProfit.toLocaleString('id-ID')}</td>
-          <td class="p-2.5 text-slate-500 text-[11px]">Omzet - HPP Total</td>
-        </tr>
-        <tr>
-          <td class="p-2.5 font-bold text-indigo-800">Total Angsuran Piutang / Utang Toko</td>
-          <td class="p-2.5 text-right font-bold text-indigo-700">Rp ${totalDebtPaid.toLocaleString('id-ID')}</td>
-          <td class="p-2.5 text-slate-500 text-[11px]">Otomatis ditarik dari record pembayaran utang</td>
-        </tr>
-        <tr class="bg-emerald-50/50">
-          <td class="p-2.5 font-bold text-emerald-900">Saving Kas Operasional Toko</td>
-          <td class="p-2.5 text-right font-bold text-emerald-700">Rp ${savingKas.toLocaleString('id-ID')}</td>
-          <td class="p-2.5 text-slate-500 text-[11px]">Otomatis disimpan untuk kebutuhan cadangan operasional</td>
-        </tr>
-        <tr class="bg-slate-100 font-bold">
-          <td class="p-2.5 text-slate-900">Laba Bersih Siap Bagi Hasil</td>
-          <td class="p-2.5 text-right text-slate-900">Rp ${shareableNetProfit.toLocaleString('id-ID')}</td>
-          <td class="p-2.5 text-slate-500 text-[11px]">Laba Kotor dikurangi Saving Kas</td>
-        </tr>
-        <tr>
-          <td class="p-2.5 font-semibold text-purple-800">Dividen Partner A (65%)</td>
-          <td class="p-2.5 text-right font-bold text-purple-700">Rp ${shareA.toLocaleString('id-ID')}</td>
-          <td class="p-2.5 text-purple-600 text-[11px]">Bagian keuntungan 65%</td>
-        </tr>
-        <tr>
-          <td class="p-2.5 font-semibold text-purple-800">Dividen Partner B (35%)</td>
-          <td class="p-2.5 text-right font-bold text-purple-700">Rp ${shareB.toLocaleString('id-ID')}</td>
-          <td class="p-2.5 text-purple-600 text-[11px]">Bagian keuntungan 35%</td>
-        </tr>
-      `;
-    }
-
-    // Revisi 9: Unduh Laporan PDF (Cetak / Download PDF)
-    function downloadFinancialPDF() {
+    function printReceiptContent() {
       window.print();
-    }
-
-    // ================= 6. ANALISA LOGIC (Revisi 10, 11, 12) =================
-    // Revisi 12: Chart Rekap Penjualan dengan Filter Periode Tanggal ke Tanggal
-    function renderSalesTrendChart() {
-      const startDate = document.getElementById('chartStartDate').value;
-      const endDate = document.getElementById('chartEndDate').value;
-
-      let filteredTx = transactions.filter(t => {
-        return (!startDate || t.date >= startDate) && (!endDate || t.date <= endDate);
-      });
-
-      // Grouping by Date
-      const salesMap = {};
-      filteredTx.forEach(t => {
-        if (!salesMap[t.date]) {
-          salesMap[t.date] = { revenue: 0, profit: 0 };
-        }
-        salesMap[t.date].revenue += t.revenue;
-        salesMap[t.date].profit += t.profit;
-      });
-
-      const sortedDates = Object.keys(salesMap).sort();
-      const revenueData = sortedDates.map(d => salesMap[d].revenue);
-      const profitData = sortedDates.map(d => salesMap[d].profit);
-
-      const ctx = document.getElementById('salesTrendChart').getContext('2d');
-
-      if (chartInstance) {
-        chartInstance.destroy();
-      }
-
-      chartInstance = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: sortedDates.length > 0 ? sortedDates : ['Tidak Ada Data'],
-          datasets: [
-            {
-              label: 'Omzet Penjualan (Rp)',
-              data: revenueData.length > 0 ? revenueData : [0],
-              borderColor: '#6366f1',
-              backgroundColor: 'rgba(99, 102, 241, 0.1)',
-              borderWidth: 2,
-              fill: true,
-              tension: 0.3
-            },
-            {
-              label: 'Laba Bersih (Rp)',
-              data: profitData.length > 0 ? profitData : [0],
-              borderColor: '#10b981',
-              backgroundColor: 'rgba(16, 185, 129, 0.1)',
-              borderWidth: 2,
-              fill: true,
-              tension: 0.3
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: {
-              position: 'top',
-              labels: {
-                font: { family: 'Plus Jakarta Sans', size: 12, weight: 'bold' }
-              }
-            }
-          },
-          scales: {
-            y: {
-              beginAtZero: true,
-              ticks: {
-                callback: function(value) {
-                  return 'Rp ' + value.toLocaleString('id-ID');
-                }
-              }
-            }
-          }
-        }
-      });
     }
   </script>
 </body>
