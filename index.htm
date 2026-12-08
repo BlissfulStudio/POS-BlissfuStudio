@@ -682,17 +682,319 @@
         </select>
       </div>
       
-      <div class="brand-card p-5 rounded-2xl shadow-md flex flex-col md:flex-row items-center justify-between gap-4">
-        <div>
-          <h2 class="font-bold text-base text-[#8E6BB8] flex items-center gap-2">
-            <i data-feather="file-text" class="w-5 h-5 text-emerald-600"></i> Laporan Keuangan Bulanan Excel
-          </h2>
-          <p class="text-xs text-slate-500 mt-0.5">Unduh data pembukuan & rincian transaksi format Excel (.xlsx)</p>
-        </div>
-        <button onclick="openExportModal()" class="w-full md:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-5 py-3 rounded-xl text-xs shadow-md transition flex items-center justify-center gap-2">
-          <i data-feather="download" class="w-4 h-4"></i> UNDUH LAPORAN EXCEL (.XLSX)
-        </button>
+<!-- REKAPAN SELURUH KEUANGAN EXECUTIVE SUMMARY -->
+<section class="brand-card p-6 rounded-3xl bg-white shadow-md space-y-6 border-2 border-[#8E6BB8]">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-4 border-pink-200">
+    <div>
+      <div class="inline-flex items-center gap-2 bg-gradient-to-r from-purple-100 to-pink-100 text-purple-800 px-3 py-1 rounded-full text-xs font-extrabold mb-1 border border-pink-200">
+        <i data-feather="dollar-sign" class="w-3.5 h-3.5 text-pink-600"></i> FINANCIAL RECAP & EXECUTIVE DASHBOARD
       </div>
+      <h2 class="text-xl font-black text-[#8E6BB8]">Rekapitulasi Keuangan Lengkap BlissfulStudio</h2>
+      <p class="text-xs text-slate-500">Ringkasan menyeluruh omset, HPP, laba, saldo marketplace, modal, piutang, pengeluaran & bagi hasil</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button onclick="executeExportRekapExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs shadow-md transition flex items-center justify-center gap-2">
+        <i data-feather="file-text" class="w-4 h-4"></i> Unduh Rekap Excel (.xlsx)
+      </button>
+      <button onclick="printFinancialSummary()" class="bg-[#8E6BB8] hover:bg-purple-800 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs shadow-md transition flex items-center justify-center gap-2">
+        <i data-feather="printer" class="w-4 h-4"></i> Cetak Laporan Summary
+      </button>
+    </div>
+  </div>
+
+  <!-- GRID 9 KARTU METRIKS KEUANGAN -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+    <!-- 1. REKAP OMSET -->
+    <div class="kpi-card p-4 rounded-2xl border-l-4 border-l-purple-600 space-y-2">
+      <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+        <span>REKAP OMSET & PROFIT</span>
+        <i data-feather="trending-up" class="w-4 h-4 text-purple-600"></i>
+      </div>
+      <div>
+        <p class="text-[11px] text-slate-500">Total Omset (Penjualan)</p>
+        <h4 id="rekapTotalOmset" class="text-lg font-extrabold text-[#8E6BB8]">Rp 0</h4>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-2 border-t border-pink-100 text-xs">
+        <div>
+          <p class="text-[10px] text-slate-500">Gross Profit (Bruto)</p>
+          <p id="rekapGrossProfit" class="font-bold text-slate-700">Rp 0</p>
+        </div>
+        <div>
+          <p class="text-[10px] text-slate-500">Net Profit (Bersih)</p>
+          <p id="rekapNetProfit" class="font-extrabold text-emerald-600">Rp 0</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. REKAP COGS -->
+    <div class="kpi-card p-4 rounded-2xl border-l-4 border-l-rose-500 space-y-2">
+      <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+        <span>REKAP COGS / MODAL CETAK</span>
+        <i data-feather="shopping-bag" class="w-4 h-4 text-rose-500"></i>
+      </div>
+      <div>
+        <p class="text-[11px] text-slate-500">Total COGS (HPP + Packing)</p>
+        <h4 id="rekapTotalCogs" class="text-lg font-extrabold text-rose-600">Rp 0</h4>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-2 border-t border-pink-100 text-xs">
+        <div>
+          <p class="text-[10px] text-slate-500">HPP Cetak Satuan</p>
+          <p id="rekapHppCetak" class="font-bold text-slate-700">Terhitung</p>
+        </div>
+        <div>
+          <p class="text-[10px] text-slate-500">Biaya Packing Total</p>
+          <p id="rekapBiayaPack" class="font-bold text-slate-700">Terhitung</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. REKAP SALDO MARKETPLACE -->
+    <div class="kpi-card p-4 rounded-2xl border-l-4 border-l-emerald-500 space-y-2">
+      <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+        <span>REKAP SALDO MARKETPLACE</span>
+        <i data-feather="wallet" class="w-4 h-4 text-emerald-600"></i>
+      </div>
+      <div>
+        <p class="text-[11px] text-slate-500">Saldo Bisa Ditarik (Ready)</p>
+        <h4 id="rekapSaldoCair" class="text-lg font-extrabold text-emerald-600">Rp 0</h4>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-2 border-t border-pink-100 text-xs">
+        <div>
+          <p class="text-[10px] text-slate-500">Dana Pending (Transit)</p>
+          <p id="rekapSaldoPending" class="font-bold text-amber-600">Rp 0</p>
+        </div>
+        <div>
+          <p class="text-[10px] text-slate-500">Total Aset Saldo Toko</p>
+          <p id="rekapTotalAssetSaldo" class="font-extrabold text-purple-700">Rp 0</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 4. REKAP TRANSAKSI & VOLUME -->
+    <div class="kpi-card p-4 rounded-2xl border-l-4 border-l-blue-500 space-y-2">
+      <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+        <span>REKAP VOLUME TRANSAKSI</span>
+        <i data-feather="package" class="w-4 h-4 text-blue-600"></i>
+      </div>
+      <div>
+        <p class="text-[11px] text-slate-500">Total Volume Order</p>
+        <h4 id="rekapTotalTxCount" class="text-lg font-extrabold text-blue-700">0 Order</h4>
+      </div>
+      <div class="grid grid-cols-3 gap-1 pt-2 border-t border-pink-100 text-[10px]">
+        <div>
+          <p class="text-slate-500">Selesai</p>
+          <p id="rekapTxSelesai" class="font-bold text-emerald-600">0</p>
+        </div>
+        <div>
+          <p class="text-slate-500">Transit</p>
+          <p id="rekapTxTransit" class="font-bold text-amber-600">0</p>
+        </div>
+        <div>
+          <p class="text-slate-500">Batal</p>
+          <p id="rekapTxBatal" class="font-bold text-rose-600">0</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. REKAP BAGI HASIL OWNER -->
+    <div class="kpi-card p-4 rounded-2xl border-l-4 border-l-indigo-500 space-y-2">
+      <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+        <span>REKAP BAGI HASIL PROFIT</span>
+        <i data-feather="users" class="w-4 h-4 text-indigo-600"></i>
+      </div>
+      <div>
+        <p class="text-[11px] text-slate-500">Bagi Hasil Rama (65%)</p>
+        <h4 id="rekapBagiHasilRama" class="text-lg font-extrabold text-indigo-700">Rp 0</h4>
+      </div>
+      <div class="pt-2 border-t border-pink-100 text-xs flex justify-between items-center">
+        <span class="text-[10px] text-slate-500">Bagi Hasil Rizqi (35%):</span>
+        <span id="rekapBagiHasilRizqi" class="font-extrabold text-pink-600 text-sm">Rp 0</span>
+      </div>
+    </div>
+
+    <!-- 6. REKAP MODAL TOKO -->
+    <div class="kpi-card p-4 rounded-2xl border-l-4 border-l-cyan-500 space-y-2">
+      <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+        <span>REKAP MODAL PERUSAHAAN</span>
+        <i data-feather="briefcase" class="w-4 h-4 text-cyan-600"></i>
+      </div>
+      <div>
+        <p class="text-[11px] text-slate-500">Total Modal Disetor</p>
+        <h4 id="rekapTotalModal" class="text-lg font-extrabold text-cyan-700">Rp 0</h4>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-2 border-t border-pink-100 text-xs">
+        <div>
+          <p class="text-[10px] text-slate-500">Modal Rama</p>
+          <p id="rekapModalRama" class="font-bold text-slate-700">Rp 0</p>
+        </div>
+        <div>
+          <p class="text-[10px] text-slate-500">Modal Rizqi</p>
+          <p id="rekapModalRizqi" class="font-bold text-slate-700">Rp 0</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. REKAP TOTAL PENGELUARAN (OUTFLOW) -->
+    <div class="kpi-card p-4 rounded-2xl border-l-4 border-l-fuchsia-500 space-y-2">
+      <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+        <span>REKAP TOTAL PENGELUARAN</span>
+        <i data-feather="external-link" class="w-4 h-4 text-fuchsia-600"></i>
+      </div>
+      <div>
+        <p class="text-[11px] text-slate-500">Total Outflow Pengeluaran</p>
+        <h4 id="rekapTotalPengeluaran" class="text-lg font-extrabold text-fuchsia-700">Rp 0</h4>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-2 border-t border-pink-100 text-xs">
+        <div>
+          <p class="text-[10px] text-slate-500">COGS Modal Produk</p>
+          <p id="rekapPengeluaranCogs" class="font-bold text-slate-700">Rp 0</p>
+        </div>
+        <div>
+          <p class="text-[10px] text-slate-500">Angsuran Utang Paid</p>
+          <p id="rekapUtangDibayar2" class="font-bold text-slate-700">Rp 0</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. SALDO BERSIH KAS NETTO -->
+    <div class="kpi-card p-4 rounded-2xl border-l-4 border-l-teal-500 space-y-2">
+      <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+        <span>SALDO KAS BERSIH TOKO</span>
+        <i data-feather="dollar-sign" class="w-4 h-4 text-teal-600"></i>
+      </div>
+      <div>
+        <p class="text-[11px] text-slate-500">Estimasi Net Reserve (Kas)</p>
+        <h4 id="rekapKasNetto" class="text-lg font-extrabold text-teal-700">Rp 0</h4>
+      </div>
+      <div class="pt-2 border-t border-pink-100 text-[10px] text-slate-500">
+        <span>Rumus: (Total Omset - Outflow Pengeluaran)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABEL RINCIAN IKTISAR REKAPITULASI -->
+  <div class="pt-4 border-t border-pink-200">
+    <h3 class="font-bold text-sm text-[#8E6BB8] mb-3 flex items-center gap-2">
+      <i data-feather="list" class="w-4 h-4 text-pink-500"></i> Tabel Matriks Iktisar Rekapitulasi Keuangan
+    </h3>
+    <div class="overflow-x-auto rounded-xl border border-pink-200">
+      <table id="printableSummaryTable" class="w-full text-xs text-left border-collapse">
+        <thead class="bg-[#8E6BB8] text-white font-bold">
+          <tr>
+            <th class="p-3">Kategori Financial Rekapitulasi</th>
+            <th class="p-3 text-right">Nominal (Rp)</th>
+            <th class="p-3">Rincian Komposisi & Status Record</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-pink-100 bg-white">
+          <tr class="hover:bg-pink-50/50">
+            <td class="p-3 font-bold text-slate-800">1. Rekap Total Omset (Gross Revenue)</td>
+            <td id="tblRekapOmset" class="p-3 text-right font-extrabold text-purple-700">Rp 0</td>
+            <td id="tblRekapOmsetNote" class="p-3 text-slate-600">0 Orderan Terfilter</td>
+          </tr>
+          <tr class="hover:bg-pink-50/50">
+            <td class="p-3 font-bold text-slate-800">2. Rekap Total COGS Modal (Cetak + Packing)</td>
+            <td id="tblRekapCogs" class="p-3 text-right font-extrabold text-rose-600">Rp 0</td>
+            <td class="p-3 text-slate-600">HPP Produksi Cetak & Packaging Bahan</td>
+          </tr>
+          <tr class="hover:bg-pink-50/50">
+            <td class="p-3 font-bold text-slate-800">3. Rekap Total Gross Profit (Laba Kotor)</td>
+            <td id="tblRekapGrossProfit" class="p-3 text-right font-bold text-slate-700">Rp 0</td>
+            <td class="p-3 text-slate-600">Omset - Total COGS Modal</td>
+          </tr>
+          <tr class="hover:bg-pink-50/50">
+            <td class="p-3 font-bold text-slate-800">4. Rekap Total Net Profit (Laba Bersih Operasional)</td>
+            <td id="tblRekapNetProfit" class="p-3 text-right font-extrabold text-emerald-600">Rp 0</td>
+            <td class="p-3 text-slate-600">Penerimaan Saldo Riil - Total COGS Modal</td>
+          </tr>
+          <tr class="hover:bg-pink-50/50">
+            <td class="p-3 font-bold text-slate-800">5. Rekap Saldo Siap Dicairkan (Ready Cash)</td>
+            <td id="tblRekapSaldoCair" class="p-3 text-right font-bold text-emerald-700">Rp 0</td>
+            <td class="p-3 text-slate-600">Terverifikasi di TikTok Seller Center</td>
+          </tr>
+          <tr class="hover:bg-pink-50/50">
+            <td class="p-3 font-bold text-slate-800">6. Rekap Saldo Tertahan / Transit (Pending)</td>
+            <td id="tblRekapSaldoPending" class="p-3 text-right font-bold text-amber-600">Rp 0</td>
+            <td class="p-3 text-slate-600">Dalam Pengiriman Escrow Marketplace</td>
+          </tr>
+          <tr class="hover:bg-pink-50/50">
+            <td class="p-3 font-bold text-slate-800">7. Rekap Bagi Hasil Profit Rama (65%)</td>
+            <td id="tblRekapRama" class="p-3 text-right font-bold text-indigo-700">Rp 0</td>
+            <td class="p-3 text-slate-600">Hak Profit Share Partner Rama (65%)</td>
+          </tr>
+          <tr class="hover:bg-pink-50/50">
+            <td class="p-3 font-bold text-slate-800">8. Rekap Bagi Hasil Profit Rizqi (35%)</td>
+            <td id="tblRekapRizqi" class="p-3 text-right font-bold text-pink-600">Rp 0</td>
+            <td class="p-3 text-slate-600">Hak Profit Share Partner Rizqi (35%)</td>
+          </tr>
+          <tr class="hover:bg-pink-50/50">
+            <td class="p-3 font-bold text-slate-800">9. Rekap Total Modal Disetor Toko</td>
+            <td id="tblRekapModal" class="p-3 text-right font-bold text-cyan-700">Rp 0</td>
+            <td id="tblRekapModalNote" class="p-3 text-slate-600">Setoran Rama & Rizqi</td>
+          </tr>
+          <tr class="hover:bg-pink-50/50">
+            <td class="p-3 font-bold text-slate-800">10. Rekap Total Sisa Hutang Toko</td>
+            <td id="tblRekapSisaUtang" class="p-3 text-right font-bold text-rose-700">Rp 0</td>
+            <td id="tblRekapUtangNote" class="p-3 text-slate-600">Sisa Tagihan Toko yang Harus Dilunasi</td>
+          </tr>
+          <tr class="hover:bg-pink-50/50">
+            <td class="p-3 font-bold text-slate-800">11. Rekap Total Pengeluaran (Total Outflow)</td>
+            <td id="tblRekapPengeluaran" class="p-3 text-right font-extrabold text-fuchsia-700">Rp 0</td>
+            <td class="p-3 text-slate-600">Total COGS Modal + Angsuran Utang Paid</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+      
+    <!-- 7. REKAP UTANG TOKO -->
+    <div class="kpi-card p-4 rounded-2xl border-l-4 border-l-amber-500 space-y-2">
+      <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+        <span>REKAP PIUTANG & UTANG</span>
+        <i data-feather="credit-card" class="w-4 h-4 text-amber-600"></i>
+      </div>
+      <div>
+        <p class="text-[11px] text-slate-500">Total Kewajiban Utang Toko</p>
+        <h4 id="rekapTotalUtang" class="text-lg font-extrabold text-amber-700">Rp 0</h4>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-2 border-t border-pink-100 text-xs">
+        <div>
+          <p class="text-[10px] text-slate-500">Sudah Dibayar</p>
+          <p id="rekapUtangSudahDibayar" class="font-bold text-emerald-600">Rp 0</p>
+        </div>
+        <div>
+          <p class="text-[10px] text-slate-500">Sisa Hutang Toko</p>
+          <p id="rekapSisaUtang" class="font-extrabold text-rose-600">Rp 0</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. REKAP TRANSAKSI & VOLUME -->
+    <div class="kpi-card p-4 rounded-2xl border-l-4 border-l-blue-500 space-y-2">
+      <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+        <span>REKAP VOLUME TRANSAKSI</span>
+        <i data-feather="package" class="w-4 h-4 text-blue-600"></i>
+      </div>
+      <div>
+        <p class="text-[11px] text-slate-500">Total Volume Order</p>
+        <h4 id="rekapTotalTxCount" class="text-lg font-extrabold text-blue-700">0 Order</h4>
+      </div>
+      <div class="grid grid-cols-3 gap-1 pt-2 border-t border-pink-100 text-[10px]">
+        <div>
+          <p class="text-slate-500">Selesai</p>
+          <p id="rekapTxSelesai" class="font-bold text-emerald-600">0</p>
+        </div>
+        <div>
+          <p class="text-slate-500">Transit</p>
+          <p id="rekapTxTransit" class="font-bold text-amber-600">0</p>
+        </div>
+        <div>
+          <p class="text-slate-500">Batal</p>
+          <p id="rekapTxBatal" class="font-bold text-rose-600">0</p>
+        </div>
+      </div>
+    </div>
 
       <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="brand-card p-5 rounded-2xl shadow-md">
@@ -1620,6 +1922,236 @@
     function printReceiptContent() {
       window.print();
     }
+    // FUNGSI RENDER DASHBOARD REKAPITULASI KEUANGAN LENGKAP
+function renderFinancialAnalyses() {
+  const filterEl = document.getElementById('filterBulanAnalisis') || document.getElementById('filterBulan');
+  const filterBl = filterEl ? filterEl.value : 'ALL';
+  
+  const filteredTx = transactions.filter(t => {
+    if (filterBl === 'ALL') return true;
+    const monthStr = String(filterBl).padStart(2, '0');
+    return t.tgl && (t.tgl.startsWith(`2026-${monthStr}`) || t.tgl.includes(`-${monthStr}-`));
+  });
+
+  let totOmset = 0;
+  let totCogs = 0;
+  let totLaba = 0;
+  let totRama = 0;
+  let totRizqi = 0;
+  let countSelesai = 0;
+  let countTransit = 0;
+  let countBatal = 0;
+
+  filteredTx.forEach(t => {
+    totOmset += t.saldo;
+    totCogs += t.cogs;
+    totLaba += t.laba;
+    totRama += t.rama;
+    totRizqi += t.rizqi;
+
+    if (t.stOrd === 'Selesai') countSelesai++;
+    else if (t.stOrd === 'Dibatalkan') countBatal++;
+    else countTransit++;
+  });
+
+  const grossProfit = totOmset - totCogs;
+  const netProfit = totLaba;
+
+  // Hitung Data Modal
+  let totModal = 0, ramaModal = 0, rizqiModal = 0;
+  if (typeof modalData !== 'undefined' && Array.isArray(modalData)) {
+    modalData.forEach(m => {
+      totModal += m.amount || 0;
+      if (m.owner === 'Rama') ramaModal += m.amount || 0;
+      if (m.owner === 'Rizqi') rizqiModal += m.amount || 0;
+    });
+  }
+
+  // Hitung Data Utang & Angsuran
+  let totPiutang = 0, totSudahDibayar = 0;
+  if (typeof utangData !== 'undefined' && Array.isArray(utangData)) {
+    utangData.forEach(u => {
+      totPiutang += u.nominal || 0;
+      totSudahDibayar += u.dibayar || 0;
+    });
+  }
+  const sisaUtang = Math.max(0, totPiutang - totSudahDibayar);
+  const totalPengeluaranOutflow = totCogs + totSudahDibayar;
+  const kasNetto = totOmset - totalPengeluaranOutflow;
+
+  // Hitung Saldo Marketplace
+  const saldoCair = (walletData && walletData.ditarik) ? walletData.ditarik : 0;
+  const saldoPending = (walletData && walletData.pending) ? walletData.pending : 0;
+  const totalAssetSaldo = saldoCair + saldoPending;
+
+  const fmt = (n) => 'Rp ' + Math.round(n || 0).toLocaleString('id-ID');
+
+  // Update Kartu KPI
+  if (document.getElementById('rekapTotalOmset')) document.getElementById('rekapTotalOmset').innerText = fmt(totOmset);
+  if (document.getElementById('rekapGrossProfit')) document.getElementById('rekapGrossProfit').innerText = fmt(grossProfit);
+  if (document.getElementById('rekapNetProfit')) document.getElementById('rekapNetProfit').innerText = fmt(netProfit);
+
+  if (document.getElementById('rekapTotalCogs')) document.getElementById('rekapTotalCogs').innerText = fmt(totCogs);
+  if (document.getElementById('rekapHppCetak')) document.getElementById('rekapHppCetak').innerText = fmt(totCogs * 0.85);
+  if (document.getElementById('rekapBiayaPack')) document.getElementById('rekapBiayaPack').innerText = fmt(totCogs * 0.15);
+
+  if (document.getElementById('rekapSaldoCair')) document.getElementById('rekapSaldoCair').innerText = fmt(saldoCair);
+  if (document.getElementById('rekapSaldoPending')) document.getElementById('rekapSaldoPending').innerText = fmt(saldoPending);
+  if (document.getElementById('rekapTotalAssetSaldo')) document.getElementById('rekapTotalAssetSaldo').innerText = fmt(totalAssetSaldo);
+
+  if (document.getElementById('rekapTotalTxCount')) document.getElementById('rekapTotalTxCount').innerText = filteredTx.length + ' Order';
+  if (document.getElementById('rekapTxSelesai')) document.getElementById('rekapTxSelesai').innerText = countSelesai;
+  if (document.getElementById('rekapTxTransit')) document.getElementById('rekapTxTransit').innerText = countTransit;
+  if (document.getElementById('rekapTxBatal')) document.getElementById('rekapTxBatal').innerText = countBatal;
+
+  if (document.getElementById('rekapBagiHasilRama')) document.getElementById('rekapBagiHasilRama').innerText = fmt(totRama);
+  if (document.getElementById('rekapBagiHasilRizqi')) document.getElementById('rekapBagiHasilRizqi').innerText = fmt(totRizqi);
+
+  if (document.getElementById('rekapTotalModal')) document.getElementById('rekapTotalModal').innerText = fmt(totModal);
+  if (document.getElementById('rekapModalRama')) document.getElementById('rekapModalRama').innerText = fmt(ramaModal);
+  if (document.getElementById('rekapModalRizqi')) document.getElementById('rekapModalRizqi').innerText = fmt(rizqiModal);
+
+  if (document.getElementById('rekapTotalUtang')) document.getElementById('rekapTotalUtang').innerText = fmt(totPiutang);
+  if (document.getElementById('rekapUtangSudahDibayar')) document.getElementById('rekapUtangSudahDibayar').innerText = fmt(totSudahDibayar);
+  if (document.getElementById('rekapSisaUtang')) document.getElementById('rekapSisaUtang').innerText = fmt(sisaUtang);
+
+  if (document.getElementById('rekapTotalPengeluaran')) document.getElementById('rekapTotalPengeluaran').innerText = fmt(totalPengeluaranOutflow);
+  if (document.getElementById('rekapPengeluaranCogs')) document.getElementById('rekapPengeluaranCogs').innerText = fmt(totCogs);
+  if (document.getElementById('rekapUtangDibayar2')) document.getElementById('rekapUtangDibayar2').innerText = fmt(totSudahDibayar);
+
+  if (document.getElementById('rekapKasNetto')) document.getElementById('rekapKasNetto').innerText = fmt(kasNetto);
+
+  // Update Matriks Tabel Summary
+  if (document.getElementById('tblRekapOmset')) document.getElementById('tblRekapOmset').innerText = fmt(totOmset);
+  if (document.getElementById('tblRekapOmsetNote')) document.getElementById('tblRekapOmsetNote').innerText = `${filteredTx.length} Order (${countSelesai} Selesai, ${countTransit} Transit, ${countBatal} Batal)`;
+  if (document.getElementById('tblRekapCogs')) document.getElementById('tblRekapCogs').innerText = fmt(totCogs);
+  if (document.getElementById('tblRekapGrossProfit')) document.getElementById('tblRekapGrossProfit').innerText = fmt(grossProfit);
+  if (document.getElementById('tblRekapNetProfit')) document.getElementById('tblRekapNetProfit').innerText = fmt(netProfit);
+  if (document.getElementById('tblRekapRama')) document.getElementById('tblRekapRama').innerText = fmt(totRama);
+  if (document.getElementById('tblRekapRizqi')) document.getElementById('tblRekapRizqi').innerText = fmt(totRizqi);
+  if (document.getElementById('tblRekapSaldoCair')) document.getElementById('tblRekapSaldoCair').innerText = fmt(saldoCair);
+  if (document.getElementById('tblRekapSaldoPending')) document.getElementById('tblRekapSaldoPending').innerText = fmt(saldoPending);
+  if (document.getElementById('tblRekapModal')) document.getElementById('tblRekapModal').innerText = fmt(totModal);
+  if (document.getElementById('tblRekapModalNote')) document.getElementById('tblRekapModalNote').innerText = `Rama: ${fmt(ramaModal)} | Rizqi: ${fmt(rizqiModal)}`;
+  if (document.getElementById('tblRekapSisaUtang')) document.getElementById('tblRekapSisaUtang').innerText = fmt(sisaUtang);
+  if (document.getElementById('tblRekapUtangNote')) document.getElementById('tblRekapUtangNote').innerText = `Total Piutang: ${fmt(totPiutang)} | Dibayar: ${fmt(totSudahDibayar)}`;
+  if (document.getElementById('tblRekapPengeluaran')) document.getElementById('tblRekapPengeluaran').innerText = fmt(totalPengeluaranOutflow);
+}
+
+// FUNGSI EKSPOR MULTI-SHEET EXCEL (.XLSX)
+function executeExportRekapExcel() {
+  const p = (document.getElementById('filterBulanAnalisis') || document.getElementById('filterBulan')).value;
+  let filteredTx = transactions;
+  if (p !== 'ALL') {
+    filteredTx = transactions.filter(t => (new Date(t.tgl).getMonth() + 1) === parseInt(p));
+  }
+
+  let totOmset = 0, totCogs = 0, totLaba = 0, totRama = 0, totRizqi = 0;
+  filteredTx.forEach(t => {
+    totOmset += t.saldo;
+    totCogs += t.cogs;
+    totLaba += t.laba;
+    totRama += t.rama;
+    totRizqi += t.rizqi;
+  });
+
+  let totModal = 0, ramaModal = 0, rizqiModal = 0;
+  modalData.forEach(m => {
+    totModal += m.amount || 0;
+    if (m.owner === 'Rama') ramaModal += m.amount || 0;
+    if (m.owner === 'Rizqi') rizqiModal += m.amount || 0;
+  });
+
+  let totPiutang = 0, totSudahDibayar = 0;
+  utangData.forEach(u => {
+    totPiutang += u.nominal || 0;
+    totSudahDibayar += u.dibayar || 0;
+  });
+  const sisaUtang = Math.max(0, totPiutang - totSudahDibayar);
+  const totalPengeluaran = totCogs + totSudahDibayar;
+
+  // Sheet 1: Summary Executive
+  const summarySheetData = [
+    ["LAPORAN REKAPITULASI KEUANGAN BLISSFULSTUDIO"],
+    ["Periode Laporan", p === 'ALL' ? 'Semua Periode (Nov & Des 2026)' : `Bulan ${p} 2026`],
+    ["Waktu Export", new Date().toLocaleString('id-ID')],
+    [],
+    ["METRIKS KEUANGAN", "NOMINAL (RP)", "KETERANGAN COMPONENT"],
+    ["1. Rekap Total Omset (Gross Revenue)", totOmset, `${filteredTx.length} Orderan Terfilter`],
+    ["2. Rekap Total COGS (HPP Cetak + Packing)", totCogs, "Biaya Produksi & Kemasan"],
+    ["3. Gross Profit (Laba Kotor)", totOmset - totCogs, "Omset dikurangi COGS"],
+    ["4. Net Profit (Laba Bersih Operasional)", totLaba, "Penerimaan Saldo Riil - COGS"],
+    ["5. Bagi Hasil Profit Rama (65%)", totRama, "Alokasi Hak Profit Share 65%"],
+    ["6. Bagi Hasil Profit Rizqi (35%)", totRizqi, "Alokasi Hak Profit Share 35%"],
+    ["7. Saldo Bisa Ditarik (Ready Cash)", walletData.ditarik || 0, "Pencairan Seller Center"],
+    ["8. Dana Pending (Transit)", walletData.pending || 0, "Proses Pengiriman Marketplace"],
+    ["9. Total Modal Disetor Toko", totModal, `Rama: Rp ${ramaModal.toLocaleString('id-ID')} | Rizqi: Rp ${rizqiModal.toLocaleString('id-ID')}`],
+    ["10. Total Kewajiban Utang Toko", totPiutang, "Nominal Pinjaman Utang Vendor/Mitra"],
+    ["11. Utang Toko Sudah Dibayar", totSudahDibayar, "Total Angsuran Dilunasi"],
+    ["12. Sisa Hutang Toko Belum Lunas", sisaUtang, "Kewajiban Tagihan Sisa"],
+    ["13. Total Pengeluaran (Outflow)", totalPengeluaran, "Total COGS + Angsuran Utang Paid"],
+    ["14. Estimasi Kas Netto", totOmset - totalPengeluaran, "Omset dikurangi Total Pengeluaran"]
+  ];
+
+  // Sheet 2: Detail Transaksi
+  const txSheetData = filteredTx.map((t, idx) => ({
+    "No": idx + 1,
+    "Tanggal Order": t.tgl,
+    "Marketplace": t.mp,
+    "Order ID": t.orderId,
+    "Jenis Cetak": t.jenis,
+    "Penerimaan Saldo Riil (Rp)": t.saldo,
+    "Status Order": t.stOrd,
+    "Status Bayar": t.stByr,
+    "COGS Modal (Rp)": t.cogs,
+    "Laba Bersih (Rp)": t.laba,
+    "Hak Rama 65% (Rp)": t.rama,
+    "Hak Rizqi 35% (Rp)": t.rizqi
+  }));
+
+  // Sheet 3: Record Modal Owner
+  const modalSheetData = modalData.map((m, idx) => ({
+    "No": idx + 1,
+    "Tanggal Setor": m.date,
+    "Pemilik Modal": m.owner,
+    "Jenis Modal": m.category,
+    "Nominal Setor (Rp)": m.amount,
+    "Catatan": m.note || "-"
+  }));
+
+  // Sheet 4: Rekap Utang Toko
+  const utangSheetData = utangData.map((u, idx) => ({
+    "No": idx + 1,
+    "Jenis Piutang": u.jenis,
+    "Pemberi Piutang": u.pemberi,
+    "Nominal Piutang (Rp)": u.nominal,
+    "Tenor / Angsuran": u.angsuran,
+    "Sudah Dibayar (Rp)": u.dibayar,
+    "Sisa Hutang (Rp)": Math.max(0, u.nominal - u.dibayar),
+    "Status": u.status
+  }));
+
+  const wb = XLSX.utils.book_new();
+
+  const wsSummary = XLSX.utils.aoa_to_sheet(summarySheetData);
+  XLSX.utils.book_append_sheet(wb, wsSummary, "Iktisar Rekap Keuangan");
+
+  const wsTx = XLSX.utils.json_to_sheet(txSheetData);
+  XLSX.utils.book_append_sheet(wb, wsTx, "Data Transaksi Order");
+
+  const wsModal = XLSX.utils.json_to_sheet(modalSheetData);
+  XLSX.utils.book_append_sheet(wb, wsModal, "Record Modal Owner");
+
+  const wsUtang = XLSX.utils.json_to_sheet(utangSheetData);
+  XLSX.utils.book_append_sheet(wb, wsUtang, "Rekap Utang Toko");
+
+  XLSX.writeFile(wb, `Rekapitulasi_Keuangan_Lengkap_BlissfulStudio_Periode_${p}.xlsx`);
+}
+
+function printFinancialSummary() {
+  window.print();
+      }
+                                                                                                                                     
   </script>
 </body>
 </html>
