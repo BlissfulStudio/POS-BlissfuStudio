@@ -1191,25 +1191,15 @@ if (!transactions || !Array.isArray(transactions) || transactions.length === 0) 
     let lastSavedTxId = null;
 
     document.addEventListener('DOMContentLoaded', () => {
-      feather.replace();
-      if(document.getElementById('tglOrder')) document.getElementById('tglOrder').valueAsDate = new Date();
-      if(document.getElementById('modalDate')) document.getElementById('modalDate').valueAsDate = new Date();
-      renderCatalogDropdown();
-      renderWalletData();
-      renderModalAndUtang();
-      renderApp();
-      document.addEventListener('DOMContentLoaded', () => {
   feather.replace();
-  if(document.getElementById('tglOrder')) document.getElementById('tglOrder').valueDate = new Date();
-  if(document.getElementById('modalDate')) document.getElementById('modalDate').valueDate = new Date();
+  if (document.getElementById('tglOrder')) document.getElementById('tglOrder').valueDate = new Date();
+  if (document.getElementById('modalDate')) document.getElementById('modalDate').valueDate = new Date();
   renderCatalogDropdown();
   renderWalletData();
   renderModalAndUtang();
   renderApp();
-  renderFinancialAnalyses(); // <-- TAMBAHKAN BARIS INI
+  if (typeof renderFinancialAnalyses === 'function') renderFinancialAnalyses();
 });
-      
-    });
 
     function syncAndRenderApp(val) {
       if (document.getElementById('filterBulan')) document.getElementById('filterBulan').value = val;
