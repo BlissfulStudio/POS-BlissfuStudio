@@ -806,21 +806,27 @@
       </div>
     </div>
 
-    <!-- 5. REKAP BAGI HASIL OWNER -->
-    <div class="kpi-card p-4 rounded-2xl border-l-4 border-l-indigo-500 space-y-2">
-      <div class="flex items-center justify-between text-xs font-bold text-slate-500">
-        <span>REKAP BAGI HASIL PROFIT</span>
-        <i data-feather="users" class="w-4 h-4 text-indigo-600"></i>
-      </div>
-      <div>
-        <p class="text-[11px] text-slate-500">Bagi Hasil Rama (65%)</p>
-        <h4 id="rekapBagiHasilRama" class="text-lg font-extrabold text-indigo-700">Rp 0</h4>
-      </div>
-      <div class="pt-2 border-t border-pink-100 text-xs flex justify-between items-center">
-        <span class="text-[10px] text-slate-500">Bagi Hasil Rizqi (35%):</span>
-        <span id="rekapBagiHasilRizqi" class="font-extrabold text-pink-600 text-sm">Rp 0</span>
-      </div>
-    </div>
+            <!-- 5. REKAP BAGI HASIL PROFIT -->
+        <div class="kpi-card p-4 rounded-2xl border-l-4 border-l-purple-500 space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+            <span>REKAP BAGI HASIL PROFIT</span>
+            <i data-feather="users" class="w-4 h-4 text-purple-600"></i>
+          </div>
+          <div>
+            <p class="text-[11px] text-slate-500">Total Bagi Hasil Profit</p>
+            <h4 id="rekapTotalProfitBagiHasil" class="text-lg font-extrabold text-purple-700">Rp 0</h4>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-pink-100 text-xs">
+            <div>
+              <p class="text-[10px] text-slate-500">Bagi Hasil Rama (65%)</p>
+              <p id="rekapBagiHasilRama" class="font-bold text-slate-700">Rp 0</p>
+            </div>
+            <div>
+              <p class="text-[10px] text-slate-500">Bagi Hasil Rizqi (35%)</p>
+              <p id="rekapBagiHasilRizqi" class="font-bold text-slate-700">Rp 0</p>
+            </div>
+          </div>
+        </div>
 
     <!-- 6. REKAP MODAL TOKO -->
     <div class="kpi-card p-4 rounded-2xl border-l-4 border-l-cyan-500 space-y-2">
@@ -2022,6 +2028,7 @@ function renderFinancialAnalyses() {
   if (document.getElementById('rekapTxTransit')) document.getElementById('rekapTxTransit').innerText = countTransit;
   if (document.getElementById('rekapTxBatal')) document.getElementById('rekapTxBatal').innerText = countBatal;
 
+  if (document.getElementById('rekapTotalProfitBagiHasil')) document.getElementById('rekapTotalProfitBagiHasil').innerText = fmt(totLaba);
   if (document.getElementById('rekapBagiHasilRama')) document.getElementById('rekapBagiHasilRama').innerText = fmt(totRama);
   if (document.getElementById('rekapBagiHasilRizqi')) document.getElementById('rekapBagiHasilRizqi').innerText = fmt(totRizqi);
 
