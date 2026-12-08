@@ -1322,6 +1322,11 @@ if (!transactions || !Array.isArray(transactions) || transactions.length === 0) 
       }
       renderApp();
       alert(editId ? '✅ Transaksi Berhasil Diperbarui!' : '✅ Transaksi Baru Berhasil Disimpan!');
+      renderApp();
+if (typeof renderFinancialAnalyses === 'function') {
+  renderFinancialAnalyses();
+}
+      
     });
 
     function editTx(id) {
@@ -1422,6 +1427,10 @@ if (!transactions || !Array.isArray(transactions) || transactions.length === 0) 
         transactions = transactions.filter(t => t.id != id);
         localStorage.setItem('blissful_tx', JSON.stringify(transactions));
         renderApp();
+        renderApp();
+if (typeof renderFinancialAnalyses === 'function') {
+  renderFinancialAnalyses();
+}
       }
     }
 
@@ -1452,6 +1461,11 @@ if (!transactions || !Array.isArray(transactions) || transactions.length === 0) 
           String(t.tgl || '').toLowerCase().includes(searchQuery) ||
           String(t.stOrd || '').toLowerCase().includes(searchQuery)
         );
+              // TAMBAHKAN BARIS INI DI PALING BAWAH renderApp()
+      if (typeof renderFinancialAnalyses === 'function') {
+        renderFinancialAnalyses();
+      }
+    } // <-- Kurung tutup penutup milik function renderApp()
       });
 
       const orderDatalist = document.getElementById('orderIdSuggestions');
