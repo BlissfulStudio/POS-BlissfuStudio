@@ -1202,15 +1202,19 @@ if (!transactions || !Array.isArray(transactions) || transactions.length === 0) 
 });
 
     function syncAndRenderApp(val) {
-      if (document.getElementById('filterBulan')) document.getElementById('filterBulan').value = val;
-      if (document.getElementById('filterBulanDb')) document.getElementById('filterBulanDb').value = val;
-      if (document.getElementById('filterBulanAnalisis')) document.getElementById('filterBulanAnalisis').value = val;
-      renderApp();
-      if (!document.getElementById('page-analisis').classList.contains('hidden')) {
-        renderCharts();
-      }
-    }
+  if (document.getElementById('filterBulan')) document.getElementById('filterBulan').value = val;
+  if (document.getElementById('filterBulanDb')) document.getElementById('filterBulanDb').value = val;
+  if (document.getElementById('filterBulanAnalisis')) document.getElementById('filterBulanAnalisis').value = val;
+  if (document.getElementById('filterRekapPeriode')) document.getElementById('filterRekapPeriode').value = val;
 
+  renderApp();
+  if (typeof renderFinancialAnalyses === 'function') {
+    renderFinancialAnalyses();
+  }
+  if (!document.getElementById('page-analisis').classList.contains('hidden')) {
+    renderCharts();
+  }
+}
     function switchPage(pageName) {
       ['home', 'jenis-produk', 'modal-utang', 'database', 'analisis'].forEach(p => {
         const pageEl = document.getElementById(`page-${p}`);
