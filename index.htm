@@ -692,14 +692,24 @@
       <h2 class="text-xl font-black text-[#8E6BB8]">Rekapitulasi Keuangan Lengkap BlissfulStudio</h2>
       <p class="text-xs text-slate-500">Ringkasan menyeluruh omset, HPP, laba, saldo marketplace, modal, piutang, pengeluaran & bagi hasil</p>
     </div>
-    <div class="flex flex-wrap items-center gap-2">
-      <button onclick="executeExportRekapExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs shadow-md transition flex items-center justify-center gap-2">
-        <i data-feather="file-text" class="w-4 h-4"></i> Unduh Rekap Excel (.xlsx)
-      </button>
-      <button onclick="printFinancialSummary()" class="bg-[#8E6BB8] hover:bg-purple-800 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs shadow-md transition flex items-center justify-center gap-2">
-        <i data-feather="printer" class="w-4 h-4"></i> Cetak Laporan Summary
-      </button>
-    </div>
+              <!-- FILTER TARIK REKAPITULASI & BUTTONS -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-pink-50 border-2 border-pink-300 rounded-xl px-3 py-1.5 shadow-sm">
+              <i data-feather="filter" class="w-4 h-4 text-purple-600"></i>
+              <span class="text-xs font-bold text-slate-700">Tarik Rekap:</span>
+              <select id="filterRekapPeriode" onchange="syncAndRenderApp(this.value)" class="bg-white border border-purple-300 rounded-lg px-2.5 py-1 text-xs font-bold text-purple-800 outline-none cursor-pointer">
+                <option value="ALL">Semua Periode</option>
+                <option value="12" selected>Desember 2026</option>
+                <option value="11">November 2026</option>
+              </select>
+            </div>
+            <button onclick="executeExportRekapExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs shadow-md transition flex items-center justify-center gap-2">
+              <i data-feather="file-text" class="w-4 h-4"></i> Unduh Rekap Excel (.xlsx)
+            </button>
+            <button onclick="printFinancialSummary()" class="bg-[#8E6BB8] hover:bg-purple-800 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs shadow-md transition flex items-center justify-center gap-2">
+              <i data-feather="printer" class="w-4 h-4"></i> Cetak Laporan Summary
+            </button>
+          </div>
   </div>
 
   <!-- GRID 9 KARTU METRIKS KEUANGAN -->
@@ -1924,7 +1934,7 @@
     }
     // FUNGSI RENDER DASHBOARD REKAPITULASI KEUANGAN LENGKAP
 function renderFinancialAnalyses() {
-  const filterEl = document.getElementById('filterBulanAnalisis') || document.getElementById('filterBulan');
+  const filterEl = document.getElementById('filterRekapPeriode') || document.getElementById('filterBulanAnalisis') || document.getElementById('filterBulan');
   const filterBl = filterEl ? filterEl.value : 'ALL';
   
   const filteredTx = transactions.filter(t => {
@@ -2040,7 +2050,7 @@ function renderFinancialAnalyses() {
 
 // FUNGSI EKSPOR MULTI-SHEET EXCEL (.XLSX)
 function executeExportRekapExcel() {
-  const p = (document.getElementById('filterBulanAnalisis') || document.getElementById('filterBulan')).value;
+  const p = (document.getElementById('filterRekapPeriode') || document.getElementById('filterBulanAnalisis') || document.getElementById('filterBulan')).value;
   let filteredTx = transactions;
   if (p !== 'ALL') {
     filteredTx = transactions.filter(t => (new Date(t.tgl).getMonth() + 1) === parseInt(p));
