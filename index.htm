@@ -1182,7 +1182,10 @@
       { "id": "587577065641116888", "tgl": "2026-12-04", "mp": "TikTok/Tokopedia", "orderId": "587577065641116888", "jenis": "Poster A5", "saldo": 15865, "stOrd": "Menunggu Pengiriman", "stByr": "Lunas", "tglLunas": "", "cogs": 11675, "laba": 4190, "rama": 2723.5, "rizqi": 1466.5 }
     ];
 
-    let transactions = JSON.parse(localStorage.getItem('blissful_tx')) || initialExcelData;
+    let transactions = JSON.parse(localStorage.getItem('blissful_tx'));
+if (!transactions || !Array.isArray(transactions) || transactions.length === 0) {
+  transactions = initialExcelData;
+}
     let pieChartInstance = null;
     let barChartInstance = null;
     let lastSavedTxId = null;
@@ -1195,6 +1198,17 @@
       renderWalletData();
       renderModalAndUtang();
       renderApp();
+      document.addEventListener('DOMContentLoaded', () => {
+  feather.replace();
+  if(document.getElementById('tglOrder')) document.getElementById('tglOrder').valueDate = new Date();
+  if(document.getElementById('modalDate')) document.getElementById('modalDate').valueDate = new Date();
+  renderCatalogDropdown();
+  renderWalletData();
+  renderModalAndUtang();
+  renderApp();
+  renderFinancialAnalyses(); // <-- TAMBAHKAN BARIS INI
+});
+      
     });
 
     function syncAndRenderApp(val) {
