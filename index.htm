@@ -1434,7 +1434,7 @@ if (typeof renderFinancialAnalyses === 'function') {
       }
     }
 
-    function deleteCat(index) {
+        function deleteCat(index) {
       const c = catalog[index];
       if (confirm(`Hapus jenis produk "${c.name}" dari master katalog?`)) {
         catalog.splice(index, 1);
@@ -1461,14 +1461,10 @@ if (typeof renderFinancialAnalyses === 'function') {
           String(t.tgl || '').toLowerCase().includes(searchQuery) ||
           String(t.stOrd || '').toLowerCase().includes(searchQuery)
         );
-              // TAMBAHKAN BARIS INI DI PALING BAWAH renderApp()
-      if (typeof renderFinancialAnalyses === 'function') {
-        renderFinancialAnalyses();
-      }
-    } // <-- Kurung tutup penutup milik function renderApp()
       });
 
       const orderDatalist = document.getElementById('orderIdSuggestions');
+      
       if (orderDatalist) {
         orderDatalist.innerHTML = transactions.slice(0, 100).map(t => `<option value="${t.orderId}">${t.jenis} - ${t.tgl}</option>`).join('');
       }
@@ -1542,6 +1538,9 @@ if (typeof renderFinancialAnalyses === 'function') {
       });
 
       feather.replace();
+      if (typeof renderFinancialAnalyses === 'function') {
+        renderFinancialAnalyses();
+      }
     }
 
     function renderCharts() {
